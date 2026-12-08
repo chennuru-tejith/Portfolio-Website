@@ -24,8 +24,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Caveat:wght@500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.min.css?v=437" />
-  <script src="js/boot.js?v=437"></script>
+  <link rel="stylesheet" href="css/style.min.css?v=438" />
+  <script src="js/boot.js?v=438"></script>
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true">
@@ -75,7 +75,7 @@
   <main id="story">
     <section class="hero" id="top" data-page="home">
       <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="grid"></span></div>
-      <div class="hero-in wrap solo">
+      <div class="hero-in wrap">
         <div class="hero-copy">
           <a class="news" id="news" hidden></a>
           <p class="greet" id="greet"></p>
@@ -97,7 +97,7 @@
           </dl>
         </div>
 
-        <figure class="portrait" id="portrait" hidden>
+        <figure class="portrait" id="portrait">
           <span class="portrait-tag" aria-hidden="true">Chennuru Tejith · Hyderabad · BBA + MBA</span>
           <div class="frame" id="frame">
             <div class="frame-empty" aria-hidden="true"><span class="crest crest-xl"><span>CT</span></span><span>Portrait</span></div>
@@ -120,7 +120,7 @@
       <p class="creed-by">What I believe</p>
     </section>
 
-    <section class="sec wrap featured" id="featured" data-page="home" aria-label="Featured work">
+    <section class="sec wrap featured" id="featured" hidden data-page="home" aria-label="Featured work">
       <a class="feat" href="#story-4cr">
         <span class="kicker">Featured work</span>
         <h2>23 site visits, one <em class="grad">₹4 Cr</em> school, every rupee checked.</h2>
@@ -129,10 +129,20 @@
       </a>
     </section>
 
+    <section class="sec wrap cv-auto" id="honours" data-page="home">
+      <header class="sec-head"><p class="kicker">Awards</p><h2>Awards and recognition.</h2><p class="sub">Each honour with its certificate or letter. Originals are available on request.</p></header>
+      <div class="honours"><ul class="honour-list" id="honourList"></ul><aside class="school" id="school"></aside></div>
+    </section>
+
+    <section class="sec wrap" id="gallery" hidden data-page="home">
+      <header class="sec-head"><p class="kicker">Gallery</p><h2>Moments along the way.</h2></header>
+      <ul class="gallery" id="galleryGrid"></ul>
+    </section>
+
     <section class="sec wrap chapters" id="chapters" data-page="home" aria-label="Explore">
       <header class="sec-head"><p class="kicker">Contents</p><h2>Where to go from here.</h2></header>
       <div class="ch-grid ch-4">
-        <a class="ch" href="#about"><span class="ch-no">01</span><b>About</b><span>Who I am, the years so far, how I work and who can vouch for me.</span></a>
+        <a class="ch" href="#about"><span class="ch-no">01</span><b>About</b><span>Who I am, the years so far and how I work.</span></a>
         <a class="ch" href="#work"><span class="ch-no">02</span><b>Work</b><span>Three internships, the ₹4 Cr build step by step, five skill areas and what I've built.</span></a>
         <a class="ch" href="#research"><span class="ch-no">03</span><b>Research</b><span>My paper on Generative Engine Optimization, and how I applied it here.</span></a>
         <a class="ch ch-ask" href="#contact"><span class="ch-no">04</span><b>Contact</b><span>Ask a question and get an instant answer, or write to me directly.</span></a>
@@ -191,11 +201,6 @@
       <div class="decide" id="decide"></div>
     </section>
 
-    <section class="sec wrap cv-auto" id="honours" data-page="about">
-      <header class="sec-head"><p class="kicker">Proof wall</p><h2>Honours and certificates.</h2><p class="sub">Each honour with its certificate or letter. Originals are available on request.</p></header>
-      <div class="honours"><ul class="honour-list" id="honourList"></ul><aside class="school" id="school"></aside></div>
-    </section>
-
     <section class="offclock wrap" id="offclock" hidden data-page="about">
       <div class="off-in">
       <svg class="car" viewBox="0 0 620 150" role="img" aria-label="Line drawing of a Formula 1 car">
@@ -210,7 +215,7 @@
       </svg>
       <p><span class="mono">Off the clock</span><span id="offText"></span></p>
       </div>
-      <div class="pit" id="pit">
+      <div class="pit" id="pit" hidden>
         <div class="pit-head"><p class="kicker">Pit wall</p><h3>Your call: stay out, or box?</h3><p>A made-up race, real trade-offs. Pick one, then see how I'd weigh it.</p></div>
         <dl class="pit-data" id="pitData"></dl>
         <div class="pit-opts" id="pitOpts" role="group" aria-label="Your decision"></div>
@@ -540,10 +545,10 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="js/data.js?v=437"></script>
-  <script src="js/icons.js?v=437"></script>
-  <script src="js/india.js?v=437"></script>
+  <script src="js/data.js?v=438"></script>
+  <script src="js/icons.js?v=438"></script>
+  <script src="js/india.js?v=438"></script>
   <script src="js/vendor/lenis.min.js?v=1113"></script>
-  <script src="js/app.js?v=437"></script>
+  <script src="js/app.js?v=438"></script>
 </body>
 </html>

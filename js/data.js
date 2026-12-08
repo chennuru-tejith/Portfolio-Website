@@ -322,6 +322,10 @@ window.PORTFOLIO = {
     { year: "2024", icon: "pillar", text: "Letter of Appreciation for the inauguration of India's First Constitution Museum & the National Convention on the Constitution of India." },
   ],
 
+  // ---------- Gallery on the home page: put photos in assets/gallery/ (section stays hidden while empty) ----------
+  // { src: "assets/gallery/convocation.webp", caption: "JGU University Day, 2025" }
+  gallery: [],
+
   certifications: [{ name: "Excel Skills for Business: Intermediate I", issuer: "Coursera · Macquarie University", verify: "https://www.linkedin.com/in/chennuru-tejith/details/certifications/" }],
 
   // ---------- How I Work: each principle is backed by real evidence ----------
