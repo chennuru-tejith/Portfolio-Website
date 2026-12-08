@@ -382,7 +382,10 @@
     return sec ? sec.dataset.page : "home";
   }
   function route(animate = true, force = false) {
-    const raw = decodeURIComponent(location.hash.slice(1)), id = ALIAS[raw] || raw, next = pageFor(id);
+    const h = location.hash.slice(1);
+    let raw = h;
+    try { raw = decodeURIComponent(h); } catch (e) {} // a malformed link like #100% must not stop the page
+    const id = ALIAS[raw] || raw, next = pageFor(id);
     if (view !== "story") setView("story", true);
     const changed = next !== page || force;
     if (changed) {

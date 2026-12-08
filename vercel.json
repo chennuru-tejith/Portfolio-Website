@@ -50,6 +50,15 @@
           "value": "public, max-age=2592000"
         }
       ]
+    },
+    {
+      "source": "/assets/Chennuru_Tejith_CV.pdf",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, noarchive"
+        }
+      ]
     }
   ]
 }

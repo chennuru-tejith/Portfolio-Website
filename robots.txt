@@ -27,4 +27,4 @@ User-agent: Bingbot
 Allow: /
 
 # Add this line once the site has a domain:
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/sitemap.xml

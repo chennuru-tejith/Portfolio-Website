@@ -2,7 +2,7 @@
 
 > Chennuru Tejith is an Indian business student pursuing an integrated BBA (Hons.) + MBA at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), from Hyderabad, with internship experience in operations at Round Table India, project management at Dr. Reddy's Laboratories Ltd. and finance at Ion Exchange India Ltd.
 
-Last updated: 2026-10-14
+Last updated: 2026-12-08
 
 ## Short bio (about 25 words)
 Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University with internships in operations, project management and finance, now writing a research paper on GEO.
@@ -33,10 +33,10 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 4. Measurement and embedding (next): Re-run the paper's own replication protocol on "Who is Chennuru Tejith?" across all five assistants, tracking inclusion, weighting and accuracy.
 
 ## Pages
-- [Interactive portfolio](./): the main site
-- [Text profile](profile.html): every fact on one plain page
-- [Press kit](press.html): bios, crest and citation
-- [CV (PDF)](assets/Chennuru_Tejith_CV.pdf)
+- [Interactive portfolio](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/): the main site
+- [Text profile](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/profile.html): every fact on one plain page
+- [Press kit](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/press.html): bios, crest and citation
+- [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 
 ## Change log
 - Oct 2026: Site split into separate pages: Work, Arenas, Research, About, Ask and Contact

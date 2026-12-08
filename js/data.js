@@ -5,7 +5,7 @@
 
 window.PORTFOLIO = {
   // Your live website address once deployed, e.g. "https://tejith.in" (enables absolute share links + sitemap)
-  siteUrl: "",
+  siteUrl: "https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app",
 
   profile: {
     name: "Chennuru Tejith",
