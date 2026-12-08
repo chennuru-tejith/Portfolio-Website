@@ -322,6 +322,10 @@ window.PORTFOLIO = {
     { year: "2024", icon: "pillar", text: "Letter of Appreciation for the inauguration of India's First Constitution Museum & the National Convention on the Constitution of India." },
   ],
 
+  // ---------- Gallery on the home page: put photos in assets/gallery/ (section stays hidden while empty) ----------
+  // { src: "assets/gallery/convocation.webp", caption: "JGU University Day, 2025" }
+  gallery: [],
+
   certifications: [{ name: "Excel Skills for Business: Intermediate I", issuer: "Coursera · Macquarie University", verify: "https://www.linkedin.com/in/chennuru-tejith/details/certifications/" }],
 
   // ---------- How I Work: each principle is backed by real evidence ----------
@@ -428,7 +432,7 @@ window.PORTFOLIO = {
   offClock: "Formula 1. I follow team strategy and race-day decisions.",
 
   // ---------- Portrait in the hero: put your photo in assets/ and its path here (empty = placeholder frame) ----------
-  photo: "", // the portrait is kept in assets/tejith.webp; put the path back here to show it again
+  photo: "assets/tejith.webp",
 
   // ---------- "What's new" strip ----------
   updates: [{ date: "Oct 2026", text: "Researching how AI search engines choose what to cite", link: "#research" }],

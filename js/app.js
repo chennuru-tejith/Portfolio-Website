@@ -174,6 +174,9 @@
     $("#honourList").innerHTML = D.achievements.map((a, i) => `<li class="honour proof rv ft" data-tags="${esc(((D.achievementTags || [])[i] || []).join(" "))}">
       <span class="proof-top"><b>${esc(a.year)}</b><span class="proof-ic" aria-hidden="true">${I(a.icon || "medal", 18)}</span></span><p>${esc(a.text)}</p>
       ${a.image ? `<button class="proof-view" data-proof="${i}">View certificate <span aria-hidden="true">↗</span></button>` : `<span class="proof-req">Original on request</span>`}</li>`).join("");
+    const g = D.gallery || [];
+    $("#gallery").hidden = !g.length;
+    $("#galleryGrid").innerHTML = g.map((p, i) => `<li><button class="gal-item" data-photo="${i}"><img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy" decoding="async" /><span>${esc(p.caption)}</span></button></li>`).join("");
     $("#school").innerHTML = `<h3>Education</h3>` + D.education.map((e) => `<div class="edu"><strong>${esc(e.degree)}</strong><span>${esc(e.school)}</span><em>${esc(e.when)} · ${esc(e.score)}</em></div>`).join("") +
       D.certifications.map((c) => `<div class="edu"><strong>${esc(c.name)}</strong><span>${esc(c.issuer)}</span><em>Certification</em>${c.verify ? `<a class="cert-verify" href="${esc(c.verify)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</div>`).join("");
     $("#contactCta").innerHTML = contactButtons();
@@ -372,7 +375,7 @@
 
   // ---------- pages: one room at a time (all content stays in the HTML for crawlers) ----------
   const PAGES = ["home", "about", "work", "research", "contact"];
-  const ALIAS = { arenas: "disciplines", ask: "qa", changelog: "about" }; // old links still land somewhere sensible
+  const ALIAS = { arenas: "disciplines", ask: "contact", changelog: "about" }; // old links still land somewhere sensible
   const PAGE_NAME = { home: "Home", about: "About", work: "Work", research: "Research", contact: "Contact" };
   let page = "";
   function pageFor(id) {
@@ -1234,6 +1237,12 @@
     $("#lightbox").hidden = false; $("#lightbox .share-x").focus();
   }
 
+  function openPhoto(i) {
+    const p = (D.gallery || [])[i]; if (!p) return;
+    $("#lbImg").src = p.src; $("#lbImg").alt = p.caption; $("#lbCap").textContent = p.caption;
+    $("#lightbox").hidden = false; $("#lightbox .share-x").focus();
+  }
+
   // ---------- reading options: text size and contrast ----------
   function applyReading() {
     const d = document.documentElement;
@@ -1333,6 +1342,7 @@
     if (e.target.closest("[data-close-share]")) closeShare();
     if (e.target.closest("[data-cite]")) openCite();
     const pf = e.target.closest("[data-proof]"); if (pf) openProof(+pf.dataset.proof);
+    const ph = e.target.closest("[data-photo]"); if (ph) openPhoto(+ph.dataset.photo);
     if (e.target.closest("[data-close-lb]")) $("#lightbox").hidden = true;
     if (e.target.closest("[data-close-cite]")) $("#cite").hidden = true;
   });
