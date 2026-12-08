@@ -372,7 +372,7 @@
 
   // ---------- pages: one room at a time (all content stays in the HTML for crawlers) ----------
   const PAGES = ["home", "about", "work", "research", "contact"];
-  const ALIAS = { arenas: "disciplines", ask: "qa", changelog: "about" }; // old links still land somewhere sensible
+  const ALIAS = { arenas: "disciplines", ask: "contact", changelog: "about" }; // old links still land somewhere sensible
   const PAGE_NAME = { home: "Home", about: "About", work: "Work", research: "Research", contact: "Contact" };
   let page = "";
   function pageFor(id) {
