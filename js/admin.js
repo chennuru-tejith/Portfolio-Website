@@ -63,7 +63,7 @@
     const why = { 401: "GitHub didn't accept that key. It may have expired or been deleted.", 403: "This key isn't allowed to do that. Check that Contents is set to Read and write.", 404: "This key can't open the website's repository. Check that Portfolio-Website is selected." }[r.status];
     throw new Fault(r.status, why || `GitHub returned error ${r.status}. Try again in a moment.`);
   }
-  const repo = (path, method, body) => gh(`repos/${REPO}/${path}`, method, body);
+  const repo = (path, method, body) => gh(`repos/${REPO}${path ? "/" + path : ""}`, method, body);
   const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
   async function head() {
     const ref = await repo(`git/ref/heads/${BRANCH}`), commit = await repo(`git/commits/${ref.object.sha}`), tree = await repo(`git/trees/${commit.tree.sha}?recursive=1`);
