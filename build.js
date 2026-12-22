@@ -18,7 +18,7 @@ for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D
 const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin)\.js|css\/admin\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|ai-index)\.js|css\/(?:admin|tools)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -181,6 +181,9 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [GEO Check](${abs("geo-check.html")}): free tool that scores a page with the GEO-CER rubric from the paper and shows what to fix
 - [Citation tracker](${abs("geo-track.html")}): free tool that measures how often AI tools show a website, over repeated runs
 - [Test results](${abs("geo-tests.html")}): how reliable GEO Check is, including what went badly
+- [India AI-Readiness Index](${abs("ai-index.html")}): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
+- [Free tools](${abs("tools.html")}): everything here that anyone can use
+- [Student tools](${abs("students.html")}): CGPA calculator, internship messages, application tracker
 - [CV (PDF)](${abs(P.cv)})
 
 ## Change log
@@ -341,6 +344,25 @@ if (base) idx = idx.replace(/content="assets\/og\.png"/g, `content="${esc(base)}
 fs.writeFileSync("index.html", restamp(idx));
 fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
 
+// ---------- India AI-Readiness Index (data/ai-index.json) ----------
+{
+  const X = JSON.parse(fs.readFileSync("data/ai-index.json", "utf8")), KIND = { c: "Company", u: "University" };
+  const level = (r) => (r.bots === "blocked" || r.read === "no" ? 0 : 1); // the same order GEO Check uses to rank rivals
+  const cmp = (a, b) => level(b) - level(a) || b.score - a.score || b.seo - a.seo;
+  const ok = X.rows.filter((r) => !r.skip).sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name)), out = X.rows.filter((r) => r.skip).sort((a, b) => a.name.localeCompare(b.name));
+  const rank = (r) => 1 + ok.filter((x) => cmp(x, r) < 0).length, slug = (n) => n.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const med = (l) => { const v = l.map((r) => r.score).sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const C = ok.filter((r) => r.kind === "c"), U = ok.filter((r) => r.kind === "u"), n = (l, f) => l.filter(f).length;
+  const day = new Date(X.checked + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const bot = { open: ["pass", "Allowed"], blocked: ["fail", "Blocked"], unknown: ["partial", "Unclear"] }, read = { yes: ["pass", "Yes"], partly: ["partial", "Partly"], no: ["fail", "No"] };
+  const row = (r) => `<tr id="${slug(r.name)}" data-k="${r.kind}" data-l="${level(r)}" data-s="${r.score}" data-o="${r.seo}"><td class="r">${rank(r)}</td><th scope="row">${esc(r.name)}<span>${KIND[r.kind]} · ${esc(r.host)}</span></th><td class="${bot[r.bots][0]}" data-l="AI search crawlers">${bot[r.bots][1]}</td><td class="${read[r.read][0]}" data-l="Readable">${read[r.read][1]}</td><td class="n" data-l="Readiness">${r.score} of 12</td><td class="n" data-l="SEO basics">${r.seo} of 100</td><td><a href="geo-check.html?url=${encodeURIComponent(r.host)}" aria-label="Check ${esc(r.name)} now">Check now</a></td></tr>`;
+  const T = { TOTAL: X.rows.length, SCORED: ok.length, DAY: esc(day), ISO: X.checked, OPEN: n(ok, (r) => r.bots === "open"), SHUT: n(ok, (r) => r.bots === "blocked"), UNREAD: n(ok, (r) => r.read === "no"), PARTLY: n(ok, (r) => r.read === "partly"), MEDC: med(C), MEDU: med(U), NC: C.length, NU: U.length, NSKIP: out.length, SCHEMA: n(ok, (r) => r.schema > 0), LLMS: n(ok, (r) => r.llms), DATED: n(ok, (r) => r.items[4] === "2"),
+    ROWS: ok.map(row).join("\n"), SKIP: out.map((r) => `<li>${esc(r.name)} (${esc(r.host)}): ${esc(r.skip)}</li>`).join("\n") };
+  const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
+  fs.writeFileSync("ai-index.html", restamp(page));
+}
+for (const f of ["tools.html", "students.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {
   fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
@@ -351,6 +373,9 @@ if (base) {
   <url><loc>${base}/geo-check.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/geo-track.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/geo-tests.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/ai-index.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/tools.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/students.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
 </urlset>
 `);

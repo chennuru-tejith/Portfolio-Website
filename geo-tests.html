@@ -17,12 +17,12 @@
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 <script src="js/boot.js?v=438"></script>
-<link rel="stylesheet" href="css/geo-check.css?v=5" />
+<link rel="stylesheet" href="css/geo-check.css?v=6" />
 </head>
 <body>
-<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="tools.html">Free tools</a><a href="./#contact">Contact</a></nav></header>
 <main class="tests">
-<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html" aria-current="page">Test results</a></nav>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html" aria-current="page">Test results</a><a href="ai-index.html">India Index</a></nav>
 <section class="top">
 <h1>How reliable is it?</h1>
 <p class="lead">GEO Check reads pages accurately and gives the same score each time. It is weaker at judging writing, and nobody has shown that scores like this predict AI citations.</p>
@@ -97,12 +97,13 @@
 <li>Menus and footers no longer count as page text or as sources.</li>
 <li>Dates printed in short forms, such as 11/18/26, are now read.</li>
 <li>Security notices are refused, not scored.</li>
+<li>A menu that a page forgets to close no longer hides the text after it. I found this while checking a university for the <a href="ai-index.html">India Index</a>.</li>
 </ul>
 
 <h2>Why won't it check some sites?</h2>
 <p>Some sites turn automated visitors away. This tool says who it is, respects that choice and doesn't try to get around it. If you can open the page yourself, you can <a href="geo-check.html">paste its source</a>. Site owners can keep it out by naming GEOCheck in robots.txt.</p>
 <p>It reads sites from a server that is usually in the United States, so a site that shows different pages by country may give it a different one from yours.</p>
-<p class="meta">Tests run on 22 December 2026. The code and its 31 automated tests are <a href="https://github.com/Chennuru-tejith/Portfolio-Website" rel="noopener noreferrer" target="_blank">on GitHub</a>. By <a href="./">Chennuru Tejith</a>. <time datetime="2026-12-22">Updated December 2026</time>.</p>
+<p class="meta">Tests run on 22 December 2026. The code and its 32 automated tests are <a href="https://github.com/Chennuru-tejith/Portfolio-Website" rel="noopener noreferrer" target="_blank">on GitHub</a>. By <a href="./">Chennuru Tejith</a>. <time datetime="2026-12-22">Updated December 2026</time>.</p>
 </section>
 </main>
 </body>

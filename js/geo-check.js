@@ -121,6 +121,7 @@
     try { history.replaceState(null, "", "?url=" + encodeURIComponent(main)); } catch {}
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });
+  if (new URLSearchParams(location.search).has("compare")) { $("rivals").open = true; fields[0].focus(); }
   const shared = new URLSearchParams(location.search).get("url");
   if (shared) { fields[0].value = shared.slice(0, 500); go(); }
 })();

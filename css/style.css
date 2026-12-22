@@ -1969,3 +1969,12 @@ html.still .creed-q em { background-size: 100% 12px !important; }
 .book-pick.bad { color: var(--clay); }
 .book .msg-actions { justify-content: flex-start; margin: 0; }
 @media (max-width: 720px) { .book-days { grid-template-columns: repeat(5, minmax(0, 1fr)); } .book-times { grid-template-columns: repeat(2, minmax(0, 1fr)); } .book .msg-actions .btn { width: 100%; justify-content: center; } }
+
+/* ---------- "What brings you here?" on the home page ---------- */
+.you-list { list-style: none; margin: 0; padding: 0; }
+.you-list > li { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 220px); gap: 8px 40px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line-2); }
+.you-list > li:last-child { border-bottom: 1px solid var(--line-2); }
+.you-list h3 { margin: 0; font: 400 clamp(26px, 2.6vw, 34px)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.you-list p { margin: 0; color: var(--ink-2); font-size: 17px; max-width: 46ch; padding-top: 5px; }
+.you-links { display: grid; } .you-links a { width: fit-content; padding: 7px 0; color: var(--acc-hi); text-underline-offset: 4px; } .you-links a:first-child { padding-top: 0; } .you-links a:hover { color: var(--ink); }
+@media (max-width: 900px) { .you-list > li { grid-template-columns: 1fr; padding: 24px 0; } .you-links { display: flex; flex-wrap: wrap; gap: 0 22px; } .you-links a, .you-links a:first-child { padding: 10px 0; } }

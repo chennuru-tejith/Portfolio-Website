@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>India AI-Readiness Index: NIFTY 50 and top universities</title>
+<meta name="description" content="Can AI search read India's biggest companies and top-ranked universities? The home pages of the NIFTY 50 and NIRF's top 50 universities, checked and ranked." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html" />
+<meta property="og:title" content="India AI-Readiness Index: NIFTY 50 and top universities" />
+<meta property="og:description" content="Can AI search read India's biggest companies and top-ranked universities? The home pages of the NIFTY 50 and NIRF's top 50 universities, checked and ranked." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"India AI-Readiness Index","description":"Can AI search read India's biggest companies and top-ranked universities? The home pages of the NIFTY 50 and NIRF's top 50 universities, checked and ranked.","url":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html","dateModified":"{{ISO}}","license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Person","@id":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#person","name":"Chennuru Tejith"},"distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/data/ai-index.json"}}</script>
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=6" />
+<link rel="stylesheet" href="css/tools.css" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="tools.html">Free tools</a><a href="./#contact">Contact</a></nav></header>
+<main>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html">Test results</a><a href="ai-index.html" aria-current="page">India Index</a></nav>
+<section class="top"><h1 class="long">India AI-Readiness Index</h1>
+<p class="lead">Can AI search read the websites of India's biggest companies and top-ranked universities? I checked the home pages of the NIFTY 50 and NIRF's top 50 universities on {{DAY}}.</p></section>
+<dl class="facts">
+<div><dt>of {{TOTAL}} home pages could be checked. The other {{NSKIP}} are listed below, unranked</dt><dd>{{SCORED}}</dd></div>
+<div><dt>of those {{SCORED}} let in all seven AI search crawlers I look for</dt><dd>{{OPEN}}</dd></div>
+<div><dt>gave my checker fewer than 100 words without running scripts</dt><dd>{{UNREAD}}</dd></div>
+</dl>
+<div class="find" id="find" hidden><p><label for="q">Find an organisation</label><input id="q" type="search" autocomplete="off" /></p><div class="seg" role="group" aria-label="Show"><button type="button" data-k="" aria-pressed="true">All</button><button type="button" data-k="c" aria-pressed="false">Companies</button><button type="button" data-k="u" aria-pressed="false">Universities</button></div></div>
+<p class="count" id="count" role="status"></p>
+<table class="index" id="index"><thead><tr><th scope="col">Rank</th><th scope="col">Organisation</th><th scope="col">AI search crawlers</th><th scope="col">Readable without scripts</th><th scope="col">Readiness</th><th scope="col">SEO basics</th><th scope="col"><span class="hint">Live</span></th></tr></thead><tbody>
+{{ROWS}}
+</tbody></table>
+<section class="method">
+<h2>What stands out?</h2>
+<ul>
+<li>The middle readiness score is {{MEDC}} of 12 for the {{NC}} companies and {{MEDU}} of 12 for the {{NU}} universities.</li>
+<li>{{DATED}} of {{SCORED}} home pages show a recent date that a machine can read.</li>
+<li>{{SCHEMA}} of {{SCORED}} label their content with structured data, and {{LLMS}} have an llms.txt file. Neither is scored.</li>
+</ul>
+<h2>How is the rank worked out?</h2>
+<p>Every home page goes through <a href="geo-check.html">GEO Check</a>, with the same rules for all. Sites that block an AI search crawler, or give it fewer than 100 words without scripts, come below the rest. After that the order is readiness, then SEO basics. Equal results share a rank.</p>
+<p>The lists aren't my choice. The companies are the <a href="https://www.nseindia.com/market-data/live-equity-market?symbol=NIFTY%2050" rel="noopener noreferrer" target="_blank">NIFTY 50</a> as NSE listed them on 22 December 2026. The universities are the top 50 in <a href="https://www.nirfindia.org/Rankings/2025/UniversityRanking.html" rel="noopener noreferrer" target="_blank">NIRF's 2025 University ranking</a>, the latest I could find on its site.</p>
+<h2>What doesn't it show?</h2>
+<ul>
+<li><b>It isn't a rating of the organisation.</b> It says nothing about a company's business or a university's teaching.</li>
+<li><b>It doesn't predict citations.</b> In <a href="geo-tests.html">my own test</a>, this score had no proven link with being cited by AI tools.</li>
+<li><b>It covers one page each.</b> The rubric was made for articles, so home pages score low in general. Inner pages may do much better.</li>
+<li><b>It's one visit on one day.</b> The checker runs from a server that is usually in the United States, and some sites show visitors there something different.</li>
+<li><b>It reads robots.txt, not firewalls.</b> A site can allow a crawler in one and still stop it in the other.</li>
+</ul>
+<h2>Which sites couldn't be checked?</h2>
+<p>These are left out of the ranking. It isn't a fault: many sites turn automated visitors away, and some don't answer from abroad.</p>
+<ul>
+{{SKIP}}
+</ul>
+<h2>Is your organisation here?</h2>
+<p>If something is wrong or you've changed your site, <a href="./#contact">write to me</a> and I'll check it again. You can also press Check now beside its name for today's result.</p>
+<h2>Who made this?</h2>
+<p>I did, as a student project alongside my <a href="./#research">research paper</a>. No one paid for it. I was an intern at Dr. Reddy's, which is in the list, in 2025. The <a href="data/ai-index.json">data</a> is free to use under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a> with a link to this page.</p>
+<p class="meta">By <a href="./">Chennuru Tejith</a>. <time datetime="{{ISO}}">Checked {{DAY}}</time>.</p>
+</section>
+</main>
+<script src="js/ai-index.js"></script>
+</body>
+</html>

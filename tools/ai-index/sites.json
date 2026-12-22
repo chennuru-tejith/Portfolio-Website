@@ -1,0 +1,406 @@
+{
+ "companies": [
+  [
+   "HDFC Bank",
+   "hdfcbank.com"
+  ],
+  [
+   "ICICI Bank",
+   "icicibank.com"
+  ],
+  [
+   "Bharti Airtel",
+   "airtel.in"
+  ],
+  [
+   "State Bank of India",
+   "sbi.bank.in"
+  ],
+  [
+   "Eternal",
+   "eternal.com"
+  ],
+  [
+   "BSE",
+   "bseindia.com"
+  ],
+  [
+   "Reliance Industries",
+   "ril.com"
+  ],
+  [
+   "Infosys",
+   "infosys.com"
+  ],
+  [
+   "Kotak Mahindra Bank",
+   "kotak.com"
+  ],
+  [
+   "Adani Enterprises",
+   "adanienterprises.com"
+  ],
+  [
+   "Larsen & Toubro",
+   "larsentoubro.com"
+  ],
+  [
+   "Titan Company",
+   "titancompany.in"
+  ],
+  [
+   "Axis Bank",
+   "www.axis.bank.in"
+  ],
+  [
+   "Shriram Finance",
+   "shriramfinance.in"
+  ],
+  [
+   "Tata Consultancy Services",
+   "tcs.com"
+  ],
+  [
+   "Bharat Electronics",
+   "bel-india.in"
+  ],
+  [
+   "Jio Financial Services",
+   "jfs.in"
+  ],
+  [
+   "Bajaj Finance",
+   "bajajfinserv.in"
+  ],
+  [
+   "InterGlobe Aviation (IndiGo)",
+   "goindigo.in"
+  ],
+  [
+   "Mahindra & Mahindra",
+   "mahindra.com"
+  ],
+  [
+   "Sun Pharma",
+   "sunpharma.com"
+  ],
+  [
+   "Maruti Suzuki",
+   "marutisuzuki.com"
+  ],
+  [
+   "Hindalco",
+   "hindalco.com"
+  ],
+  [
+   "NTPC",
+   "ntpc.co.in"
+  ],
+  [
+   "Tech Mahindra",
+   "techmahindra.com"
+  ],
+  [
+   "HCLTech",
+   "hcltech.com"
+  ],
+  [
+   "Adani Ports",
+   "adaniports.com"
+  ],
+  [
+   "Trent",
+   "trentlimited.com"
+  ],
+  [
+   "ITC",
+   "itcportal.com"
+  ],
+  [
+   "Dr. Reddy's",
+   "drreddys.com"
+  ],
+  [
+   "Tata Steel",
+   "tatasteel.com"
+  ],
+  [
+   "Apollo Hospitals",
+   "apollohospitals.com"
+  ],
+  [
+   "Tata Motors Passenger Vehicles",
+   "cars.tatamotors.com"
+  ],
+  [
+   "Cipla",
+   "www.cipla.com"
+  ],
+  [
+   "UltraTech Cement",
+   "ultratechcement.com"
+  ],
+  [
+   "SBI Life",
+   "sbilife.co.in"
+  ],
+  [
+   "Power Grid",
+   "powergrid.in"
+  ],
+  [
+   "Bajaj Auto",
+   "bajajauto.com"
+  ],
+  [
+   "Eicher Motors",
+   "eicher.in"
+  ],
+  [
+   "Grasim",
+   "grasim.com"
+  ],
+  [
+   "JSW Steel",
+   "jswsteel.in"
+  ],
+  [
+   "Asian Paints",
+   "www.asianpaints.com"
+  ],
+  [
+   "Hindustan Unilever",
+   "hul.co.in"
+  ],
+  [
+   "ONGC",
+   "ongcindia.com"
+  ],
+  [
+   "Coal India",
+   "coalindia.in"
+  ],
+  [
+   "Bajaj Finserv",
+   "aboutbajajfinserv.com"
+  ],
+  [
+   "Tata Consumer Products",
+   "tataconsumer.com"
+  ],
+  [
+   "Max Healthcare",
+   "maxhealthcare.in"
+  ],
+  [
+   "Nestlé India",
+   "nestle.in"
+  ],
+  [
+   "HDFC Life",
+   "hdfclife.com"
+  ]
+ ],
+ "universities": [
+  [
+   "Indian Institute of Science",
+   "iisc.ac.in"
+  ],
+  [
+   "Jawaharlal Nehru University",
+   "jnu.ac.in"
+  ],
+  [
+   "Manipal Academy of Higher Education",
+   "manipal.edu"
+  ],
+  [
+   "Jamia Millia Islamia",
+   "jmi.ac.in"
+  ],
+  [
+   "University of Delhi",
+   "du.ac.in"
+  ],
+  [
+   "Banaras Hindu University",
+   "bhu.ac.in"
+  ],
+  [
+   "BITS Pilani",
+   "bits-pilani.ac.in"
+  ],
+  [
+   "Amrita Vishwa Vidyapeetham",
+   "amrita.edu"
+  ],
+  [
+   "Jadavpur University",
+   "jadavpuruniversity.in"
+  ],
+  [
+   "Aligarh Muslim University",
+   "amu.ac.in"
+  ],
+  [
+   "SRM Institute of Science and Technology",
+   "srmist.edu.in"
+  ],
+  [
+   "Homi Bhabha National Institute",
+   "hbni.ac.in"
+  ],
+  [
+   "Saveetha Institute (SIMATS)",
+   "saveetha.com"
+  ],
+  [
+   "Vellore Institute of Technology",
+   "vit.ac.in"
+  ],
+  [
+   "Siksha 'O' Anusandhan",
+   "soa.ac.in"
+  ],
+  [
+   "Indian Agricultural Research Institute",
+   "iari.res.in"
+  ],
+  [
+   "KIIT",
+   "kiit.ac.in"
+  ],
+  [
+   "University of Hyderabad",
+   "uohyd.ac.in"
+  ],
+  [
+   "Chandigarh University",
+   "cuchd.in"
+  ],
+  [
+   "Anna University",
+   "annauniv.edu"
+  ],
+  [
+   "JSS Academy of Higher Education",
+   "jssuni.edu.in"
+  ],
+  [
+   "Amity University",
+   "amity.edu"
+  ],
+  [
+   "Andhra University",
+   "andhrauniversity.edu.in"
+  ],
+  [
+   "Symbiosis International",
+   "siu.edu.in"
+  ],
+  [
+   "Kerala University",
+   "keralauniversity.ac.in"
+  ],
+  [
+   "Thapar Institute",
+   "thapar.edu"
+  ],
+  [
+   "KL University",
+   "kluniversity.in"
+  ],
+  [
+   "Kalasalingam Academy",
+   "www.kalasalingam.ac.in"
+  ],
+  [
+   "SASTRA",
+   "sastra.edu"
+  ],
+  [
+   "Osmania University",
+   "osmania.ac.in"
+  ],
+  [
+   "Lovely Professional University",
+   "lpu.in"
+  ],
+  [
+   "Cochin University of Science and Technology",
+   "cusat.ac.in"
+  ],
+  [
+   "Gauhati University",
+   "gauhati.ac.in"
+  ],
+  [
+   "University of Kashmir",
+   "kashmiruniversity.net"
+  ],
+  [
+   "Panjab University",
+   "puchd.ac.in"
+  ],
+  [
+   "Bharathidasan University",
+   "bdu.ac.in"
+  ],
+  [
+   "Babasaheb Bhimrao Ambedkar University",
+   "bbau.ac.in"
+  ],
+  [
+   "University of Madras",
+   "unom.ac.in"
+  ],
+  [
+   "Calcutta University",
+   "caluniv.ac.in"
+  ],
+  [
+   "Institute of Chemical Technology",
+   "ictmumbai.edu.in"
+  ],
+  [
+   "Dr. D. Y. Patil Vidyapeeth",
+   "dpu.edu.in"
+  ],
+  [
+   "Delhi Technological University",
+   "dtu.ac.in"
+  ],
+  [
+   "Mahatma Gandhi University, Kottayam",
+   "mgu.ac.in"
+  ],
+  [
+   "Alagappa University",
+   "alagappauniversity.ac.in"
+  ],
+  [
+   "UPES",
+   "upes.ac.in"
+  ],
+  [
+   "Bharathiar University",
+   "b-u.ac.in"
+  ],
+  [
+   "Jamia Hamdard",
+   "www.jamiahamdard.edu"
+  ],
+  [
+   "Graphic Era University",
+   "geu.ac.in"
+  ],
+  [
+   "Datta Meghe Institute (DMIHER)",
+   "dmiher.edu.in"
+  ],
+  [
+   "King George's Medical University",
+   "kgmu.org"
+  ]
+ ]
+}
