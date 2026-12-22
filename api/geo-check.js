@@ -4,7 +4,7 @@ const { safeFetch, CheckError } = require("./_fetch.js");
 const { analyse, parseRobots, robotsAllows } = require("./_analyse.js");
 
 // A light limit per visitor. It resets when Vercel starts a fresh copy of the function.
-const LIMIT = 4000, WINDOW = 10 * 60 * 1000, hits = new Map();
+const LIMIT = 40, WINDOW = 10 * 60 * 1000, hits = new Map();
 function tooMany(ip, now = Date.now()) {
   if (hits.size > 5000) hits.clear();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW);
