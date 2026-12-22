@@ -169,6 +169,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Interactive portfolio](${abs("./") || "./"}): the main site
 - [Text profile](${abs("profile.html")}): every fact on one plain page
 - [Press kit](${abs("press.html")}): bios, crest and citation
+- [GEO Check](${abs("geo-check.html")}): free tool that reports what a website is missing in GEO and SEO
 - [CV (PDF)](${abs(P.cv)})
 
 ## Change log
@@ -233,7 +234,7 @@ fs.writeFileSync("press.html", press);
 // ---------- share pages: one per section, so link previews show that page's own card ----------
 const SHARE = {
   work: ["Work", "Three internships, and a ₹4 Cr school build kept honest, step by step."],
-  research: ["Research", "From SEO to GEO: research on how AI search decides what to cite."],
+  research: ["Research", "There Is No Page One: research on what businesses should measure as search moves to AI answers."],
   about: ["About", "Where the work happened, a slider through the years, honours and documents."],
   contact: ["Contact", "Internships, projects, or a conversation. Replies within 48 hours."],
 };
@@ -335,6 +336,7 @@ if (base) {
   <url><loc>${base}/</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/profile.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/press.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/geo-check.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
 </urlset>
 `);

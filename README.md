@@ -38,6 +38,13 @@ Add `?motion=1` to the URL to force full animations even if your system asks for
 ## Ask page
 The Ask page answers visitors' questions in the browser from `js/data.js` (matching common interview questions, then searching the site). No API, no cost, nothing is sent anywhere.
 
+## GEO Check
+`geo-check.html` is the free report tool. The page is `css/geo-check.css` and `js/geo-check.js`; the checking happens in `api/geo-check.js`, a Vercel function with no paid services and no keys.
+- `api/_analyse.js`: the 26 checks, their points and the advice. If you change the points, change the table in `geo-check.html` too.
+- `api/_fetch.js`: opens the website safely (public addresses only, with time and size limits).
+- Tests: `node --test tools/test-geo.js`
+- Run it on your computer: `node tools/dev-server.js` (the Python server below can't run the checker)
+
 ## GEO (being found by AI assistants)
 - `profile.html`: a plain, question-led, no-JavaScript profile page
 - `llms.txt`: a short summary for AI tools

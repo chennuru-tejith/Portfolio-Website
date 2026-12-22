@@ -193,6 +193,16 @@ window.PORTFOLIO = {
       live: "https://connect-growthapp.lovable.app/",
     },
     {
+      id: "geocheck",
+      name: "GEO Check",
+      types: ["Research", "Tech"],
+      blurb: "My GEO research as a working tool: enter a website and get a report on what stops AI assistants and search engines from finding and citing it, with the fixes in order.",
+      moves: ["AI Crawler Access", "Citability Checks", "Competitor Ranking", "Fix List"],
+      stats: { Impact: 80, Complexity: 75, Polish: 80 },
+      repo: "https://github.com/Chennuru-tejith/Portfolio-Website",
+      live: "geo-check.html",
+    },
+    {
       id: "queuebit",
       name: "ChatQueue AI",
       types: ["Tech", "Productivity"],
@@ -289,7 +299,7 @@ window.PORTFOLIO = {
   ],
 
   leadership: [
-    { role: "Head of Outreach", org: "ZAMAC, The Marketing Club, JGBS", when: "Feb 2026 to Present" },
+    { role: "Head of Outreach", org: "ZAMAC, The Marketing Club, JGBS", when: "Feb 2026 to Nov 2026" },
     { role: "Member, Student Grievance Redressal Committee", org: "Food & Mess Committee, JGBS", when: "Aug 2026 to Present" },
     { role: "Student Representative, COGSASH", org: "O.P. Jindal Global University", when: "Nov 2025 to Present" },
     { role: "Member, Election Commission", org: "Jindal Global Business School", when: "Apr 2025 to Present" },
@@ -369,7 +379,7 @@ window.PORTFOLIO = {
   writing: [
     {
       kind: "Research paper",
-      title: "From SEO to GEO: Navigating the Paradigm Shift from Search Engine Optimization to Generative Engine Optimization in the AI-First Search Era",
+      title: "There Is No Page One: What Should Businesses Measure as Search Moves from SEO to GEO?",
       venue: "Sole author · O.P. Jindal Global University",
       date: "2026",
       summary: "Argues that Generative Engine Optimization replaces SEO rather than evolving from it, and proposes the GEO Business Adoption Framework (GEO-BAF). Primary research compares how ChatGPT, Claude, Gemini, Grok and Perplexity choose and disclose their sources.",
@@ -416,7 +426,7 @@ window.PORTFOLIO = {
   // ---------- Bios for the press kit and llms.txt (about 25 and 100 words) ----------
   bios: {
     short: "Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University with internships in operations, project management and finance, now writing a research paper on GEO.",
-    long: "Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), from Hyderabad. As an operations intern at Round Table India he monitored a ₹4 Cr CSR-funded government school build across 23 site visits in seven weeks, and caught a contractor reporting discrepancy before it reached the sponsor. He has also interned in project management at Dr. Reddy's Laboratories and in finance at Ion Exchange India. On campus he heads outreach for ZAMAC, sits on university committees and directed a 200+ member entrepreneurship club. He is researching Generative Engine Optimization.",
+    long: "Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), from Hyderabad. As an operations intern at Round Table India he monitored a ₹4 Cr CSR-funded government school build across 23 site visits in seven weeks, and caught a contractor reporting discrepancy before it reached the sponsor. He has also interned in project management at Dr. Reddy's Laboratories and in finance at Ion Exchange India. On campus he headed outreach for ZAMAC, sits on university committees and directed a 200+ member entrepreneurship club. He is researching Generative Engine Optimization.",
   },
 
   // ---------- Change log (newest first). Add a line whenever the site or your work changes ----------

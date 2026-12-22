@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>GEO Check: can AI assistants cite you?</title>
+<meta name="description" content="GEO Check is a free tool that reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html" />
+<meta property="og:title" content="GEO Check: can AI assistants cite you?" />
+<meta property="og:description" content="A free report on what a website is missing in GEO and SEO, by Chennuru Tejith." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GEO Check","url":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","description":"Reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@id":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#person","@type":"Person","name":"Chennuru Tejith"}}</script>
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=1" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
+<main>
+<section class="top">
+<h1>GEO Check</h1>
+<p class="lead">GEO Check is a free tool that reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it.</p>
+<form id="form" novalidate>
+<label for="url">Website address</label>
+<div class="ask"><input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="example.com" aria-describedby="msg" /><button class="btn" type="submit">Check</button></div>
+<details id="rivals"><summary>Rank it against competitors</summary>
+<div class="two"><p><label for="r1">Competitor 1</label><input id="r1" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="competitor.com" /></p><p><label for="r2">Competitor 2</label><input id="r2" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="another.com" /></p></div>
+</details>
+<p id="msg" class="msg" role="status"></p>
+<noscript><p class="msg">GEO Check needs JavaScript to run a report. The method below can be read without it.</p></noscript>
+</form>
+</section>
+
+<section id="report" class="report" tabindex="-1" hidden></section>
+
+<section class="method" id="method">
+<h2>What is GEO?</h2>
+<p>Generative Engine Optimization is the work of getting a page used and cited inside AI answers from tools such as ChatGPT, Gemini and Perplexity. SEO aims for a place in a list of links. GEO aims to be part of the answer.</p>
+<h2>How does the scoring work?</h2>
+<p>The checker opens one page, plus the site's robots.txt, sitemap and llms.txt. It runs 13 checks for GEO and 13 for SEO, each worth a set number of points out of 100. The overall score is 60% GEO and 40% SEO.</p>
+<table><thead><tr><th scope="col">Part</th><th scope="col">Question it asks</th><th scope="col">Points</th></tr></thead><tbody>
+<tr><th scope="row">GEO: Reach</th><td>Can AI crawlers open and read the page?</td><td>35</td></tr>
+<tr><th scope="row">GEO: Understand</th><td>Is it clear who or what the page is about?</td><td>30</td></tr>
+<tr><th scope="row">GEO: Cite</th><td>Does it hold facts, sources and dates worth quoting?</td><td>35</td></tr>
+<tr><th scope="row">SEO: Index</th><td>Can search engines list it?</td><td>38</td></tr>
+<tr><th scope="row">SEO: Page</th><td>Are the basics on the page in order?</td><td>62</td></tr>
+</tbody></table>
+<p>The Cite checks draw on <a href="https://arxiv.org/abs/2311.09735" rel="noopener noreferrer" target="_blank">Aggarwal et al., “GEO: Generative Engine Optimization” (KDD 2024)</a>, which tested how adding statistics, quotations and sources changes visibility in AI answers. The weights are my own judgement, not a measurement.</p>
+<h2>What can't it tell you?</h2>
+<p>It doesn't ask ChatGPT or Google where you rank, and a high score doesn't promise a citation. It reads one page, not the whole site. It looks for signs in the text, such as figures and links, and can't judge whether they are true or useful. Some sites block automated visitors, and those can't be scored.</p>
+<h2>Is anything stored?</h2>
+<p>No report is saved to a database, and there is no sign-up. A finished report may stay in the host's cache for up to five minutes. The host may keep ordinary access logs.</p>
+<p class="meta">By <a href="./">Chennuru Tejith</a>, who is writing a research paper on GEO. <time datetime="2026-12-22">Updated December 2026</time>.</p>
+</section>
+</main>
+<script src="js/geo-check.js?v=1" defer></script>
+</body>
+</html>
