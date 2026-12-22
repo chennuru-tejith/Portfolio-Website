@@ -193,6 +193,16 @@ window.PORTFOLIO = {
       live: "https://connect-growthapp.lovable.app/",
     },
     {
+      id: "geocheck",
+      name: "GEO Check",
+      types: ["Research", "Tech"],
+      blurb: "My GEO research as a working tool: enter a website and get a report on what stops AI assistants and search engines from finding and citing it, with the fixes in order.",
+      moves: ["AI Crawler Access", "Citability Checks", "Competitor Ranking", "Fix List"],
+      stats: { Impact: 80, Complexity: 75, Polish: 80 },
+      repo: "https://github.com/Chennuru-tejith/Portfolio-Website",
+      live: "geo-check.html",
+    },
+    {
       id: "queuebit",
       name: "ChatQueue AI",
       types: ["Tech", "Productivity"],

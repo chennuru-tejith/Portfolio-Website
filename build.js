@@ -169,6 +169,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Interactive portfolio](${abs("./") || "./"}): the main site
 - [Text profile](${abs("profile.html")}): every fact on one plain page
 - [Press kit](${abs("press.html")}): bios, crest and citation
+- [GEO Check](${abs("geo-check.html")}): free tool that reports what a website is missing in GEO and SEO
 - [CV (PDF)](${abs(P.cv)})
 
 ## Change log
@@ -335,6 +336,7 @@ if (base) {
   <url><loc>${base}/</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/profile.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/press.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/geo-check.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
 </urlset>
 `);
