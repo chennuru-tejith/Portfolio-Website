@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GEO Check","url":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","description":"Reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@id":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#person","@type":"Person","name":"Chennuru Tejith"}}</script>
 <script src="js/boot.js?v=438"></script>
-<link rel="stylesheet" href="css/geo-check.css?v=3" />
+<link rel="stylesheet" href="css/geo-check.css?v=4" />
 </head>
 <body>
 <header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
@@ -33,6 +33,10 @@
 <div class="ask"><input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="example.com" aria-describedby="msg" /><button class="btn" type="submit">Check</button></div>
 <details id="rivals"><summary>Rank it against competitors</summary>
 <div class="two"><p><label for="r1">Competitor 1</label><input id="r1" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="competitor.com" /></p><p><label for="r2">Competitor 2</label><input id="r2" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="another.com" /></p></div>
+</details>
+<details id="paste"><summary>Page blocked or not public? Paste its source</summary>
+<p class="hint">Some sites block automated visitors, and this tool doesn't try to get around that. If you can open the page yourself, right-click it, choose View page source, copy everything and paste it here. Keep the address above filled in.</p>
+<label for="html">Page source</label><textarea id="html" spellcheck="false" autocomplete="off" placeholder="&lt;!doctype html&gt;"></textarea>
 </details>
 <p id="msg" class="msg" role="status"></p>
 <noscript><p class="msg">GEO Check needs JavaScript to run a report. The method below can be read without it.</p></noscript>
@@ -66,6 +70,6 @@
 <p class="meta">By <a href="./">Chennuru Tejith</a>, who is writing a research paper on GEO. <time datetime="2026-12-22">Updated December 2026</time>.</p>
 </section>
 </main>
-<script src="js/geo-check.js?v=3" defer></script>
+<script src="js/geo-check.js?v=4" defer></script>
 </body>
 </html>

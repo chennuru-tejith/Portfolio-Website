@@ -48,7 +48,8 @@ function parse(html) {
   const text = []; const open = [];
   let frame = 0; // inside a menu, page header or footer: links and headings there say little about the content
   let i = 0; const n = html.length;
-  const add = (t) => { if (!t) return; text.push(t); for (const o of open) o.buf.push(t); };
+  const main = [];
+  const add = (t) => { if (!t) return; text.push(t); if (!frame) main.push(t); for (const o of open) o.buf.push(t); };
   while (i < n) {
     const lt = html.indexOf("<", i);
     if (lt < 0) { add(html.slice(i)); break; }
@@ -59,7 +60,7 @@ function parse(html) {
     const name = m[2].toLowerCase();
     const { attrs, end } = readTag(html, lt + m[0].length);
     i = end;
-    if (BLOCK.has(name)) add(" ");
+    if (BLOCK.has(name)) { add(" "); if (frame) main.push(" "); }
     if (name === "nav" || name === "header" || name === "footer") frame = Math.max(0, frame + (m[1] ? -1 : 1));
     if (name === "main" && !m[1]) frame = 0;
     if (m[1]) {
@@ -81,15 +82,15 @@ function parse(html) {
     else if (name === "link") page.links.push(attrs);
     else if (name === "img") page.images.push(attrs);
     else if (name === "svg") capture(() => {});
-    else if (name === "a" && attrs.href) { const a = { href: attrs.href, rel: attrs.rel || "", text: "", frame: frame > 0 }; page.anchors.push(a); capture((t) => { a.text = t; }); }
-    else if (/^h[1-6]$/.test(name)) { const h = { level: +name[1], text: "", frame: frame > 0 }; page.headings.push(h); capture((t) => { h.text = t; }); }
+    else if (name === "a" && attrs.href) { const a = { href: attrs.href, rel: attrs.rel || "", text: "", frame: frame > 0 }; page.anchors.push(a); const inside = open.some((o) => /^h[1-6]$/.test(o.name)) && page.headings[page.headings.length - 1]; if (inside && !inside.href) inside.href = attrs.href; capture((t) => { a.text = t; }); if (open.length) open[open.length - 1].href = attrs.href; }
+    else if (/^h[1-6]$/.test(name)) { const around = open.find((o) => o.name === "a"); const h = { level: +name[1], text: "", frame: frame > 0, href: around ? around.href : "" }; page.headings.push(h); capture((t) => { h.text = t; }); }
     else if (name === "summary") { const h = { level: 3, text: "" }; page.headings.push(h); capture((t) => { h.text = t; }); }
     else if (name === "p") { for (let k = open.length - 1; k >= 0; k--) if (open[k].name === "p") { const [o] = open.splice(k, 1); o.done(tidy(o.buf.join(""))); } capture((t) => { if (t) page.paragraphs.push(t); }); }
     else if (name === "blockquote" || name === "q") page.quotes++;
     else if (name === "time") { if (attrs.datetime) page.times.push(attrs.datetime); }
     else if (VOID.has(name)) continue;
   }
-  page.text = tidy(text.join(""));
+  page.text = tidy(text.join("")); page.main = tidy(main.join("")); // main leaves out menus, page headers and footers
   return page;
 }
 
@@ -108,7 +109,10 @@ function readSchema(blocks) {
     if (x["@type"]) nodes.push(x);
     for (const k of Object.keys(x)) walk(x[k], depth + 1);
   };
-  for (const b of blocks) { try { walk(JSON.parse(b.trim()), 0); } catch { broken++; } }
+  for (const b of blocks) {
+    const clean = b.replace(/^\s*(?:<!--|\/\/<!\[CDATA\[|<!\[CDATA\[)/, "").replace(/(?:-->|\/\/\]\]>|\]\]>)\s*$/, "").trim().replace(/;$/, "");
+    try { walk(JSON.parse(clean), 0); } catch { try { walk(JSON.parse(clean.replace(/[\u0000-\u001f]+/g, " ")), 0); } catch { broken++; } } // line breaks inside strings are a common slip
+  }
   const typesOf = (x) => [].concat(x["@type"]).filter((t) => typeof t === "string").map((t) => t.replace(/^https?:\/\/schema\.org\//, ""));
   return { nodes, broken, typesOf, types: [...new Set(nodes.flatMap(typesOf))] };
 }
@@ -119,7 +123,7 @@ function parseRobots(txt) {
   for (const raw of String(txt || "").split(/\r\n|\r|\n/)) {
     const line = raw.replace(/#.*/, "").trim(); const k = line.indexOf(":"); if (k < 0) continue;
     const key = line.slice(0, k).trim().toLowerCase(), val = line.slice(k + 1).trim();
-    if (key === "user-agent") { if (!cur || inRules) { cur = { agents: [], rules: [] }; groups.push(cur); inRules = false; } cur.agents.push(val.toLowerCase()); }
+    if (key === "user-agent") { if (!cur || inRules) { cur = { agents: [], rules: [] }; groups.push(cur); inRules = false; } cur.agents.push(/^\*(\s|$)/.test(val) ? "*" : (/^[a-z_-]+/i.exec(val) || [""])[0].toLowerCase()); } // "GPTBot/1.0" means GPTBot, as Google reads it
     else if (key === "allow" || key === "disallow") { if (cur) { inRules = true; if (val) cur.rules.push({ allow: key === "allow", path: val }); } }
     else if (key === "sitemap" && val) sitemaps.push(val);
   }
@@ -160,16 +164,17 @@ const BOTS = [
 const SOCIAL = /(^|\.)(facebook|instagram|twitter|x|linkedin|youtube|youtu|tiktok|pinterest|whatsapp|wa|t|threads|snapchat|play\.google|apps\.apple|maps\.google|goo|bit)\.(com|be|me|net|gl|ly)$/i;
 const NOT_A_SOURCE = /(^|\.)(onelink\.me|app\.link|goo\.gle|pod\.link|beehiiv\.com|mailchimp\.com|list-manage\.com|typeform\.com|smartsurvey\.co\.uk|surveymonkey\.com|calendly\.com|apps\.apple\.com|itunes\.apple\.com|play\.google\.com|maps\.google\.com|accounts\.google\.com|cookiebot\.com|onetrust\.com)$/i;
 const baseDomain = (h) => { const p = h.replace(/^www\./, "").split("."); return p.slice(p.length > 2 && p[p.length - 2].length <= 3 && p[p.length - 1].length === 2 ? -3 : -2).join("."); };
-const QUESTION = /\?\s*$|^(who|what|when|where|why|how|which|can|does|do|is|are|should)\s.*[^.!:]$/i;
+const QUESTION = /\?\s*$|^(how (to|do|does|did|can|is|are|much|many|long|often|should)|what (is|are|does|do|makes?|happens)|why|when (is|are|do|does|should)|which|where (is|are|do|to|can)|who (is|are)|can|does|do|is|are|should)\s.*[^.!:]$/i;
 const POLITE = /\b(page|article|information|content|answer) (useful|helpful)|was this|did (this|you find)|need (more )?help|have (a |any )?(question|feedback)|cookie|looking for something|can.t find|ready to|still have/i; // asked of the visitor, not by them
+const STOP = new Set("about above after again also because been before being below between both could does doing down during each from further have having here into just more most need only other over same should some such than that their them then there these they this those through under until very were what when where which while with would will your yours".split(" "));
 const plural = (n, one, many = one + "s") => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "\u2026" : s);
 
-function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes = 0, truncated = false, now = new Date() }) {
+function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes = 0, truncated = false, pasted = false, now = new Date() }) {
   const p = parse(html);
   const u = new URL(url); const site = baseDomain(u.hostname); const home = u.origin;
-  const meta = (k) => { const m = p.metas.find((x) => (x.name || x.property || "").toLowerCase() === k); return m ? (m.content || "").trim() : ""; };
-  const words = countWords(p.text);
+  const meta = (k) => { const m = p.metas.find((x) => (x.name || x.property || x.itemprop || "").toLowerCase() === k); return m ? (m.content || "").trim() : ""; };
+  const words = countWords(p.main);
   const schema = readSchema(p.jsonld);
   const rb = parseRobots(robots.state === "found" ? robots.text : "");
   const path = u.pathname + u.search;
@@ -193,8 +198,8 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   if (robots.state === "unknown") access("A1", "AI search crawlers allowed", "check", "robots.txt didn't load properly, so the crawler rules couldn't be read.", "Make sure /robots.txt loads. Some crawlers stay away while it returns an error.");
   else if (shut.length) access("A1", "AI search crawlers allowed", "blocked", `robots.txt blocks ${shut.map((b) => `${b.name} (${b.who})`).join(", ")}.`, "Allow the crawlers that feed AI answers. You can still block the ones that only collect training data.", shut.map((b) => `User-agent: ${b.name}\nAllow: /`).join("\n\n"));
   else access("A1", "AI search crawlers allowed", "open", robots.state === "found" ? `robots.txt lets all ${answerBots.length} answer crawlers read this page.` : "There is no robots.txt, so nothing is blocked.");
-  if (words >= 300) access("A2", "Key content readable without JavaScript", "open", `${plural(words, "word")} can be read straight from the HTML.`);
-  else if (words >= 100) access("A2", "Key content readable without JavaScript", "check", `Only ${plural(words, "word")} can be read without running scripts. Check that your key facts are among them.`, "Put the main facts in the HTML the server sends.");
+  if (words >= 300) access("A2", "Key content readable without JavaScript", "open", `${plural(words, "word")} of main text can be read straight from the HTML, not counting menus and footers.`);
+  else if (words >= 100) access("A2", "Key content readable without JavaScript", "check", `Only ${plural(words, "word")} of main text can be read without running scripts, not counting menus and footers. Check that your key facts are among them.`, "Put the main facts in the HTML the server sends.");
   else access("A2", "Key content readable without JavaScript", "blocked", `Only ${plural(words, "word")} can be read without running scripts.`, p.scripts ? "The page is probably built in the browser. Send the main text in the HTML itself, using server rendering or a static build." : "Add real text to the page: what you do, who it's for, and the facts people ask about.");
 
   // ---------- GEO-CER layers B and C: scored 0, 1 or 2 ----------
@@ -231,19 +236,28 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   manual("B2", "Accurate presence on the platforms answers draw from", "O", "Needs a person. Look at your listings outside this site.", "In finance, compare your claims with what regulators publish. In travel, check your booking and review listings. In other fields, check the review and testing sites that answers show.");
   manual("B3", "Earned third-party coverage", "C", "Needs a person. Look for press, reviews or independent tests that name you.", "Count coverage you didn't write or pay for.");
 
-  const HOWTO = /\b(how to|vs\.?|versus|compar(?:e|ed|ing|ison)|differences? between|guide to|step[- ]by[- ]step)\b|^(the )?(\d+ )?best\b/i;
-  const asks = p.headings.filter((h) => !h.frame && !POLITE.test(h.text)), qs = asks.filter((h) => QUESTION.test(h.text) && countWords(h.text) > 2), how2 = asks.filter((h) => HOWTO.test(h.text)), faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
-  item("C1", "Directly answers the question a prompt asks", "O", "Counts headings written as questions, how-tos or comparisons, and question-and-answer markup.",
-    qs.length >= 2 || faq ? 2 : qs.length || how2.length ? 1 : 0,
-    faq && qs.length < 2 ? "The page has question-and-answer markup." : qs.length ? `${plural(qs.length, "heading")} written as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : faq ? "The page has question-and-answer markup." : how2.length ? `No question headings, but there is a how-to or comparison heading: \u201c${clip(how2[0].text, 80)}\u201d.` : "No headings are written as questions, how-tos or comparisons.",
+  const HOWTO = /\b(how to|vs\.?|versus|compar(?:e|ed|ing|ison)|differences? between|guide to|step[- ]by[- ]step)\b|^(the )?(\d+ )?best\b|^(these are |here are )?(the )?(top )?\d+ .*\b(tips|ways|steps|ideas|examples|mistakes|best|coolest|things to)\b/i;
+  // A heading that links to another page is a teaser for that page, not something this page answers
+  const elsewhere = (h) => { if (!h.href) return false; try { const x = new URL(h.href, url); return x.origin + x.pathname !== u.origin + u.pathname; } catch { return false; } };
+  const asks = p.headings.filter((h) => !h.frame && h.level > 1 && !POLITE.test(h.text) && !elsewhere(h)), qs = asks.filter((h) => QUESTION.test(h.text) && countWords(h.text) > 2), how2 = asks.filter((h) => HOWTO.test(h.text));
+  const topic = (p.headings.find((h) => h.level === 1 && h.text && !h.frame) || { text: p.title }).text || p.title, topical = [topic, p.title].find((t) => (QUESTION.test(t) || HOWTO.test(t)) && countWords(t) > 2);
+  const faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
+  item("C1", "Directly answers the question a prompt asks", "O", "Looks for a title, or section headings, written as a question, a how-to or a comparison, and for question-and-answer markup. Headings that link to other articles don't count.",
+    qs.length >= 2 || faq || topical ? 2 : qs.length || how2.length ? 1 : 0,
+    topical ? `The page is built around one question or task: \u201c${clip(topical, 80)}\u201d.` : faq && qs.length < 2 ? "The page has question-and-answer markup." : qs.length ? `${plural(qs.length, "section heading")} written as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : how2.length ? `One how-to or comparison heading: \u201c${clip(how2[0].text, 80)}\u201d.` : "Neither the title nor the section headings are written as a question, how-to or comparison.",
     "Use the exact questions your customers ask as headings, and answer each one in the first sentence below it.");
   const start = [meta("description"), ...p.paragraphs.slice(0, 6)].join(" \n ").slice(0, 2500);
   const tokens = [brand, site.split(".")[0]].map((x) => x.toLowerCase().trim()).filter((x) => x.length > 1);
   const defines = start.split(/(?<=[.!?])\s|\n/).some((x) => { const l = x.toLowerCase(); return tokens.some((t) => { const at = l.indexOf(t); return at >= 0 && /^[^.]{0,60}?\b(is|are|was|helps?|makes?|provides?|offers?|builds?|sells?|gives?|lets?|brings?|connects?)\b/.test(l.slice(at + t.length)); }); });
-  const firstLong = p.paragraphs.slice(0, 6).some((x) => countWords(x) >= 15);
-  item("C2", "Main claim early and clear on its own", "C", "Looks in the description and first six paragraphs for a full sentence that names the subject and says what it is or does.",
-    defines ? 2 : firstLong ? 1 : 0,
-    defines ? "The opening names the subject and says what it is or does." : firstLong ? "There is an opening paragraph, but no sentence that names the subject and says what it is." : "The page doesn't open with a full sentence about its subject.",
+  // Does an opening sentence share the main words of the title? Then the point is made early and stands alone.
+  const stem = (w) => w.slice(0, 5), keyWords = (t) => [...new Set((t.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []).filter((w) => !STOP.has(w)).map(stem))];
+  const core = p.title.split(/\s[|\u2013\u2014\u00b7-]\s/).reduce((a, b) => (b.length > a.length ? b : a), ""), aims = [keyWords(core), keyWords(topic)].filter((x) => x.length);
+  const openers = [meta("description"), ...p.paragraphs.filter((x) => countWords(x) >= 8 && !/cookie|subscribe|sign up|newsletter|javascript|browser|tailored for/i.test(x)).slice(0, 2)].filter((x) => countWords(x) >= 8);
+  const early = openers.find((x) => { const has = new Set(keyWords(x.slice(0, 400))); return aims.some((k) => { const hit = k.filter((w) => has.has(w)).length; return hit >= Math.min(2, k.length) && hit / k.length >= 0.3; }); });
+  const firstLong = openers.some((x) => countWords(x) >= 12);
+  item("C2", "Main claim early and clear on its own", "C", "Looks at the description and first two real paragraphs. Full marks need a sentence that says what the subject is, or that covers the main words of the title.",
+    defines || early ? 2 : firstLong ? 1 : 0,
+    defines ? "The opening says what the subject is or does." : early ? `The opening makes the point of the title: \u201c${clip(early, 110)}\u201d` : firstLong ? "There is an opening paragraph, but it doesn't make the point the title promises." : "The page doesn't open with a full sentence about its subject.",
     `Open with one sentence that still makes sense when quoted alone, for example: \u201c${clip(brand, 50)} is a [what it is] that helps [who] to [do what].\u201d`);
   const stats = (p.text.match(/(?:[$\u20ac\u00a3\u20b9]\s?\d[\d,.]{0,15}(?:\s?(?:million|billion|crore|lakh|cr|bn|m|k)\b)?)|\b\d[\d,.]{0,15}\s?(?:%|\+|x\b|percent|per cent|million|billion|crore|lakh|cr\b|bn\b|k\b|years?|months?|weeks?|days?|hours?|minutes?|countries|cities|customers|users|people|members|students|companies|kg|km|gb|mb)|\b\d{1,3}(?:,\d{2,3}){1,5}\b/gi) || []);
   const shown = [...new Set(stats.map((x) => x.trim()))].slice(0, 3).join(", ");
@@ -258,7 +272,7 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
     return at(+m[1], +m[2]) || at(+m[2], +m[1]);
   };
   const written = [...p.text.matchAll(/\b(?:updated|published|reviewed|posted|modified|edited)\b[^.\d]{0,20}?\b(\d{1,2}\s+[A-Z][a-z]{2,8}\s+20\d\d|[A-Z][a-z]{2,8}\s+\d{1,2},?\s+20\d\d|[A-Z][a-z]{2,8}\s+20\d\d|20\d\d-\d\d-\d\d|\d{1,2}[/.]\d{1,2}[/.](?:20)?\d\d\b)/gi)].slice(0, 50).map((m) => numeric(m[1]) || when(/^[A-Za-z]+\s+20/.test(m[1]) ? "1 " + m[1] : m[1]));
-  const seen = Math.max(0, ...written, ...p.times.map(when)), hidden = Math.max(0, ...schema.nodes.flatMap((x) => [x.dateModified, x.datePublished]).map(when), ...["article:modified_time", "article:published_time", "og:updated_time"].map((k) => when(meta(k))));
+  const seen = Math.max(0, ...written, ...p.times.map(when)), hidden = Math.max(0, ...schema.nodes.flatMap((x) => [x.dateModified, x.datePublished]).map(when), ...["article:modified_time", "article:published_time", "og:updated_time", "parsely-pub-date", "date", "dc.date", "dc.date.issued", "dcterms.modified", "last-modified", "datemodified", "datepublished"].map((k) => when(meta(k))));
   const latest = seen || hidden, months = Math.floor((+now - latest) / 2629800000);
   item("C4", "Visible date within twelve months", "O", "Looks for a date readers can see. A date that is only in the page's metadata counts as partly present.",
     seen && months < 12 ? 2 : latest ? 1 : 0,
@@ -274,13 +288,12 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
     `Add ${lacks.length > 1 ? lacks.slice(0, -1).join(", ") + " and " + lacks[lacks.length - 1] : lacks[0] || ""}. Link each claim to where it came from, and never invent a quotation.`);
 
   // ---------- GEO-CER: what the tools say they want, and layer D (listed, never scored) ----------
-  const authored = !!(meta("author") || meta("article:author") || p.links.some((l) => /author/i.test(l.rel || "")) || p.anchors.some((a) => /\bauthor\b/i.test(a.rel)) || schema.nodes.some((x) => x.author) || /\b(?:[Ww]ritten |[Rr]eviewed )?[Bb]y:?\s+\p{Lu}[\p{L}'\u2019-]+\s+\p{Lu}[\p{L}'\u2019-]+/u.test(p.text.slice(0, 20000)));
+  const authored = !!(["author", "article:author", "parsely-author", "dc.creator", "dcterms.creator", "byl", "sailthru.author"].some(meta) || p.links.some((l) => /author/i.test(l.rel || "")) || p.anchors.some((a) => /\bauthor\b/i.test(a.rel)) || schema.nodes.some((x) => x.author) || /\b(?:[Ww]ritten |[Rr]eviewed )?[Bb]y:?\s+\p{Lu}[\p{L}'\u2019-]+\s+\p{Lu}[\p{L}'\u2019-]+/u.test(p.text.slice(0, 20000)));
   const people = schema.nodes.filter((x) => schema.typesOf(x).includes("Person")), credentials = people.some((x) => x.jobTitle || x.hasCredential || x.alumniOf || x.sameAs);
   const risk = (id, name, grade, flag, found) => risks.push({ id, name, grade, flag, found });
   risk("B4", "Named experts with checkable credentials", "S", credentials ? "present" : "absent", credentials ? "Structured data names a person with credentials or profiles." : "No named person with credentials was found in the structured data.");
   const own = /\b(our (?:own )?(?:survey|study|research|data|analysis|benchmark)|we (?:surveyed|analy[sz]ed|measured|tested|interviewed)|I (?:surveyed|analy[sz]ed|measured|tested|interviewed))\b/i.exec(p.text);
   risk("C6", "Original data", "S", own ? "present" : "absent", own ? `The text mentions its own data (\u201c${own[0]}\u201d).` : "No mention of the site's own data was spotted.");
-  const STOP = new Set("about above after again also because been before being below between both could does doing down during each from further have having here into just more most need only other over same should some such than that their them then there these they this those through under until very were what when where which while with would will your yours".split(" "));
   const mine = new Set(tokens.flatMap((t) => t.split(/\s+/))), tally = new Map(); let long = 0;
   for (const w of p.text.toLowerCase().match(/\p{L}{4,}/gu) || []) if (!STOP.has(w)) { long++; if (!mine.has(w)) tally.set(w, (tally.get(w) || 0) + 1); }
   const top = [...tally].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
@@ -296,6 +309,8 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const extra = (name, found) => extras.push({ name, found });
   extra("Structured data", schema.nodes.length ? `Found ${clip(schema.types.slice(0, 6).join(", "), 140)}.` : schema.broken ? "There is structured data, but it is broken and can't be read." : "None found. Google says its AI features don't need it, though it helps in ordinary search.");
   extra("llms.txt", llms ? "In place. It's a proposed standard that no major assistant has confirmed relying on." : "Not found. That's fine: no major assistant has confirmed relying on it.");
+  const signal = robots.state === "found" ? [...robots.text.matchAll(/^\s*content-signal\s*:\s*([^#\r\n]{1,200})/gim)].map((m) => m[1].trim()).join("; ") : "";
+  if (signal) extra("Content signals", `robots.txt states how its content may be used (${clip(signal, 120)}).${/ai-input\s*=\s*no/i.test(signal) ? " It asks AI tools not to use the content in answers, so don\u2019t expect citations while that stands." : ""} This is a request, and AI tools may or may not follow it.`);
   extra("Quoting rules", /nosnippet|max-snippet:\s*0(?!\d)/.test(robotsMeta) ? "The page forbids snippets, which also keeps its text out of Google's AI Overviews. Remove nosnippet or max-snippet:0 to allow it." : "No rule stops search engines from quoting the text.");
 
   // ---------- SEO ----------
@@ -338,6 +353,7 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const notes = [];
   let score = Math.round(checks.reduce((t, c) => t + c.points, 0));
   if ((noindex || gBlocked) && score > 30) { score = 30; notes.push("The SEO score is capped at 30 because search engines are told not to list this page."); }
+  if (pasted) notes.push("This report is based on the page source you pasted. The live page may differ, and response headers couldn't be checked.");
   if (truncated) notes.push("This page is very large, so only the first part was read.");
   const auto = items.filter((x) => x.auto);
   return {

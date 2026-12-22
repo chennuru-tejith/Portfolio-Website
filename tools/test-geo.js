@@ -86,17 +86,39 @@ test("reads a live site, with gzip, redirects, robots.txt and sitemap", () => se
   assert.equal(x.bots.find((b) => b.name === "GPTBot").allowed, false);
 }));
 test("size limit, slow sites, loops and refusals", () => serve((q, r) => {
-  if (q.url === "/bomb") { r.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" }); return r.end(zlib.gzipSync(Buffer.alloc(3e7, "a"))); }
+  if (q.url === "/bomb") { r.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" }); return r.end(zlib.gzipSync(Buffer.alloc(6e7, "a"))); }
   if (q.url === "/slow") return;
   if (q.url === "/loop") { r.writeHead(301, { location: "/loop" }); return r.end(); }
   r.writeHead(403); r.end("no");
 }, async (base) => {
   const o = { allowPrivate: true };
-  const b = await safeFetch(base + "/bomb", o); assert.equal(b.bytes, 1500000); assert.equal(b.truncated, true);
+  const b = await safeFetch(base + "/bomb", o); assert.equal(b.bytes, 3000000); assert.equal(b.truncated, true);
   await assert.rejects(safeFetch(base + "/slow", { ...o, timeout: 300 }), { code: "timeout" });
   await assert.rejects(safeFetch(base + "/loop", o), { code: "redirect" });
   await assert.rejects(handler.check(base + "/x", o), { code: "refused" });
 }));
+test("security pages are refused, not scored", () => serve((q, r) => {
+  r.writeHead(200, { "content-type": "text/html" });
+  r.end({ "/a": "<title>Just a moment...</title><p>Checking</p>", "/b": "<title>Access Denied</title>", "/c": '<script src="/cdn-cgi/challenge-platform/x.js"></script>', "/ok": "<title>How security checks work</title><h1>Hi</h1>" }[q.url] || "");
+}, async (base) => {
+  for (const p of ["/a", "/b", "/c"]) await assert.rejects(handler.check(base + p, { allowPrivate: true }), { code: "refused" }, p);
+  assert.equal((await handler.check(base + "/ok", { allowPrivate: true })).title, "How security checks work");
+}));
+test("site owners can opt out", () => serve((q, r) => { if (q.url === "/robots.txt") return r.end("User-agent: GEOCheck\nDisallow: /"); r.writeHead(200, { "content-type": "text/html" }); r.end("<title>x</title>"); }, async (base) => {
+  await assert.rejects(handler.check(base, { allowPrivate: true }), { code: "refused" });
+}));
+test("a dropped connection gets one more try", () => { let n = 0; return serve((q, r) => { if (q.url === "/" && !n++) return q.socket.destroy(); r.writeHead(q.url === "/" ? 200 : 404, { "content-type": "text/html" }); r.end("<title>back</title>"); }, async (base) => { assert.equal((await handler.check(base + "/", { allowPrivate: true })).title, "back"); }); });
+test("pasted source is scored without opening the page", () => { let opened = false; return serve((q, r) => { if (q.url === "/page") opened = true; r.writeHead(404); r.end(); }, async (base) => {
+  const x = await handler.check(base + "/page", { allowPrivate: true }, "<html><title>Pasted page</title><h1>What is a pasted page?</h1><p>hello</p></html>");
+  assert.equal(x.title, "Pasted page"); assert.equal(opened, false); assert.match(x.notes[0], /pasted/);
+  await assert.rejects(handler.check(base, { allowPrivate: true }, "just some words"), { code: "bad_url" });
+}); });
+test("robots.txt names with a version still count, as Google reads them", () => { assert.equal(robotsAllows(parseRobots("User-agent: GPTBot/1.0\nDisallow: /"), "GPTBot", "/"), false); });
+test("teaser links to other articles aren't this page's questions", () => {
+  assert.equal(by(run('<title>City news</title><h1>Council meets</h1><h3><a href="/other">What made Joker so popular?</a></h3><a href="/x"><h3>Why is bread so dear?</h3></a>'), "C1").score, 0);
+  assert.equal(by(run('<h2><a href="#a">What is GEO?</a></h2><h2>How does it work?</h2>'), "C1").score, 2);
+  assert.equal(by(run("<title>15 Helpful Tips to Overcome Binge Watching</title>"), "C1").score, 2);
+});
 test("addresses people type", () => {
   assert.equal(handler.cleanAddress(" Example.com/a#b ").u.href, "https://example.com/a");
   for (const s of ["", "zomato", "not a site", "x".repeat(600)]) assert.throws(() => handler.cleanAddress(s), { code: "bad_url" });

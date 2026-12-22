@@ -29,7 +29,8 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .btn.quiet:hover { border-color: var(--ink); }
 #rivals { margin-top: 14px; }
 summary { cursor: pointer; padding: 10px 0; }
-#rivals summary { color: var(--acc); width: fit-content; }
+#rivals summary, #paste summary { color: var(--acc); width: fit-content; }
+#paste textarea { min-height: 150px; font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; } #paste .hint { margin: 4px 0 14px; max-width: 64ch; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .two p { margin: 6px 0 0; }
 .msg { min-height: 1.6em; margin: 14px 0 0; color: var(--ink-2); } .msg.err { color: var(--bad); }
 
