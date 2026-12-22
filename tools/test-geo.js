@@ -50,7 +50,7 @@ test("the site's own home page", () => {
 });
 test("HTML quirks", () => {
   const p = parse(`<!-- <h1>no</h1> --><HTML lang=en><title>A &amp; B</title><h1 class="a>b">Real <b>one</b></h1><img src=x alt=""><img src=y><p>One<p>Two</p><svg><title>icon</title></svg><a href='/x'>Go</a>`);
-  assert.equal(p.title, "A & B"); assert.equal(p.lang, "en"); assert.deepEqual(p.headings, [{ level: 1, text: "Real one" }]);
+  assert.equal(p.title, "A & B"); assert.equal(p.lang, "en"); assert.deepEqual(p.headings.map((h) => [h.level, h.text]), [[1, "Real one"]]);
   assert.equal(p.images.filter((i) => "alt" in i).length, 1); assert.deepEqual(p.paragraphs, ["One", "Two"]); assert.equal(p.anchors[0].text, "Go");
 });
 test("awkward HTML finishes quickly", () => {
@@ -100,6 +100,35 @@ test("size limit, slow sites, loops and refusals", () => serve((q, r) => {
 test("addresses people type", () => {
   assert.equal(handler.cleanAddress(" Example.com/a#b ").u.href, "https://example.com/a");
   for (const s of ["", "zomato", "not a site", "x".repeat(600)]) assert.throws(() => handler.cleanAddress(s), { code: "bad_url" });
+});
+
+// ---------- faults found by checking real sites by hand, December 2026 ----------
+test("visitor surveys and slogans aren't questions people ask (GOV.UK, Stripe)", () => {
+  const s = (h) => by(run(h), "C1").score;
+  assert.equal(s("<h2>Is this page useful?</h2><h2>Did you find what you were looking for?</h2>"), 0);
+  assert.equal(s("<h2>150K+ users have their best day ever on Stripe.</h2>"), 0);
+  assert.equal(s("<h2>Compare the differences between a sole trader and a limited company</h2>"), 1);
+  assert.equal(s("<h2>What is GEO?</h2><h3>Why is GEO important?</h3>"), 2);
+});
+test("footer links, widgets and sister sites aren't sources (GOV.UK, Dr. Reddy's)", () => {
+  const found = (h) => by(run(h), "C5").found;
+  assert.match(found('<footer><a href="https://a.org">a</a><a href="https://b.org">b</a></footer>'), /links to outside sources/);
+  assert.match(found('<a href="https://example.co.uk">uk</a><a href="https://example.au">au</a><a href="https://x.onelink.me/1">app</a>'), /links to outside sources/);
+  assert.doesNotMatch(found('<header>x</header><main><a href="https://a.org">a</a><a href="https://b.org">b</a></main>'), /links to outside sources/);
+});
+test("dates as sites really print them (HubSpot, Wikipedia)", () => {
+  const s = (h) => by(run(h), "C4").score;
+  assert.equal(s("<p>Updated: <time>11/18/26</time></p>"), 2); assert.equal(s("<p>Last updated 18/11/2026</p>"), 2); assert.equal(s("<p>Updated 03.02.2021</p>"), 1);
+  assert.equal(s("<li>This page was last edited on 19 December 2026, at 10:14 (UTC).</li>"), 2);
+});
+test("straight quotation marks count, short titles don't (Wikipedia)", () => {
+  const n = (h) => /quotations/.test(by(run(h), "C5").found);
+  assert.equal(n('<p>He said "this is a proper quotation with plenty of words in it".</p>'), false);
+  assert.equal(n("<p>See \u201cA Short Title Of Some Report\u201d for more.</p>"), true);
+});
+test("an article needn't carry the publisher's name in its title (HubSpot)", () => {
+  assert.equal(by(run('<title>What is GEO?</title><meta property="og:site_name" content="HubSpot"><p>HubSpot has a guide.</p><a href="https://linkedin.com/company/hubspot">in</a>'), "B1").score, 2);
+  assert.equal(by(run("<p>Written by: Zoe Ashbridge</p>"), "D4").flag, "clear");
 });
 
 // ---------- citation tracker ----------

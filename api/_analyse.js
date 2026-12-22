@@ -46,6 +46,7 @@ function parse(html) {
   const page = { title: "", lang: "", metas: [], links: [], anchors: [], images: [], headings: [], jsonld: [], paragraphs: [], times: [], quotes: 0, scripts: 0, text: "" };
   const lower = html.toLowerCase();
   const text = []; const open = [];
+  let frame = 0; // inside a menu, page header or footer: links and headings there say little about the content
   let i = 0; const n = html.length;
   const add = (t) => { if (!t) return; text.push(t); for (const o of open) o.buf.push(t); };
   while (i < n) {
@@ -59,6 +60,8 @@ function parse(html) {
     const { attrs, end } = readTag(html, lt + m[0].length);
     i = end;
     if (BLOCK.has(name)) add(" ");
+    if (name === "nav" || name === "header" || name === "footer") frame = Math.max(0, frame + (m[1] ? -1 : 1));
+    if (name === "main" && !m[1]) frame = 0;
     if (m[1]) {
       for (let k = open.length - 1; k >= 0; k--) if (open[k].name === name) { const [o] = open.splice(k, 1); o.done(tidy(o.buf.join(""))); break; }
       continue;
@@ -78,8 +81,8 @@ function parse(html) {
     else if (name === "link") page.links.push(attrs);
     else if (name === "img") page.images.push(attrs);
     else if (name === "svg") capture(() => {});
-    else if (name === "a" && attrs.href) { const a = { href: attrs.href, rel: attrs.rel || "", text: "" }; page.anchors.push(a); capture((t) => { a.text = t; }); }
-    else if (/^h[1-6]$/.test(name)) { const h = { level: +name[1], text: "" }; page.headings.push(h); capture((t) => { h.text = t; }); }
+    else if (name === "a" && attrs.href) { const a = { href: attrs.href, rel: attrs.rel || "", text: "", frame: frame > 0 }; page.anchors.push(a); capture((t) => { a.text = t; }); }
+    else if (/^h[1-6]$/.test(name)) { const h = { level: +name[1], text: "", frame: frame > 0 }; page.headings.push(h); capture((t) => { h.text = t; }); }
     else if (name === "summary") { const h = { level: 3, text: "" }; page.headings.push(h); capture((t) => { h.text = t; }); }
     else if (name === "p") { for (let k = open.length - 1; k >= 0; k--) if (open[k].name === "p") { const [o] = open.splice(k, 1); o.done(tidy(o.buf.join(""))); } capture((t) => { if (t) page.paragraphs.push(t); }); }
     else if (name === "blockquote" || name === "q") page.quotes++;
@@ -155,8 +158,10 @@ const BOTS = [
 ];
 
 const SOCIAL = /(^|\.)(facebook|instagram|twitter|x|linkedin|youtube|youtu|tiktok|pinterest|whatsapp|wa|t|threads|snapchat|play\.google|apps\.apple|maps\.google|goo|bit)\.(com|be|me|net|gl|ly)$/i;
+const NOT_A_SOURCE = /(^|\.)(onelink\.me|app\.link|goo\.gle|pod\.link|beehiiv\.com|mailchimp\.com|list-manage\.com|typeform\.com|smartsurvey\.co\.uk|surveymonkey\.com|calendly\.com|apps\.apple\.com|itunes\.apple\.com|play\.google\.com|maps\.google\.com|accounts\.google\.com|cookiebot\.com|onetrust\.com)$/i;
 const baseDomain = (h) => { const p = h.replace(/^www\./, "").split("."); return p.slice(p.length > 2 && p[p.length - 2].length <= 3 && p[p.length - 1].length === 2 ? -3 : -2).join("."); };
 const QUESTION = /\?\s*$|^(who|what|when|where|why|how|which|can|does|do|is|are|should)\s.*[^.!:]$/i;
+const POLITE = /\b(page|article|information|content|answer) (useful|helpful)|was this|did (this|you find)|need (more )?help|have (a |any )?(question|feedback)|cookie|looking for something|can.t find|ready to|still have/i; // asked of the visitor, not by them
 const plural = (n, one, many = one + "s") => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "\u2026" : s);
 
@@ -171,7 +176,8 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const bots = BOTS.map((b) => ({ ...b, allowed: robots.state === "unknown" ? null : robotsAllows(rb, b.name, path) }));
   const links = p.anchors.map((a) => { try { return { ...a, u: new URL(a.href, url) }; } catch { return null; } }).filter((a) => a && /^https?:$/.test(a.u.protocol));
   const internal = new Set(links.filter((a) => baseDomain(a.u.hostname) === site && a.u.pathname !== u.pathname).map((a) => a.u.origin + a.u.pathname));
-  const outside = new Set(links.filter((a) => baseDomain(a.u.hostname) !== site && !SOCIAL.test(a.u.hostname.replace(/^www\./, ""))).map((a) => baseDomain(a.u.hostname)));
+  const label = (h) => baseDomain(h).split(".")[0]; // drreddys.com and drreddys.au are the same organisation
+  const outside = new Set(links.filter((a) => !a.frame && label(a.u.hostname) !== label(u.hostname) && !NOT_A_SOURCE.test(a.u.hostname) && !SOCIAL.test(a.u.hostname.replace(/^www\./, ""))).map((a) => baseDomain(a.u.hostname)));
   const brand = meta("og:site_name") || p.title.split(/\s[|\u2013\u2014\u00b7-]\s|:\s/)[0] || site;
   const robotsMeta = `${p.metas.filter((m) => /^(robots|googlebot)$/i.test(m.name || "")).map((m) => m.content || "").join(",")},${headers["x-robots-tag"] || ""}`.toLowerCase();
 
@@ -214,22 +220,22 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const norm = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const declared = [meta("og:site_name"), ...entities.map((x) => (typeof x.name === "string" ? x.name : ""))].map(norm).filter((x) => x.length > 1);
   const visible = norm([p.title, ...p.headings.filter((h) => h.level === 1).map((h) => h.text)].join(" "));
-  const named = declared.some((x) => visible.includes(x));
+  const body = " " + norm(p.text) + " ", named = declared.some((x) => visible.includes(x) || body.includes(" " + x + " "));
   const profiles = entities.some((x) => [].concat(x.sameAs || []).filter(Boolean).length) || links.some((a) => SOCIAL.test(a.u.hostname.replace(/^www\./, "")));
   const b1 = [declared.length > 0, named, profiles].filter(Boolean).length;
-  item("B1", "Name, category and claims consistent everywhere", "O", "Checks that the page declares its name in its metadata, uses the same name in the title or main heading, and links to its official profiles. It can't compare the claims on other sites.",
+  item("B1", "Name, category and claims consistent everywhere", "O", "Checks that the page declares its name in its metadata, uses the same name in the text people read, and links to its official profiles. It can't compare the claims on other sites.",
     b1 === 3 ? 2 : b1 ? 1 : 0,
-    b1 === 3 ? "The declared name matches the one shown, and official profiles are linked. Check that those profiles say the same thing." : `Missing: ${[!declared.length && "a name declared in the page's metadata", declared.length && !named && "that same name in the title or main heading", !profiles && "links to official profiles"].filter(Boolean).join(", ")}.`,
+    b1 === 3 ? "The declared name matches the one shown, and official profiles are linked. Check that those profiles say the same thing." : `Missing: ${[!declared.length && "a name declared in the page's metadata", declared.length && !named && "that same name in the text people read", !profiles && "links to official profiles"].filter(Boolean).join(", ")}.`,
     "Use one name and one description on this site and on every profile, and link the profiles from here.",
     `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: clip(brand, 60), url: home + "/", description: "One sentence on what you do and for whom.", sameAs: ["https://www.linkedin.com/company/your-page"] }, null, 2).replace(/</g, "\\u003c")}\n</script>`);
   manual("B2", "Accurate presence on the platforms answers draw from", "O", "Needs a person. Look at your listings outside this site.", "In finance, compare your claims with what regulators publish. In travel, check your booking and review listings. In other fields, check the review and testing sites that answers show.");
   manual("B3", "Earned third-party coverage", "C", "Needs a person. Look for press, reviews or independent tests that name you.", "Count coverage you didn't write or pay for.");
 
-  const HOWTO = /\b(how to|vs\.?|versus|compared?|comparison|difference between|best|guide|steps?)\b/i;
-  const qs = p.headings.filter((h) => QUESTION.test(h.text) && countWords(h.text) > 2), how2 = p.headings.filter((h) => HOWTO.test(h.text)), faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
+  const HOWTO = /\b(how to|vs\.?|versus|compar(?:e|ed|ing|ison)|differences? between|guide to|step[- ]by[- ]step)\b|^(the )?(\d+ )?best\b/i;
+  const asks = p.headings.filter((h) => !h.frame && !POLITE.test(h.text)), qs = asks.filter((h) => QUESTION.test(h.text) && countWords(h.text) > 2), how2 = asks.filter((h) => HOWTO.test(h.text)), faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
   item("C1", "Directly answers the question a prompt asks", "O", "Counts headings written as questions, how-tos or comparisons, and question-and-answer markup.",
     qs.length >= 2 || faq ? 2 : qs.length || how2.length ? 1 : 0,
-    qs.length ? `${plural(qs.length, "heading")} written as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : faq ? "The page has question-and-answer markup." : how2.length ? `No question headings, but there is a how-to or comparison heading: \u201c${clip(how2[0].text, 80)}\u201d.` : "No headings are written as questions, how-tos or comparisons.",
+    faq && qs.length < 2 ? "The page has question-and-answer markup." : qs.length ? `${plural(qs.length, "heading")} written as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : faq ? "The page has question-and-answer markup." : how2.length ? `No question headings, but there is a how-to or comparison heading: \u201c${clip(how2[0].text, 80)}\u201d.` : "No headings are written as questions, how-tos or comparisons.",
     "Use the exact questions your customers ask as headings, and answer each one in the first sentence below it.");
   const start = [meta("description"), ...p.paragraphs.slice(0, 6)].join(" \n ").slice(0, 2500);
   const tokens = [brand, site.split(".")[0]].map((x) => x.toLowerCase().trim()).filter((x) => x.length > 1);
@@ -246,7 +252,12 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
     stats.length ? `${plural(stats.length, "figure")} with a clear unit, such as ${shown}.` : "No figures with a clear unit were found.",
     "Give each key figure once, in a full sentence, with its unit and date. AI answers often change figures, so leave no room for guessing.");
   const when = (d) => { const t = typeof d === "string" ? Date.parse(d) : NaN; return t > 0 && t <= +now + 864e5 ? t : 0; };
-  const written = [...p.text.matchAll(/\b(?:updated|published|reviewed|posted|last modified)\b[^.\d]{0,20}?\b(\d{1,2}\s+[A-Z][a-z]{2,8}\s+20\d\d|[A-Z][a-z]{2,8}\s+\d{1,2},?\s+20\d\d|[A-Z][a-z]{2,8}\s+20\d\d|20\d\d-\d\d-\d\d)/gi)].slice(0, 50).map((m) => when(/^[A-Za-z]+\s+20/.test(m[1]) ? "1 " + m[1] : m[1]));
+  const numeric = (d) => { // 11/18/26 is American order, 18/11/26 is not. If both fit, take the one that isn't in the future.
+    const m = /^(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})$/.exec(d); if (!m) return 0;
+    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3], at = (mo, da) => (mo >= 1 && mo <= 12 && da >= 1 && da <= 31 ? when(new Date(Date.UTC(y, mo - 1, da)).toISOString()) : 0);
+    return at(+m[1], +m[2]) || at(+m[2], +m[1]);
+  };
+  const written = [...p.text.matchAll(/\b(?:updated|published|reviewed|posted|modified|edited)\b[^.\d]{0,20}?\b(\d{1,2}\s+[A-Z][a-z]{2,8}\s+20\d\d|[A-Z][a-z]{2,8}\s+\d{1,2},?\s+20\d\d|[A-Z][a-z]{2,8}\s+20\d\d|20\d\d-\d\d-\d\d|\d{1,2}[/.]\d{1,2}[/.](?:20)?\d\d\b)/gi)].slice(0, 50).map((m) => numeric(m[1]) || when(/^[A-Za-z]+\s+20/.test(m[1]) ? "1 " + m[1] : m[1]));
   const seen = Math.max(0, ...written, ...p.times.map(when)), hidden = Math.max(0, ...schema.nodes.flatMap((x) => [x.dateModified, x.datePublished]).map(when), ...["article:modified_time", "article:published_time", "og:updated_time"].map((k) => when(meta(k))));
   const latest = seen || hidden, months = Math.floor((+now - latest) / 2629800000);
   item("C4", "Visible date within twelve months", "O", "Looks for a date readers can see. A date that is only in the page's metadata counts as partly present.",
@@ -254,7 +265,8 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
     !latest ? "No publication or update date was found." : `${seen ? "Shows" : "Has only a hidden date, "}${seen ? " a date: " : ""}${new Date(latest).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}${months >= 12 ? `, ${plural(months, "month")} ago` : ""}.`,
     latest && !seen ? "Show the date on the page as well." : latest ? "Review the content, then show the new date. Don't change the date without changing the page." : "Show when the page was last updated.",
     `<time datetime="${now.toISOString().slice(0, 10)}">Updated ${now.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</time>`);
-  const quoted = p.quotes + (p.text.match(/\u201c[^\u201d]{30,400}\u201d/g) || []).length;
+  const said = [...(p.text.match(/\u201c[^\u201d]{30,400}\u201d/g) || []), ...(p.text.match(/(?<=[\s(])"(?=\S)[^"]{30,400}"(?=[\s.,;:)[]|$)/g) || [])].filter((x) => countWords(x) >= 8); // shorter ones are mostly titles
+  const quoted = p.quotes + said.length;
   const kinds = [quoted > 0, stats.length >= 3, outside.size >= 2], lacks = ["quotations", "statistics", "links to outside sources"].filter((_, k) => !kinds[k]);
   item("C5", "Quotations, statistics and traceable sources", "C", "Looks for all three: at least one quotation, three figures, and links to two outside sites. Social profiles don't count as sources.",
     lacks.length === 0 ? 2 : lacks.length < 3 ? 1 : 0,
@@ -262,7 +274,7 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
     `Add ${lacks.length > 1 ? lacks.slice(0, -1).join(", ") + " and " + lacks[lacks.length - 1] : lacks[0] || ""}. Link each claim to where it came from, and never invent a quotation.`);
 
   // ---------- GEO-CER: what the tools say they want, and layer D (listed, never scored) ----------
-  const authored = !!(meta("author") || meta("article:author") || p.links.some((l) => /author/i.test(l.rel || "")) || p.anchors.some((a) => /\bauthor\b/i.test(a.rel)) || schema.nodes.some((x) => x.author));
+  const authored = !!(meta("author") || meta("article:author") || p.links.some((l) => /author/i.test(l.rel || "")) || p.anchors.some((a) => /\bauthor\b/i.test(a.rel)) || schema.nodes.some((x) => x.author) || /\b(?:[Ww]ritten |[Rr]eviewed )?[Bb]y:?\s+\p{Lu}[\p{L}'\u2019-]+\s+\p{Lu}[\p{L}'\u2019-]+/u.test(p.text.slice(0, 20000)));
   const people = schema.nodes.filter((x) => schema.typesOf(x).includes("Person")), credentials = people.some((x) => x.jobTitle || x.hasCredential || x.alumniOf || x.sameAs);
   const risk = (id, name, grade, flag, found) => risks.push({ id, name, grade, flag, found });
   risk("B4", "Named experts with checkable credentials", "S", credentials ? "present" : "absent", credentials ? "Structured data names a person with credentials or profiles." : "No named person with credentials was found in the structured data.");
@@ -276,7 +288,7 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const promo = p.text.match(/\b(world[- ]class|best[- ]in[- ]class|industry[- ]leading|market[- ]leading|cutting[- ]edge|game[- ]chang(?:ing|er)|revolutionary|unrival+ed|unmatched|unparalleled|award[- ]winning|number one|state[- ]of[- ]the[- ]art|world's (?:best|leading))\b/gi) || [];
   risk("D2", "Promotional wording", "S", promo.length >= 2 ? "possible" : "clear", promo.length ? `Found ${[...new Set(promo.map((x) => x.toLowerCase()))].slice(0, 4).map((x) => `\u201c${x}\u201d`).join(", ")}.` : "No stock promotional phrases were spotted.");
   risk("D3", "Unsupported claims", "S", stats.length >= 3 && !outside.size ? "possible" : "clear", stats.length >= 3 && !outside.size ? "The page gives figures but links to no outside source." : "No figures without any outside source on the page. Read the claims yourself to be sure.");
-  risk("D4", "No named author", "S", authored ? "clear" : "possible", authored ? "The page names its author." : "No author is named in the page's metadata.");
+  risk("D4", "No named author", "S", authored ? "clear" : "possible", authored ? "The page names its author." : "No author was found in the metadata or a byline.");
   const login = /<input[^>]{0,300}type=["']?password/i.test(html);
   risk("D5", "Key content behind a login or form", "S", login ? "possible" : "clear", login ? "The page has a password field. Check that nothing important sits behind it." : "No login form was found on this page.");
 
