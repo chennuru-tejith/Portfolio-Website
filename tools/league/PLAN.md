@@ -44,3 +44,6 @@ Each share is shown with a 95% range, made by resampling the ten questions, beca
 - One night, ten questions and one country setting. Other questions would give other lists.
 - Being named is not a measure of quality.
 - The answers come through a collection service, so they can differ from what a signed-in person sees.
+
+## Change made during collection
+The collection service allows about 19 answers a day on a free plan, so the 120 answers are gathered over about a week from 23 December 2026 and not in one night. The questions, tools and rules are unchanged. When this was written, 17 answers had been collected. The opening of one of them, ChatGPT's first answer to question 1, had been read to check that collection worked, and nothing had been counted.
