@@ -71,7 +71,24 @@
 <li><b>For a link:</b> <a href="https://arxiv.org/abs/2509.10762" rel="noopener noreferrer" target="_blank">the GEO-16 study</a> found that pages with higher quality scores were cited more often. <a href="https://zenodo.org/records/19787328" rel="noopener noreferrer" target="_blank">A larger study of about 100,000 citations</a> found a small effect of page features after allowing for Google rank.</li>
 <li><b>Against:</b> geo-score's own first test found no link between its score and citations. <a href="https://dev.to/juanauriti/my-calibration-study-found-the-geo-score-doesnt-predict-ai-citations-heres-the-data-56ep" rel="noopener noreferrer" target="_blank">Another tool maker</a> tested 341 pages against Perplexity and found none either.</li>
 </ul>
-<p>All of these tested other scores. This tool is being tested now on 594 pages that Claude, Copilot and Gemini had in front of them, using a <a href="https://github.com/Chennuru-tejith/Portfolio-Website/blob/main/tools/citation-test/PLAN.md" rel="noopener noreferrer" target="_blank">plan written before any page was scored</a>. The result will be published here whichever way it goes. Until then, treat the score as a check on your page, and measure citations separately with the <a href="geo-track.html">tracker</a>.</p>
+<p>All of these tested other scores, so I tested this one.</p>
+
+<h2>Did AI tools cite the pages this tool scores higher?</h2>
+<p><b>Not clearly. The test found no proven link.</b> I took pages that Claude, Copilot Search and Gemini had in front of them for the same question, scored them, and compared the ones they cited with the ones they didn't. I wrote the <a href="https://github.com/Chennuru-tejith/Portfolio-Website/blob/main/tools/citation-test/PLAN.md" rel="noopener noreferrer" target="_blank">analysis plan</a> before any page was scored. Of 594 pages, 475 could be scored.</p>
+<div class="scroll"><table><thead><tr><th scope="col">AI tool</th><th scope="col">Pages compared</th><th scope="col">Average score, cited and not cited</th><th scope="col">Odds of citation for each extra point (95% interval)</th></tr></thead><tbody>
+<tr><th scope="row">Claude</th><td>333, over 42 questions</td><td>10.6 and 10.3</td><td>1.16 times (0.94 to 1.44)</td></tr>
+<tr><th scope="row">Copilot and Gemini together</th><td>110, over 55 questions</td><td>10.6 and 10.4</td><td>1.23 times (0.92 to 1.65)</td></tr>
+</tbody></table></div>
+<p>An odds figure of 1 means no difference. Both intervals include 1, so by the rule set in advance I can't claim a link. A small one is still possible.</p>
+<ul>
+<li><b>The Claude result is fragile.</b> One cited page came back with almost no text and scored 0. Leaving it out gives 1.27 times (1.01 to 1.59), which would just count as a link. I decided to look at that afterwards, so it's a hint and not a finding.</li>
+<li><b>Gemini and Copilot pointed opposite ways.</b> Alone, Gemini gave 1.70 times (1.04 to 2.77) and Copilot 0.78 times (0.51 to 1.19). With 31 and 24 questions, those are too small to rely on.</li>
+<li><b>Search position did matter for Claude.</b> Each place lower in its search results went with about 8% lower odds of being cited (1% to 14%), at the same score and length.</li>
+<li><b>No single item stood out,</b> and neither did the SEO score.</li>
+</ul>
+<p>There are limits. Of the pages scored, 84% already had 10 or more out of 12, so there was little difference to detect. Pages were scored on 22 December 2026, but the answers were collected on 7 September (Claude) and 2 December (Copilot and Gemini). 119 pages couldn't be scored, mostly because the site refused. The test covers only pages the AI tool had already found, so it says nothing about being found in the first place. It's also a comparison, so it can't show that raising a score causes citations.</p>
+<p>So use the score as a checklist for your page, and measure citations separately with the <a href="geo-track.html">tracker</a>.</p>
+<p>The answers come from <a href="https://github.com/minelgunesoglu-code/claude-retrieval-citation-study" rel="noopener noreferrer" target="_blank">The Claude Retrieval and Citation Study</a> by Minel Gunesoglu and <a href="https://github.com/danishashko/ai-search-datasets" rel="noopener noreferrer" target="_blank">OrganikPI's AI citation rate data</a>, both under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a>. I drew a sample and added scores. You can download the <a href="data/citation-sample.json">sample</a>, the <a href="data/citation-scores.json">scores</a> and the <a href="data/citation-results.json">full results</a>.</p>
 
 <h2>What did testing change?</h2>
 <ul>

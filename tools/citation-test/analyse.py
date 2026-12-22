@@ -52,7 +52,10 @@ def main(sample, scores):
         d['main'] = clogit(rows, ['score']); d['pairs'] = pairs(rows, 'score')
         d['adjusted'] = clogit(rows, ['score', 'logw'] + (['pos'] if name == 'claude' else []))
         d['seo'] = clogit(rows, ['seo10']); d['seo_pairs'] = pairs(rows, 'seo10')
-        it = {c: clogit(rows, [c]) for c in ITEMS}; ok = sorted((v[c]['p'], c) for c, v in it.items() if v); worst = 0
+        it = {c: clogit(rows, [c]) for c in ITEMS}
+        it = {c: v for c, v in it.items() if v and .002 < v[c]['OR'] < 500}
+        # items where every differing pair points one way have no usable estimate, so they are left out
+        ok = sorted((v[c]['p'], c) for c, v in it.items() if v); worst = 0
         d['items'] = {}
         for i, (p, c) in enumerate(ok): worst = max(worst, min(1, p * (len(ok) - i))); d['items'][c] = {**it[c][c], 'holm': round(worst, 4)}
         d['no_home'] = clogit([r for r in rows if r['url'].split('/', 3)[3:] not in ([], [''])], ['score'])

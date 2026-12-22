@@ -33,3 +33,9 @@ A link is claimed only if the 95% interval leaves out 1.
 
 ## Change made before scoring
 The live checker allows 40 checks in ten minutes, and the test keeps to that. So the sample is smaller than first planned: from the Claude data, up to 5 cited and 5 uncited pages for each question that has both; from Copilot Search and Gemini, 1 linked and 1 unlinked page for each of 50 random questions that have both. No page had been scored when this was decided. Questions are checked in random order, so an early stop would still leave a fair sample.
+
+## Notes added after the run
+- 475 of 594 pages were scored. 113 refused, 4 timed out and 2 could not be reached.
+- Main result: Claude 1.16 (0.94 to 1.44); Copilot Search and Gemini together 1.23 (0.92 to 1.65). No link is claimed.
+- Not planned: two pages came back with fewer than 50 words. Leaving them out gives Claude 1.27 (1.01 to 1.59), and Copilot Search and Gemini 1.19 (0.86 to 1.66).
+- Not planned: `analyse.py` now drops an item where every differing pair points the same way, because no odds ratio can be estimated for it.
