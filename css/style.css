@@ -1228,15 +1228,6 @@ body.touring .foot { padding-bottom: 150px; }
 @media (max-width: 1100px) { .li-grid { grid-template-columns: 1fr; } }
 
 /* interview slots */
-.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 980px; }
-.slot { display: grid; gap: 4px; padding: 18px; text-align: left; border: 1px solid var(--line-2); transition: border-color 0.3s, background 0.3s; }
-.slot:hover { border-color: var(--acc); background: var(--acc-dim); }
-.slot b { font: 400 22px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
-.slot span { color: var(--ink); font-size: 15px; }
-.slot small { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
-.slot-empty { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 24px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); }
-.slot-empty p { margin: 0; color: var(--ink-2); max-width: 560px; }
-@media (max-width: 1100px) { .slot-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* guestbook */
 .gb { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1100px; align-items: start; }
@@ -1365,7 +1356,7 @@ body.touring .foot { padding-bottom: 150px; }
 ::selection { background: var(--brand); color: #fff; }
 /* raised surfaces are lighter navy, not shadows */
 .chat, .pit, .refreq, .gb-form, .proof.proof, .feat, .read-pop, .src-pop, .tour, .cite-card { background-color: var(--bg-1); }
-.bubble.ai, .slot:hover { background-color: var(--bg-2); }
+.bubble.ai { background-color: var(--bg-2); }
 
 /* ============================================================
    Round 16: midnight blue and antique bronze, classic type
@@ -1453,7 +1444,7 @@ body { font-size: 17px; }
 .ask-chips button, .chip, .tag, .pill, .news, .bl-st, .nb-tag, .paper-status, .src-btn { border-radius: 999px; }
 input, textarea, select, .chat-row input, .msg input, .msg textarea, .refreq input, .refreq select, .gb-form input, .ask input { border-radius: var(--r-sm) !important; }
 .seg { border-radius: var(--r-sm); overflow: hidden; }
-.chat, .pit, .refreq, .gb-form, .feat, .proof.proof, .li-card, .slot, .card, .file, .avail-card, .empty, .ref-cta, .ref, .note, .paper, .baf, .decide, .cs-block, .st-flag, .mock, .proj.feature { border-radius: var(--r-lg); }
+.chat, .pit, .refreq, .gb-form, .feat, .proof.proof, .li-card, .card, .file, .avail-card, .empty, .ref-cta, .ref, .note, .paper, .baf, .decide, .cs-block, .st-flag, .mock, .proj.feature { border-radius: var(--r-lg); }
 .read-pop, .src-pop, .tour, .share-card, .sc, .cite-card, .lb img, .reader-panel, .toast { border-radius: var(--r-lg); }
 .bubble { border-radius: 16px; }
 .bubble.me { border-bottom-right-radius: 6px; }
@@ -1467,11 +1458,11 @@ input, textarea, select, .chat-row input, .msg input, .msg textarea, .refreq inp
 .icon-btn { border-radius: 999px; }
 
 /* raised surfaces: lighter navy, soft border, no hard top edge */
-.chat, .pit, .refreq, .gb-form, .feat, .proof.proof, .li-card, .slot, .avail-card {
+.chat, .pit, .refreq, .gb-form, .feat, .proof.proof, .li-card, .avail-card {
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 80%, transparent), var(--bg-1));
   border: 1px solid var(--line-2); }
 [data-theme="light"] .chat, [data-theme="light"] .pit, [data-theme="light"] .refreq, [data-theme="light"] .gb-form,
-[data-theme="light"] .feat, [data-theme="light"] .proof.proof, [data-theme="light"] .li-card, [data-theme="light"] .slot, [data-theme="light"] .avail-card {
+[data-theme="light"] .feat, [data-theme="light"] .proof.proof, [data-theme="light"] .li-card, [data-theme="light"] .avail-card {
   background: #ffffff; box-shadow: 0 18px 40px -28px rgba(3, 7, 30, 0.25); }
 
 /* home: the four destinations become soft tiles */
@@ -1961,3 +1952,20 @@ html.still .creed-q em { background-size: 100% 12px !important; }
   .hero .status-inline { white-space: normal; }
   .hero .news { max-width: 100%; }
 }
+
+/* book a call */
+.book { max-width: 980px; display: grid; gap: 18px; }
+.book-days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.book-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.book-d, .book-t { display: grid; gap: 3px; justify-items: center; align-content: center; min-height: 64px; padding: 12px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-1); color: var(--ink); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+.book-d:hover, .book-t:hover { border-color: var(--acc); }
+.book-d b { font: 400 28px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.book-t b { font-weight: 400; font-size: 18px; }
+.book-d span, .book-t span { font-size: 13.5px; color: var(--ink-3); }
+.book [aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+.book [aria-pressed="true"] span { color: inherit; }
+.book .msg { width: 100%; max-width: none; margin: 0; }
+.book-pick { margin: 0; min-height: 1.5em; font-size: 17px; color: var(--ink); }
+.book-pick.bad { color: var(--clay); }
+.book .msg-actions { justify-content: flex-start; margin: 0; }
+@media (max-width: 720px) { .book-days { grid-template-columns: repeat(5, minmax(0, 1fr)); } .book-times { grid-template-columns: repeat(2, minmax(0, 1fr)); } .book .msg-actions .btn { width: 100%; justify-content: center; } }

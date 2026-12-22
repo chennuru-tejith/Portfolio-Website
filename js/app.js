@@ -376,7 +376,7 @@
 
   // ---------- pages: one room at a time (all content stays in the HTML for crawlers) ----------
   const PAGES = ["home", "about", "work", "research", "contact"];
-  const ALIAS = { arenas: "disciplines", ask: "contact", changelog: "about" }; // old links still land somewhere sensible
+  const ALIAS = { arenas: "disciplines", ask: "contact", book: "slots", changelog: "about" }; // old links still land somewhere sensible
   const PAGE_NAME = { home: "Home", about: "About", work: "Work", research: "Research", contact: "Contact" };
   let page = "";
   function pageFor(id) {
@@ -680,8 +680,7 @@
     });
     $("#bookCall").addEventListener("click", () => {
       if (D.bookingUrl) { window.open(D.bookingUrl, "_blank", "noopener,noreferrer"); return; }
-      const text = ["Hi Tejith,", "", "Could we set up a 15-minute call?", "Times that work for me (with time zone):", "", "Best,"].join("\n");
-      location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent("Request: 15-minute call")}&body=${encodeURIComponent(text)}`;
+      location.hash = "#slots"; if (location.hash === "#slots") route(false);
     });
   }
 
@@ -851,26 +850,50 @@
   }
 
   // ---------- interview slots (IST, shown in the visitor's time too) ----------
+  // ---------- book a call: a visitor picks a day and time, and the request opens in their email or calendar ----------
   function renderSlots() {
-    const now = Date.now(), here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const ist = (d, o) => d.toLocaleString("en-GB", { timeZone: "Asia/Kolkata", ...o });
-    const mine = (d) => d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
-    const slots = (D.interviewSlots || []).flatMap((s) => s.times.map((t) => new Date(`${s.date}T${t}:00+05:30`))).filter((d) => !isNaN(d) && d > now).sort((a, b) => a - b).slice(0, 8);
-    if (!slots.length) { $("#slots").hidden = true; return; }
-    if (!slots.length) {
-      $("#slotGrid").innerHTML = `<div class="slot-empty"><p>No slots listed this week. Suggest a time that suits you and I'll confirm within 48 hours.</p><button class="btn btn-ghost btn-sm" id="slotAsk">Suggest a time <span aria-hidden="true">→</span></button></div>`;
-      $("#slotAsk").addEventListener("click", () => { location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent("Interview: suggesting a time")}&body=${encodeURIComponent("Hi Tejith,\n\nCould we speak for 30 minutes at one of these times?\n\n1.\n2.\n\nBest,")}`; });
-      return;
+    if (D.bookingUrl) return; // a booking page of your own takes over
+    const TZ = "Asia/Kolkata", H = D.callHours || {}, DAY = 864e5, now = Date.now();
+    const ist = (d, o) => d.toLocaleString("en-GB", { timeZone: TZ, ...o });
+    const at = (day, t) => new Date(`${day}T${t}:00+05:30`), key = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
+    let days = (D.interviewSlots || []).map((s) => ({ day: s.date, times: s.times.map((t) => at(s.date, t)).filter((d) => !isNaN(d) && d > now) })).filter((x) => x.times.length).sort((a, b) => a.day.localeCompare(b.day));
+    if (!days.length) for (let i = 3; i < 13; i++) { // from three days out, so there's time to confirm
+      const day = key(now + i * DAY), wk = new Date(day + "T00:00:00Z").getUTCDay();
+      days.push({ day, times: ((wk % 6 ? H.weekday : H.weekend) || []).map((t) => at(day, t)) });
     }
-    $("#slots").hidden = false;
-    const sameZone = here === "Asia/Kolkata" || here === "Asia/Calcutta";
-    $("#slotGrid").innerHTML = slots.map((d) => {
-      const label = `${ist(d, { weekday: "short", day: "numeric", month: "short" })}, ${ist(d, { hour: "2-digit", minute: "2-digit", hour12: false })} IST`;
-      return `<button class="slot" data-slot="${esc(label)}"><b>${esc(ist(d, { weekday: "short", day: "numeric", month: "short" }))}</b><span>${esc(ist(d, { hour: "numeric", minute: "2-digit" }))} IST</span>${sameZone ? "" : `<small>${esc(mine(d))} your time</small>`}</button>`;
-    }).join("");
-    $$("#slotGrid .slot").forEach((b) => b.addEventListener("click", () => {
-      location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent(`Interview: ${b.dataset.slot}`)}&body=${encodeURIComponent(`Hi Tejith,\n\nI'd like to take the ${b.dataset.slot} slot for a 30-minute conversation.\n\nName:\nCompany:\nRole:\n\nBest,`)}`;
+    days = days.filter((x) => x.times.length);
+    if (!days.length) return;
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone, away = ist(days[0].times[0], { hour: "2-digit", minute: "2-digit" }) !== days[0].times[0].toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    const hm = (d) => ist(d, { hour: "numeric", minute: "2-digit", hour12: true }), long = (d) => ist(d, { weekday: "long", day: "numeric", month: "long" });
+    const mine = (d) => d.toLocaleString("en-GB", { weekday: "short", hour: "numeric", minute: "2-digit", hour12: true });
+    let di = 0, pick = null;
+    const name = $("#bookName"), org = $("#bookOrg"), out = $("#bookPick"), press = (box, i) => $$("button", box).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    const say = (t, bad) => { out.textContent = t; out.classList.toggle("bad", !!bad); };
+    const links = () => {
+      if (!pick) return;
+      const who = name.value.trim() + (org.value.trim() ? `, ${org.value.trim()}` : ""), when = `${long(pick)}, ${hm(pick)} India time`;
+      const subject = `Call request: ${ist(pick, { day: "numeric", month: "short" })}, ${hm(pick)} IST`, body = `Hi Tejith,\n\nCould we have a 15-minute call on ${when}${away ? ` (${mine(pick)} ${here})` : ""}?\n\nBest,\n${who}`;
+      const e = encodeURIComponent, z = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+      $("#bookMail").href = `mailto:${D.profile.email}?subject=${e(subject)}&body=${e(body)}`;
+      $("#bookGmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${e(D.profile.email)}&su=${e(subject)}&body=${e(body)}`;
+      $("#bookCal").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${e(`Call: ${who} and Chennuru Tejith`)}&dates=${z(pick)}/${z(new Date(+pick + 9e5))}&details=${e("15-minute call, requested from Tejith's website.")}&add=${e(D.profile.email)}`;
+      say(`${when}${away ? `. That's ${mine(pick)} for you` : ""}.`);
+    };
+    const times = () => {
+      pick = null; say("Now pick a time.");
+      $("#bookTimes").innerHTML = days[di].times.map((d) => `<button type="button" class="book-t" aria-pressed="false"><b>${esc(hm(d))}</b><span>${away ? `${esc(mine(d))} for you` : "India time"}</span></button>`).join("");
+      $$("#bookTimes button").forEach((b, i) => b.addEventListener("click", () => { pick = days[di].times[i]; press($("#bookTimes"), i); links(); }));
+    };
+    $("#bookDays").innerHTML = days.map((x) => { const d = x.times[0]; return `<button type="button" class="book-d" aria-pressed="false" aria-label="${esc(long(d))}"><span>${esc(ist(d, { weekday: "short" }))}</span><b>${esc(ist(d, { day: "numeric" }))}</b><span>${esc(ist(d, { month: "short" }))}</span></button>`; }).join("");
+    $$("#bookDays button").forEach((b, i) => b.addEventListener("click", () => { di = i; press($("#bookDays"), i); times(); }));
+    press($("#bookDays"), 0); times();
+    [name, org].forEach((f) => f.addEventListener("input", links));
+    ["#bookMail", "#bookGmail", "#bookCal"].forEach((id) => $(id).addEventListener("click", (ev) => {
+      if (pick && name.value.trim()) return;
+      ev.preventDefault();
+      if (!pick) { say("Pick a time first.", true); $("#bookTimes button").focus(); } else { say("Add your name first.", true); name.focus(); }
     }));
+    $("#slots").hidden = false;
   }
 
   // ---------- guestbook (notes are emailed for approval) ----------

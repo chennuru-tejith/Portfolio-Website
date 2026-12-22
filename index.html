@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Caveat:wght@500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.min.css?v=fix1222" />
+  <link rel="stylesheet" href="css/style.min.css?v=book1222" />
   <script src="js/boot.js?v=fix1222"></script>
 </head>
 <body>
@@ -83,6 +83,7 @@
           </div>
           <div class="hero-links">
             <button class="hero-ask" id="tourBtn"><span class="hero-play" aria-hidden="true">▶</span>Take the 60-second tour</button>
+            <a class="hero-ask" href="#slots">Book a 15-minute call</a>
           </div>
           <dl class="hero-facts">
             <div><dt>Based in</dt><dd>Hyderabad · Sonipat</dd></div>
@@ -389,6 +390,24 @@
       </div>
     </section>
 
+    <section class="sec wrap" id="slots" hidden data-page="contact">
+      <header class="sec-head"><p class="kicker">Book a call</p><h2>Pick a time to talk.</h2><p class="sub">Choose a day and a time for a 15-minute call. It's a request, and I'll confirm by email within 48 hours.</p></header>
+      <div class="book">
+        <div class="book-days" id="bookDays" role="group" aria-label="Day"></div>
+        <div class="book-times" id="bookTimes" role="group" aria-label="Time"></div>
+        <div class="msg-fields msg">
+          <input id="bookName" aria-label="Your name" placeholder="Your name" autocomplete="name" maxlength="80" />
+          <input id="bookOrg" aria-label="Company (optional)" placeholder="Company (optional)" autocomplete="organization" maxlength="80" />
+        </div>
+        <p class="book-pick" id="bookPick" aria-live="polite"></p>
+        <div class="msg-actions">
+          <a class="btn btn-primary" id="bookMail" href="#slots">Request by email <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" id="bookGmail" href="#slots" target="_blank" rel="noopener noreferrer">Use Gmail</a>
+          <a class="btn btn-ghost" id="bookCal" href="#slots" target="_blank" rel="noopener noreferrer">Google Calendar invite</a>
+        </div>
+      </div>
+    </section>
+
     <section class="sec wrap" id="qa" hidden data-page="contact">
       <header class="sec-head">
         <p class="kicker">Questions first?</p>
@@ -414,11 +433,6 @@
     </section>
 
     <section class="sec wrap avail" aria-label="Availability" data-page="contact"><div class="avail-card" id="avail"></div></section>
-
-    <section class="sec wrap" id="slots" hidden data-page="contact">
-      <header class="sec-head"><p class="kicker">Interview times</p><h2>Pick a slot.</h2><p class="sub">My next free 30 minutes, shown in India time and yours. Choose one and it drafts the email for you.</p></header>
-      <div class="slot-grid" id="slotGrid"></div>
-    </section>
 
     <section class="sec wrap" id="guestbook" hidden data-page="contact">
       <header class="sec-head"><p class="kicker">Guestbook</p><h2>Leave a line.</h2><p class="sub">Visited, worked with me, or just passing through? Notes come to me first and appear here once I approve them.</p></header>
@@ -524,11 +538,11 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="js/data.js?v=50c9834c0f"></script>
+  <script src="js/data.js?v=9f0a837de1"></script>
   <script src="js/content.js?v=363eb908ad"></script>
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
   <script src="js/vendor/lenis.min.js?v=1113"></script>
-  <script src="js/app.js?v=fix1222"></script>
+  <script src="js/app.js?v=book1222"></script>
 </body>
 </html>
