@@ -5,6 +5,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 http.createServer((req, res) => {
   const p = new URL(req.url, "http://localhost").pathname;
   if (p === "/api/geo-check") return api(req, res);
+  if (p === "/api/about-me") return require("../api/about-me.js")(req, res);
   const file = path.join(root, path.normalize(decodeURIComponent(p === "/" ? "/index.html" : p)));
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end("Not found"); }
   res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" }); fs.createReadStream(file).pipe(res);

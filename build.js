@@ -18,7 +18,7 @@ for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D
 const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|ai-index)\.js|css\/(?:admin|tools)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|ai-index|about-me)\.js|css\/(?:admin|tools)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -183,6 +183,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Test results](${abs("geo-tests.html")}): how reliable GEO Check is, including what went badly
 - [India AI-Readiness Index](${abs("ai-index.html")}): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
+- [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
 - [Student tools](${abs("students.html")}): CGPA calculator, internship messages, application tracker
 - [CV (PDF)](${abs(P.cv)})
 
@@ -361,7 +362,7 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
   fs.writeFileSync("ai-index.html", restamp(page));
 }
-for (const f of ["tools.html", "students.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+for (const f of ["tools.html", "students.html", "about-me.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
 
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {
@@ -376,6 +377,7 @@ if (base) {
   <url><loc>${base}/ai-index.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/tools.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/students.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/about-me.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
 </urlset>
 `);

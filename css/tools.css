@@ -20,3 +20,14 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
   .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .index, .index tbody { display: block; } .index tr { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 2px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); } .index td, .index th { border: 0; padding: 0; } .index .r { grid-row: 1 / span 4; width: auto; } .index tbody th { grid-column: 2 / -1; padding-bottom: 6px; } .index td[data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: 14.5px; } .index .n { white-space: normal; }
 }
 .tool p.field { max-width: none; margin: 0 0 18px; } .tool .pair { gap: 0 24px; }
+
+/* What does the internet say about me? */
+.links { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; } .links legend { padding: 0; color: var(--ink-2); } .links .hint { margin: 2px 0 12px; } .lk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 10px; }
+.own { display: flex; gap: 12px; align-items: center; min-height: 44px; margin: 0; cursor: pointer; } .own input { width: 20px; height: 20px; accent-color: var(--acc); flex: none; }
+#pages { outline: none; } .pg { padding: 20px 0; border-top: 1px solid var(--line); } #pages .pg:first-of-type { margin-top: 28px; } .pg h3 { margin: 0 0 8px; font-size: 22px; overflow-wrap: anywhere; } .pg p { margin: 6px 0 0; color: var(--ink-2); max-width: 70ch; }
+.has { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; padding: 0; list-style: none; } .has li { color: var(--ink-2); } .hand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; } .hand select { width: auto; } .hand label { margin: 0; }
+.asks { list-style: none; margin: 0; padding: 0; } .asks > li { padding: 18px 0; border-top: 1px solid var(--line); max-width: none !important; } .q { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; } .q b { font-size: 20px; color: var(--ink); } .q .btn { flex: none; }
+.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .four label { font-size: 15.5px; margin-bottom: 4px; }
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; } .two-up .big { margin-top: 6px; } .two-up p { margin: 0; color: var(--ink-2); } .two-up .big { color: var(--ink); }
+@media (max-width: 760px) { .four, .two-up { grid-template-columns: 1fr 1fr; } .two-up { gap: 20px; } .q { align-items: flex-start; } }
+@media (max-width: 480px) { .two-up { grid-template-columns: 1fr; } }

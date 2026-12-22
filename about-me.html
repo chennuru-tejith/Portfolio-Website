@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>What does the internet say about me? A free self-check</title>
+<meta name="description" content="Check whether your own pages agree about you, and what ChatGPT, Gemini and other AI tools get right or wrong. It reads only the links you give it." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html" />
+<meta property="og:title" content="What does the internet say about me? A free self-check" />
+<meta property="og:description" content="Check whether your own pages agree about you, and what ChatGPT, Gemini and other AI tools get right or wrong. It reads only the links you give it." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=6" />
+<link rel="stylesheet" href="css/tools.css?v=7a18c58cb3" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="tools.html">Free tools</a><a href="./#contact">Contact</a></nav></header>
+<main>
+<section class="top"><h1 class="long">What does the internet say about me?</h1><p class="lead">See whether your own pages agree about you, and what AI tools get right, wrong or miss. Then fix it before a recruiter or client looks.</p></section>
+<noscript><p class="note">This check needs JavaScript. The questions to ask AI tools and the advice below can be used without it.</p></noscript>
+
+<section class="tool" id="you"><h2>1. About you</h2><p>Write each fact the way you want people to read it. This is what your pages are compared with.</p>
+<form id="form" novalidate>
+<div class="pair"><p class="field"><label for="name">Your full name</label><input id="name" type="text" maxlength="100" autocomplete="name" aria-describedby="msg" /></p><p class="field"><label for="role">Your role or course</label><input id="role" type="text" maxlength="120" placeholder="BBA student" /></p>
+<p class="field"><label for="org">College or company</label><input id="org" type="text" maxlength="120" autocomplete="organization" /></p><p class="field"><label for="city">City (optional)</label><input id="city" type="text" maxlength="80" autocomplete="address-level2" /></p></div>
+<fieldset class="links"><legend>Links to your own pages</legend><p class="hint">Your website, GitHub, a college profile, an article you wrote. LinkedIn and Instagram need a sign-in, so you'll mark those yourself.</p><div id="links"></div><div class="btns"><button type="button" class="btn quiet" id="more">Add a link</button></div></fieldset>
+<label class="own"><input type="checkbox" id="own" /> These pages are about me, or I have this person's permission</label>
+<div class="btns"><button class="btn" id="go">Check my pages</button></div><p class="msg" id="msg" role="status"></p>
+</form>
+<div id="pages" tabindex="-1"></div></section>
+
+<section class="tool" id="ai"><h2>2. What AI tools say</h2><p>Ask each question in the tools you have, then mark the answer. Use a temporary or signed-out chat, because an AI that remembers you will look smarter than it is for a stranger.</p>
+<ol class="asks" id="asks"></ol>
+<p class="hint">Answers change from one run to the next. For a result you can rely on, ask on three different days.</p></section>
+
+<section class="tool" id="result"><h2>3. Your result</h2><div id="score" aria-live="polite"></div><div class="btns"><button type="button" class="btn quiet" id="copy">Copy my result</button><button type="button" class="btn quiet" id="clear">Clear everything</button></div></section>
+
+<section class="method"><h2>What happens to what I type?</h2><p>Your answers stay in this browser. When you check a page, its link and the facts above go to this website's checker. It opens the page, looks for those facts, sends back only whether each one is there, and saves nothing. The host may keep ordinary access logs, which don't include what you typed.</p>
+<h2>Why can't I look up someone else?</h2><p>Collecting details about a person without their knowledge can put them at risk, and it often mixes up people who share a name. So this tool doesn't search for anyone. It reads only the links you give it, and never shows other details it finds there.</p>
+<h2>Why do AI tools get people wrong?</h2><p>They may find an old page, mix you up with someone who has the same name, or find nothing and guess. Clear pages that agree with each other give them less room for that. It doesn't guarantee a right answer.</p>
+<p class="meta">By <a href="./">Chennuru Tejith</a>, BBA + MBA student at O.P. Jindal Global University. <time datetime="2026-12-23">Updated December 2026</time>.</p>
+</section></main>
+<script src="js/about-me.js?v=65b93a2b8a"></script>
+</body>
+</html>

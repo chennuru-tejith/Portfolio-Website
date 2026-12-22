@@ -41,6 +41,7 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - [Test results](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-tests.html): how reliable GEO Check is, including what went badly
 - [India AI-Readiness Index](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
 - [Free tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/tools.html): everything here that anyone can use
+- [What does the internet say about me?](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html): a self-check of your own pages and of what AI tools say about you
 - [Student tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html): CGPA calculator, internship messages, application tracker
 - [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 

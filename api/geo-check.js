@@ -107,4 +107,5 @@ module.exports = async (req, res) => {
 };
 module.exports.check = check;
 module.exports.cleanAddress = cleanAddress;
+module.exports.shared = { open, isStandIn, readBody, tooMany, NETWORK };
 module.exports.config = { maxDuration: 30 };

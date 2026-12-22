@@ -186,3 +186,22 @@ test("a menu that is never closed ends with the box around it", () => {
   assert.ok(countWords(closed) > 300); assert.equal(countWords(unclosed), countWords(closed));
   assert.ok(countWords(parse(`<html><body><div><nav>Menu item<p>${words}</p></div><p>After it</p></body></html>`).main) < 5); // still a menu while its box is open
 });
+
+const me = require("../api/about-me.js");
+test("about me: names and organisations are matched fairly", () => {
+  const p = me.present;
+  assert.equal(p("I am Asha Rao, a student", "asha rao"), "yes"); assert.equal(p("Rao, Asha", "Asha Rao"), "partly"); assert.equal(p("Asha Raoji", "Asha Rao"), "no");
+  assert.equal(p("BBA at OP Jindal Global University", "O.P. Jindal Global University"), "yes"); assert.equal(p("Jos\u00e9 \u00c1lvarez", "Jose Alvarez"), "yes");
+  assert.equal(p("Johnson and Johnson", "Johnson & Johnson"), "yes"); assert.equal(p("\u0c24\u0c47\u0c1c\u0c3f\u0c24\u0c4d is here", "\u0c24\u0c47\u0c1c\u0c3f\u0c24\u0c4d"), "yes"); assert.equal(p("anything", ""), null);
+});
+test("about me: reports only the facts that were typed", () => serve((q, r) => {
+  if (q.url === "/robots.txt") return r.end("User-agent: PerplexityBot\nDisallow: /");
+  if (q.url === "/gone") { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": "text/html" }); r.end(`<title>Asha Rao</title><script type="application/ld+json">{"@type":"Person","telephone":"+91 99999 12345"}</script><p>Asha Rao studies at Example University. Call 99999 12345. ${"word ".repeat(40)}</p><a href="https://github.com/asha">GitHub</a>`);
+}, async (base) => {
+  const o = { allowPrivate: true }, x = await me.read({ name: "Asha Rao", org: "Example University", role: "Designer", url: base, others: ["github.com/asha", "https://blog.example"] }, o);
+  assert.deepEqual(x.found, { name: "yes", role: "no", org: "yes", city: null }); assert.equal(x.person, true); assert.equal(x.aiBlocked, true); assert.equal(x.linked, 1); assert.equal(x.others, 2);
+  assert.ok(!JSON.stringify(x).includes("99999")); // nothing else from the page comes back
+  await assert.rejects(me.read({ name: "Asha Rao", url: "https://www.linkedin.com/in/asha" }, o), { code: "signin" }); await assert.rejects(me.read({ name: "Asha Rao", url: base + "/gone" }, o), { code: "gone" });
+  await assert.rejects(me.read({ name: "", url: base }, o), { code: "bad_url" }); await assert.rejects(me.read({ name: "Asha Rao", url: "http://127.0.0.1/" }), { code: "private" });
+}));
