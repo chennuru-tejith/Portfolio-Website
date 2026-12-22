@@ -234,7 +234,7 @@ fs.writeFileSync("press.html", press);
 // ---------- share pages: one per section, so link previews show that page's own card ----------
 const SHARE = {
   work: ["Work", "Three internships, and a ₹4 Cr school build kept honest, step by step."],
-  research: ["Research", "From SEO to GEO: research on how AI search decides what to cite."],
+  research: ["Research", "There Is No Page One: research on what businesses should measure as search moves to AI answers."],
   about: ["About", "Where the work happened, a slider through the years, honours and documents."],
   contact: ["Contact", "Internships, projects, or a conversation. Replies within 48 hours."],
 };

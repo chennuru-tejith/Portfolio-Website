@@ -1116,7 +1116,7 @@
     ["disciplines", "Five arenas: finance, operations, leadership, communication and tech. Each one is backed by real work."],
     ["story-4cr", "The ₹4 Cr school build: 23 site visits in 7 weeks, every rupee tracked, one discrepancy caught before the sponsor saw it."],
     ["projects", "Alongside the degree: an outreach platform, AI-chat tools and market analytics, built from scratch."],
-    ["writing", "Research as sole author: From SEO to GEO, on how AI search decides what to cite."],
+    ["writing", "Research as sole author: There Is No Page One, on what businesses should measure as search moves from SEO to GEO."],
     ["contact", "Open to internships in December to January and June to July. Thanks for taking the tour."],
   ];
   const tour = { i: -1, t: 0, paused: false, left: 0, started: 0 };
