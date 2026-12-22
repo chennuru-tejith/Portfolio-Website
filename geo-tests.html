@@ -66,7 +66,12 @@
 <p>The two scales measure different things, so the numbers can't be converted. Comparing them still helped. On Dr. Reddy's it showed that I was counting menus as text, which I fixed. On Ion Exchange, geo-score marked the crawler rules as failing, but the file blocks only training crawlers and lets the search ones in.</p>
 
 <h2>Does a high score mean more citations?</h2>
-<p>Nobody has shown that. geo-score's own first test found no link between its score and citations. <a href="https://dev.to/juanauriti/my-calibration-study-found-the-geo-score-doesnt-predict-ai-citations-heres-the-data-56ep" rel="noopener noreferrer" target="_blank">Another tool maker</a> tested 341 pages against Perplexity and found none either. Both tested other tools, each on one AI engine, so they don't settle the question for this rubric. They do mean you should treat the score as a check on your page, and measure citations separately with the <a href="geo-track.html">tracker</a>.</p>
+<p>The evidence is mixed. An earlier version of this page said nobody had shown a link, and that was wrong.</p>
+<ul>
+<li><b>For a link:</b> <a href="https://arxiv.org/abs/2509.10762" rel="noopener noreferrer" target="_blank">the GEO-16 study</a> found that pages with higher quality scores were cited more often. <a href="https://zenodo.org/records/19787328" rel="noopener noreferrer" target="_blank">A larger study of about 100,000 citations</a> found a small effect of page features after allowing for Google rank.</li>
+<li><b>Against:</b> geo-score's own first test found no link between its score and citations. <a href="https://dev.to/juanauriti/my-calibration-study-found-the-geo-score-doesnt-predict-ai-citations-heres-the-data-56ep" rel="noopener noreferrer" target="_blank">Another tool maker</a> tested 341 pages against Perplexity and found none either.</li>
+</ul>
+<p>All of these tested other scores. This tool is being tested now on 594 pages that Claude, Copilot and Gemini had in front of them, using a <a href="https://github.com/Chennuru-tejith/Portfolio-Website/blob/main/tools/citation-test/PLAN.md" rel="noopener noreferrer" target="_blank">plan written before any page was scored</a>. The result will be published here whichever way it goes. Until then, treat the score as a check on your page, and measure citations separately with the <a href="geo-track.html">tracker</a>.</p>
 
 <h2>What did testing change?</h2>
 <ul>

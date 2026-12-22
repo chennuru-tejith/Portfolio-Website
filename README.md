@@ -35,6 +35,13 @@ Add `?motion=1` to the URL to force full animations even if your system asks for
 1. Edit `css/style.css` (never `style.min.css`), then run `node build.js`. It also writes the compressed `css/style.min.css` that the site loads, and It rewrites `profile.html`, `press.html`, `llms.txt`, the structured data and the static résumé from `js/data.js`, so AI crawlers (which don't run JavaScript) see current facts.
 2. Bump the `?v=` number on the css/js links in `index.html` so returning visitors get the new files.
 
+## Admin page
+`admin.html` edits the site from the browser: gallery, recommendations, internships, papers and the rest.
+- Sign in with a fine-grained GitHub key limited to this repository, with Contents set to Read and write. The key is sent only to GitHub. There is no server password and nothing secret in the code.
+- Publish saves one commit: `content/site.json` plus any uploads in `assets/uploads/`. Vercel then runs `node build.js`, which puts those edits on top of `js/data.js` and rewrites the generated pages.
+- If a section is in `content/site.json`, it wins over the same section in `js/data.js`. Edit it on the admin page or in `site.json`.
+- Deleting a photo takes it off the site, but older versions stay in the repository's history.
+
 ## Ask page
 The Ask page answers visitors' questions in the browser from `js/data.js` (matching common interview questions, then searching the site). No API, no cost, nothing is sent anywhere.
 

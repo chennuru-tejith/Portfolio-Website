@@ -11,6 +11,14 @@ const fs = require("fs");
 global.window = {};
 require("./js/data.js");
 const D = window.PORTFOLIO;
+
+// ---------- edits made on the admin page (content/site.json) go on top of js/data.js ----------
+const edits = JSON.parse(fs.readFileSync("content/site.json", "utf8"));
+for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D.profile, edits.profile) : edits[k];
+const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
+fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
+const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin)\.js|css\/admin\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -24,7 +32,7 @@ const human = today.toLocaleDateString("en-GB", { month: "long", year: "numeric"
 const firstOrg = (o) => o.split(", ")[0];
 const entity =
   `Chennuru Tejith is an Indian business student pursuing an integrated BBA (Hons.) + MBA at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), ` +
-  `from Hyderabad, with internship experience in operations at ${firstOrg(D.experience[0].org)}, project management at ${firstOrg(D.experience[1].org)} and finance at ${firstOrg(D.experience[2].org).replace(/.$/, "")}.`;
+  `from Hyderabad, with experience as ${D.experience.map((e) => `${e.role} at ${firstOrg(e.org)}`).join(", ").replace(/, ([^,]*)$/, " and $1").replace(/\.$/, "")}.`;
 
 // ---------- structured data ----------
 const person = {
@@ -123,6 +131,7 @@ ${q("What research is he doing?", `<ul>${D.writing.map((w) => `<li><strong>${esc
 
 ${(D.geoBaf || []).length ? q("How is his research applied to this website?", `<p>The GEO Business Adoption Framework (GEO-BAF) from his paper, run on this portfolio:</p><ol>${D.geoBaf.map((b) => `<li><strong>${esc(b.phase)}</strong> (${b.status === "done" ? "done" : "next"}): ${esc(b.detail)}</li>`).join("")}</ol>`) : ""}
 
+${(D.recommendations || []).length ? q("What do people say about him?", D.recommendations.map((r) => `<blockquote><p>${esc(r.quote)}</p></blockquote><p class="meta">${esc([r.name, r.role, r.org].filter(Boolean).join(", "))}</p>`).join("")) : ""}
 ${q("Education", `<ul>${D.education.map((e) => `<li>${esc(e.degree)}, ${esc(e.school)} (${esc(e.when)}; ${esc(e.score)})</li>`).join("")}${D.certifications.map((c) => `<li>${esc(c.name)}, ${esc(c.issuer)}</li>`).join("")}</ul>`)}
 
 ${q("Awards and recognition", `<ul>${D.achievements.map((x) => `<li>${esc(x.text)} (${esc(x.year)})</li>`).join("")}</ul>`)}
@@ -329,7 +338,8 @@ idx = swap(idx, "META", base ? `<link rel="canonical" href="${esc(base)}/" /><me
 idx = swap(idx, "RESUME", staticResume);
 idx = swap(idx, "UPDATED", `<time datetime="${iso}">Updated ${esc(human)}</time>`);
 if (base) idx = idx.replace(/content="assets\/og\.png"/g, `content="${esc(base)}/assets/og.png"`);
-fs.writeFileSync("index.html", idx);
+fs.writeFileSync("index.html", restamp(idx));
+fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
 
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {

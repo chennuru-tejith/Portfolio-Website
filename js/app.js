@@ -171,12 +171,12 @@
     }).join("");
 
     renderWriting(); renderRefs();
-    $("#honourList").innerHTML = D.achievements.map((a, i) => `<li class="honour proof rv ft" data-tags="${esc(((D.achievementTags || [])[i] || []).join(" "))}">
+    $("#honourList").innerHTML = D.achievements.map((a, i) => `<li class="honour proof rv ft" data-tags="${esc((a.tags || (D.achievementTags || [])[i] || []).join(" "))}">
       <span class="proof-top"><b>${esc(a.year)}</b><span class="proof-ic" aria-hidden="true">${I(a.icon || "medal", 18)}</span></span><p>${esc(a.text)}</p>
       ${a.image ? `<button class="proof-view" data-proof="${i}">View certificate <span aria-hidden="true">↗</span></button>` : `<span class="proof-req">Original on request</span>`}</li>`).join("");
     const g = D.gallery || [];
     $("#gallery").hidden = !g.length;
-    $("#galleryGrid").innerHTML = g.map((p, i) => `<li><button class="gal-item" data-photo="${i}"><img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy" decoding="async" /><span>${esc(p.caption)}</span></button></li>`).join("");
+    $("#galleryGrid").innerHTML = g.map((p, i) => `<li><button class="gal-item" data-photo="${i}"><img src="${esc(p.src)}" alt="${esc(p.alt || p.caption)}" loading="lazy" decoding="async" /><span>${esc(p.caption)}</span></button></li>`).join("");
     $("#school").innerHTML = `<h3>Education</h3>` + D.education.map((e) => `<div class="edu"><strong>${esc(e.degree)}</strong><span>${esc(e.school)}</span><em>${esc(e.when)} · ${esc(e.score)}</em></div>`).join("") +
       D.certifications.map((c) => `<div class="edu"><strong>${esc(c.name)}</strong><span>${esc(c.issuer)}</span><em>Certification</em>${c.verify ? `<a class="cert-verify" href="${esc(c.verify)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</div>`).join("");
     $("#contactCta").innerHTML = contactButtons();
@@ -218,8 +218,9 @@
       $("#refList").innerHTML = "";
       return;
     }
+    $("#references").hidden = false;
     $("#refList").innerHTML = `<div class="ref-grid">${recs.map((r) => `<figure class="ref rv"><blockquote>“${esc(r.quote)}”</blockquote>
-      <figcaption><span class="ref-init" aria-hidden="true">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b><small>${esc(r.role)} · ${esc(r.org)}</small>${r.relation ? `<small>${esc(r.relation)}</small>` : ""}</span>
+      <figcaption><span class="ref-init" aria-hidden="true">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b><small>${esc([r.role, r.org].filter(Boolean).join(" · "))}</small>${r.relation ? `<small>${esc(r.relation)}</small>` : ""}</span>
       ${r.link ? `<a class="ref-verify" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</figcaption></figure>`).join("")}</div>${cta}`;
   }
   function renderResume() {
@@ -833,6 +834,7 @@
   function renderEndorse() {
     const e = D.endorsements || [], skills = D.profile.linkedin.replace(/\/$/, "") + "/details/skills/";
     if (!e.length) { $("#endorse").hidden = true; return; }
+    $("#endorse").hidden = false;
     $("#endorseList").innerHTML = e.length
       ? `<div class="ref-grid">${e.map((x) => `<figure class="ref rv"><span class="mono en-kind">${esc(x.kind || "Endorsement")}</span><blockquote>“${esc(x.quote)}”</blockquote>
           <figcaption><span class="ref-init" aria-hidden="true">${esc(initials(x.name))}</span><span><b>${esc(x.name)}</b><small>${esc(x.role || "")}</small></span>${x.link ? `<a class="ref-verify" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">See on LinkedIn ↗</a>` : ""}</figcaption></figure>`).join("")}</div>`
@@ -860,6 +862,7 @@
       $("#slotAsk").addEventListener("click", () => { location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent("Interview: suggesting a time")}&body=${encodeURIComponent("Hi Tejith,\n\nCould we speak for 30 minutes at one of these times?\n\n1.\n2.\n\nBest,")}`; });
       return;
     }
+    $("#slots").hidden = false;
     const sameZone = here === "Asia/Kolkata" || here === "Asia/Calcutta";
     $("#slotGrid").innerHTML = slots.map((d) => {
       const label = `${ist(d, { weekday: "short", day: "numeric", month: "short" })}, ${ist(d, { hour: "2-digit", minute: "2-digit", hour12: false })} IST`;
@@ -873,6 +876,7 @@
   // ---------- guestbook (notes are emailed for approval) ----------
   function renderGuestbook() {
     const g = D.guestbook || [];
+    if (g.length) $("#guestbook").hidden = false;
     $(".gb").classList.toggle("gb-solo", !g.length);
     $("#gbList").innerHTML = g.length ? g.map((x) => `<li class="rv"><p>“${esc(x.note)}”</p><span><b>${esc(x.name)}</b>${x.org ? `, ${esc(x.org)}` : ""}${x.date ? ` · ${esc(x.date)}` : ""}</span></li>`).join("") : `<li class="gb-none">No notes yet. Be the first.</li>`;
     const note = $("#gbNote"), err = $("#gbErr");
@@ -1242,7 +1246,7 @@
 
   function openPhoto(i) {
     const p = (D.gallery || [])[i]; if (!p) return;
-    $("#lbImg").src = p.src; $("#lbImg").alt = p.caption; $("#lbCap").textContent = p.caption;
+    $("#lbImg").src = p.src; $("#lbImg").alt = p.alt || p.caption; $("#lbCap").textContent = p.caption;
     $("#lightbox").hidden = false; $("#lightbox .share-x").focus();
   }
 
