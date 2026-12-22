@@ -29,7 +29,7 @@ const NETWORK = { ENOTFOUND: "No website was found at that address. Check the sp
 
 // Pages that stand in for the real one: security checks, block notices, parked domains
 const STAND_IN = /^\s*(just a moment|attention required|access (to this page has been )?denied|pardon our interruption|are you a (robot|human)|verify(ing)? (that )?you are (a )?human|security (check|challenge)\b|bot verification|request (blocked|unsuccessful)|checking your browser|error 40[13])/i;
-const isStandIn = (html) => { const title = (/<title[^>]*>([^<]{0,200})/i.exec(html) || [])[1] || ""; return STAND_IN.test(title) || (html.length < 60000 && /cf-chl-|challenge-platform|_Incapsula_Resource|captcha-delivery\.com|px-captcha/i.test(html) && !/<article|<h1/i.test(html)); };
+const isStandIn = (html) => { const title = (/<title[^>]*>([^<]{0,200})/i.exec(html) || [])[1] || ""; return STAND_IN.test(title) || (html.length < 60000 && /_cf_chl_opt|cf-chl-|_Incapsula_Resource|captcha-delivery\.com|px-captcha/i.test(html) && !/<article|<h1/i.test(html)); };
 const SHORT_FAULTS = new Set(["ECONNRESET", "EAI_AGAIN", "ETIMEDOUT", "EPIPE", "ENETUNREACH", "UND_ERR_SOCKET"]);
 
 async function open(u, typed, opts) {

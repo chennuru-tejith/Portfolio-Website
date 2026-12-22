@@ -99,9 +99,10 @@ test("size limit, slow sites, loops and refusals", () => serve((q, r) => {
 }));
 test("security pages are refused, not scored", () => serve((q, r) => {
   r.writeHead(200, { "content-type": "text/html" });
-  r.end({ "/a": "<title>Just a moment...</title><p>Checking</p>", "/b": "<title>Access Denied</title>", "/c": '<script src="/cdn-cgi/challenge-platform/x.js"></script>', "/ok": "<title>How security checks work</title><h1>Hi</h1>" }[q.url] || "");
+  r.end({ "/a": "<title>Just a moment...</title><p>Checking</p>", "/b": "<title>Access Denied</title>", "/c": "<script>window._cf_chl_opt={}</script>", "/shell": '<title>Ion Exchange</title><div id="root"></div><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>', "/ok": "<title>How security checks work</title><h1>Hi</h1>" }[q.url] || "");
 }, async (base) => {
   for (const p of ["/a", "/b", "/c"]) await assert.rejects(handler.check(base + p, { allowPrivate: true }), { code: "refused" }, p);
+  assert.equal((await handler.check(base + "/shell", { allowPrivate: true })).access, "blocked"); // Cloudflare adds that script to ordinary pages too
   assert.equal((await handler.check(base + "/ok", { allowPrivate: true })).title, "How security checks work");
 }));
 test("site owners can opt out", () => serve((q, r) => { if (q.url === "/robots.txt") return r.end("User-agent: GEOCheck\nDisallow: /"); r.writeHead(200, { "content-type": "text/html" }); r.end("<title>x</title>"); }, async (base) => {
