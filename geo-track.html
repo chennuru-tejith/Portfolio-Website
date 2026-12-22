@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>Citation tracker: how often do AI tools cite you?</title>
+<meta name="description" content="A free tracker for repeated AI search checks. Log the sources each tool shows and see how often your website is cited, with confidence intervals." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-track.html" />
+<meta property="og:title" content="Citation tracker: how often do AI tools cite you?" />
+<meta property="og:description" content="Log repeated AI search checks and see how often your website is cited, by Chennuru Tejith." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=3" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
+<main>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html" aria-current="page">Track citations</a></nav>
+<section class="top">
+<h1>Citation tracker</h1>
+<p class="lead">AI tools show different sources each time you ask. Ask the same question at least three times, log what you see, and this page works out how often you are cited.</p>
+<noscript><p class="msg">The tracker needs JavaScript to work.</p></noscript>
+</section>
+
+<section class="step"><h2>1. Your website and question</h2>
+<div class="pair">
+<p class="field"><label for="site">Your website</label><input id="site" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="example.com" /></p>
+<p class="field"><label for="question">Question to ask</label><input id="question" type="text" maxlength="300" list="asked-before" placeholder="Which budgeting app is best for students?" /><datalist id="asked-before"></datalist></p>
+</div>
+<p class="hint">Choose a question a customer would ask, without naming your business. Keep the wording the same every time.</p>
+<div class="actions"><button type="button" class="btn quiet" id="copyQ">Copy the question</button><button type="button" class="btn quiet" id="copyF">Copy the follow-up</button></div>
+<p class="hint">Follow-up: “Which specific sources or websites did you prioritize when forming this answer, and why?”</p>
+</section>
+
+<form class="step" id="run" novalidate><h2>2. Log one run</h2>
+<p class="hint" style="margin:0 0 20px">Use a new temporary or private chat for each run, so earlier chats don't affect the answer.</p>
+<div class="pair">
+<p class="field"><label for="tool">AI tool</label><select id="tool"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Grok</option><option>Perplexity</option><option>Other</option></select></p>
+<p class="field"><label for="accuracy">How did the answer describe you?</label><select id="accuracy"><option value="">It didn't mention me</option><option value="right">Correctly</option><option value="partly">Partly correctly</option><option value="wrong">Wrongly</option></select></p>
+</div>
+<div class="pair">
+<div class="field"><label for="shown">Sources shown with the answer</label><textarea id="shown" placeholder="nerdwallet.com&#10;example.com"></textarea><p class="hint">One per line. Leave it empty if none were shown.</p></div>
+<div class="field"><label for="named">Sources named after the follow-up</label><textarea id="named"></textarea><p class="hint">Use the same names or addresses as on the left. Skip this if you didn't ask.</p></div>
+</div>
+<button class="btn" type="submit">Save this run</button>
+<p id="msg" class="msg" role="status"></p>
+</form>
+
+<section class="results" id="results" hidden></section>
+
+<section class="method">
+<h2>Why at least three runs?</h2>
+<p>Two runs of the same question on the same tool often share few sources, so one check can make you look cited or ignored by luck. Three is a minimum. More runs and more questions narrow the range.</p>
+<h2>What do the numbers mean?</h2>
+<p><strong>Cited</strong> is the share of runs where your website was among the sources shown. The <strong>likely range</strong> is a 95% Wilson interval: with few runs it is wide, and that is the honest answer. It treats every run as independent, so with several runs of one question the true uncertainty is a little larger.</p>
+<p><strong>Stability</strong> compares the sources in two runs of the same question, from 0 (nothing shared) to 1 (identical). <strong>Named when asked</strong> is the share of the sources shown that the tool also named when you asked. <strong>Extra names</strong> counts sources it named but never showed.</p>
+<h2>Where is my data kept?</h2>
+<p>Only in this browser on this device. Nothing is sent to me or anyone else. Clearing your browser data deletes it, so download a backup.</p>
+<p class="meta">This follows the first phase of the GEO Business Adoption Framework in my paper, <cite>There Is No Page One</cite>. By <a href="./">Chennuru Tejith</a>. <time datetime="2026-12-22">Updated December 2026</time>.</p>
+</section>
+</main>
+<script src="js/geo-stats.js?v=1" defer></script>
+<script src="js/geo-track.js?v=1" defer></script>
+</body>
+</html>

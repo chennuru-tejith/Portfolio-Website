@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Caveat:wght@500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.min.css?v=438" />
+  <link rel="stylesheet" href="css/style.min.css?v=439" />
   <script src="js/boot.js?v=438"></script>
 </head>
 <body>
@@ -51,6 +51,7 @@
         <a href="#about">About</a>
         <a href="#work">Work</a>
         <a href="#research">Research</a>
+        <a href="geo-check.html">GEO Check</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav-right">
@@ -364,6 +365,12 @@
       </header>
       <div class="filters" id="writingFilters" role="tablist" aria-label="Filter writing" hidden></div>
       <div class="writing" id="writingList"></div>
+      <div class="geo-tool" id="geo-tool">
+        <h3>Try the research on your own website</h3>
+        <p>GEO Check scores a page with the rubric from the paper and shows what to fix first. The citation tracker then measures how often AI tools show you.</p>
+        <form id="geoTool" novalidate><label for="geoUrl">Website address</label><div class="geo-ask"><input id="geoUrl" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="example.com" /><button class="btn btn-primary" type="submit">Check it</button></div></form>
+        <p class="geo-more"><a href="geo-track.html">Open the citation tracker</a></p>
+      </div>
       <div class="baf" id="baf" hidden>
         <h3 class="baf-h">My research, applied to this website</h3>
         <p class="sub">The paper's GEO Business Adoption Framework, run on this portfolio so AI assistants can find and describe me accurately.</p>
@@ -545,10 +552,10 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="js/data.js?v=442"></script>
+  <script src="js/data.js?v=444"></script>
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
   <script src="js/vendor/lenis.min.js?v=1113"></script>
-  <script src="js/app.js?v=439"></script>
+  <script src="js/app.js?v=440"></script>
 </body>
 </html>

@@ -4,24 +4,49 @@ const { analyse, parse, parseRobots, robotsAllows } = require("../api/_analyse.j
 const { isPublicIp, safeFetch } = require("../api/_fetch.js");
 const handler = require("../api/geo-check.js");
 const run = (html, extra = {}) => analyse({ url: "https://example.com/", html, robots: { state: "none" }, sitemap: false, llms: false, now: new Date("2026-12-22"), ...extra });
-const by = (r, id) => r.checks.find((c) => c.id === id);
+const by = (r, id) => [...r.checks, ...r.items, ...r.gate, ...r.risks].find((c) => c.id === id);
 
-test("weights add up to 100 for each score", () => {
+const HOME = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+test("SEO weights add up to 100", () => assert.equal(run("<html></html>").checks.reduce((s, c) => s + c.weight, 0), 100));
+test("follows the rubric: items, grades and what counts", () => {
   const r = run("<html></html>");
-  for (const k of ["geo", "seo"]) assert.equal(r.checks.filter((c) => c.kind === k).reduce((s, c) => s + c.weight, 0), 100);
+  assert.deepEqual(r.gate.map((x) => x.id + x.grade), ["A1D", "A2D"]);
+  assert.deepEqual(r.items.map((x) => x.id + x.grade), ["B1O", "B2O", "B3C", "C1O", "C2C", "C3O", "C4O", "C5C"]);
+  assert.deepEqual(r.risks.map((x) => x.id), ["B4", "C6", "D1", "D2", "D3", "D4", "D5"]);
+  assert.deepEqual(r.readiness, { score: 0, max: 12 });
+  assert.deepEqual(r.items.filter((x) => !x.auto).map((x) => [x.id, x.score]), [["B2", null], ["B3", null]]);
 });
 test("every gap comes with a fix, and passes don't", () => {
-  for (const c of run("<html></html>").checks) assert.equal(!!c.fix, c.status !== "pass", c.id);
+  for (const r of [run("<html></html>"), run(HOME)]) {
+    for (const c of r.checks) assert.equal(!!c.fix, c.status !== "pass", c.id);
+    for (const c of r.items.filter((x) => x.auto)) assert.equal(!!c.fix, c.score !== 2, c.id);
+    for (const c of r.gate) assert.equal(!!c.fix, c.state !== "open", c.id);
+  }
 });
-test("a JavaScript shell scores badly on readable text", () => {
+test("a JavaScript shell fails the access gate", () => {
   const r = run('<html><body><div id="root"></div><script>var a="many words in here that must not count";</script></body></html>');
-  assert.equal(r.facts.words, 0); assert.equal(by(r, "raw-text").status, "fail");
+  assert.equal(r.facts.words, 0); assert.equal(by(r, "A2").state, "blocked"); assert.equal(r.access, "blocked");
 });
-test("the site's own home page scores well", () => {
-  const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-  const r = run(html, { robots: { state: "found", text: fs.readFileSync(path.join(__dirname, "../robots.txt"), "utf8") }, sitemap: true, llms: true });
-  console.log("own site:", r.scores, r.checks.filter((c) => c.status !== "pass").map((c) => `${c.id}: ${c.found}`));
-  assert.ok(r.scores.geo >= 60 && r.scores.seo >= 70);
+test("one blocked answer crawler fails the gate, a blocked training crawler doesn't", () => {
+  const t = (bot) => by(run(HOME, { robots: { state: "found", text: `User-agent: ${bot}\nDisallow: /` } }), "A1").state;
+  for (const b of ["OAI-SearchBot", "Claude-User", "PerplexityBot"]) assert.equal(t(b), "blocked", b);
+  for (const b of ["GPTBot", "ClaudeBot", "Google-Extended"]) assert.equal(t(b), "open", b);
+});
+test("dates: visible and recent, visible and old, hidden, none", () => {
+  const s = (h) => by(run(h), "C4").score;
+  assert.equal(s("<p>Last updated: 3 March 2026</p>"), 2); assert.equal(s("<p>Updated December 2026</p>"), 2); assert.equal(s('<time datetime="2026-10-01">Oct</time>'), 2);
+  assert.equal(s("<p>Published March 4, 2023</p>"), 1); assert.equal(s('<meta property="article:modified_time" content="2026-11-01">'), 1); assert.equal(s("<p>Since 1999</p>"), 0);
+});
+test("quotations, statistics and sources are all needed for full marks", () => {
+  const q = "<blockquote>A real quotation from a customer.</blockquote>", n = "<p>40% of 1,200 users in 14 cities</p>", l = '<a href="https://a.org/x">a</a><a href="https://b.org/y">b</a>';
+  const s = (h) => by(run(h), "C5").score;
+  assert.equal(s(q + n + l), 2); assert.equal(s(q + n), 1); assert.equal(s("<p>hello</p>"), 0);
+  assert.equal(s(q + n + '<a href="https://linkedin.com/in/x">a</a><a href="https://x.com/y">b</a>'), 1);
+});
+test("the site's own home page", () => {
+  const r = run(HOME, { robots: { state: "found", text: fs.readFileSync(path.join(__dirname, "../robots.txt"), "utf8") }, sitemap: true, llms: true });
+  console.log("own site:", r.access, r.readiness, "SEO", r.seo, r.items.filter((c) => c.auto).map((c) => `${c.id} ${c.score}: ${c.found}`), r.risks.map((c) => `${c.id} ${c.flag}: ${c.found}`));
+  assert.equal(r.access, "open"); assert.ok(r.readiness.score >= 8 && r.seo >= 70);
 });
 test("HTML quirks", () => {
   const p = parse(`<!-- <h1>no</h1> --><HTML lang=en><title>A &amp; B</title><h1 class="a>b">Real <b>one</b></h1><img src=x alt=""><img src=y><p>One<p>Two</p><svg><title>icon</title></svg><a href='/x'>Go</a>`);
@@ -39,9 +64,9 @@ test("robots.txt rules", () => {
   assert.equal(robotsAllows(r, "Bingbot", "/private/x"), false); assert.equal(robotsAllows(r, "Bingbot", "/private/ok"), true);
   assert.equal(robotsAllows(parseRobots("User-agent: *\nDisallow:"), "x", "/"), true);
 });
-test("blocking everything caps the scores", () => {
-  const r = run(fs.readFileSync(path.join(__dirname, "../index.html"), "utf8"), { robots: { state: "found", text: "User-agent: *\nDisallow: /" } });
-  assert.ok(r.scores.geo <= 30 && r.scores.seo <= 30); assert.equal(r.notes.length, 2);
+test("noindex and blocked search engines cap the SEO score", () => {
+  assert.ok(run(HOME, { robots: { state: "found", text: "User-agent: *\nDisallow: /" } }).seo <= 30);
+  assert.ok(run(HOME.replace("<head>", '<head><meta name="robots" content="noindex">')).seo <= 30);
 });
 test("private addresses are refused", async () => {
   for (const ip of ["127.0.0.1", "10.1.1.1", "169.254.169.254", "192.168.0.1", "100.100.1.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "64:ff9b::7f00:1"]) assert.equal(isPublicIp(ip), false, ip);
@@ -57,7 +82,7 @@ test("reads a live site, with gzip, redirects, robots.txt and sitemap", () => se
   r.writeHead(404); r.end();
 }, async (base) => {
   const x = await handler.check(base, { allowPrivate: true });
-  assert.equal(x.title, "A test page here"); assert.ok(x.url.endsWith("/home")); assert.equal(by(x, "sitemap").status, "pass"); assert.equal(by(x, "llms").status, "fail");
+  assert.equal(x.title, "A test page here"); assert.ok(x.url.endsWith("/home")); assert.equal(by(x, "sitemap").status, "pass"); assert.match(x.extras.find((e) => e.name === "llms.txt").found, /Not found/);
   assert.equal(x.bots.find((b) => b.name === "GPTBot").allowed, false);
 }));
 test("size limit, slow sites, loops and refusals", () => serve((q, r) => {
@@ -75,4 +100,29 @@ test("size limit, slow sites, loops and refusals", () => serve((q, r) => {
 test("addresses people type", () => {
   assert.equal(handler.cleanAddress(" Example.com/a#b ").u.href, "https://example.com/a");
   for (const s of ["", "zomato", "not a site", "x".repeat(600)]) assert.throws(() => handler.cleanAddress(s), { code: "bad_url" });
+});
+
+// ---------- citation tracker ----------
+const G = require("../js/geo-stats.js");
+test("one publisher, one key", () => {
+  for (const s of ["https://www.nerdwallet.com/best/apps", "nerdwallet.com", "NerdWallet", " www.NerdWallet.com ", "blog.nerdwallet.com"]) assert.equal(G.key(s), "nerdwallet", s);
+  assert.equal(G.key("https://rbi.org.in/x"), "rbi"); assert.equal(G.key("The New York Times"), "newyorktimes"); assert.notEqual(G.key("a-site.vercel.app"), G.key("b-site.vercel.app"));
+  assert.deepEqual([...G.list("1. a.com\n- b.com, a.com\n\n").keys()], ["a", "b"]); assert.equal(G.key("3m.com"), "3m");
+});
+test("Wilson intervals match the paper's own figures", () => {
+  const r = (h, n) => { const w = G.wilson(h, n); return [w.rate, w.low, w.high].map((x) => Math.round(x * 100)); };
+  assert.deepEqual(r(16, 33), [48, 33, 65]); // Finding 6
+  assert.deepEqual(r(6, 20), [30, 15, 52]); // Section 4.5, second check
+  assert.equal(G.wilson(0, 0), null);
+});
+test("tracker totals", () => {
+  const run = (tool, shown, named = "", accuracy = "") => ({ tool, question: "q", shown, named, asked: !!named, accuracy });
+  const r = G.summary([run("Gemini", "me.com\nb.com", "Wirecutter\nb.com"), run("Gemini", "b.com\nc.com"), run("Gemini", ""), run("Claude", "me.com", "me.com", "wrong")], "https://www.me.com/");
+  const g = r.tools[0]; assert.equal(g.hits, 1); assert.equal(g.runs, 3); assert.equal(g.short, 0); assert.equal(r.all.short, 1);
+  assert.ok(Math.abs(g.stability - (1 / 3 + 0 + 0) / 3) < 1e-9); assert.equal(g.recall, 0.5); assert.equal(g.extra, 1);
+  assert.equal(r.uncredited, 1); assert.deepEqual(r.accuracy, { wrong: 1 }); assert.deepEqual(r.sources[0].runs, 2);
+});
+test("backups survive a round trip", () => {
+  const runs = [{ date: "2026-12-22", tool: "Grok", question: '=1+1, "why"?', shown: "a.com\nb.com", asked: true, named: "-x", accuracy: "right" }];
+  assert.deepEqual(G.fromCsv(G.toCsv("me.com", runs)), { site: "me.com", runs }); assert.throws(() => G.fromCsv("a,b\n1,2"));
 });

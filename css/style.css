@@ -904,6 +904,14 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 @media (max-width: 720px) { .logo-name { display: none; } .nav-right { gap: 8px; } .nav-in { gap: 12px; } }
 
 /* GEO-BAF applied to this site */
+.geo-tool { margin-top: 56px; padding-top: 34px; border-top: 1px solid var(--line-2); }
+.geo-tool h3 { font: 400 clamp(28px, 2.8vw, 40px)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 10px; }
+.geo-tool p { margin: 0 0 22px; max-width: 66ch; color: var(--ink-2); }
+.geo-tool label { display: block; margin-bottom: 8px; color: var(--ink-2); }
+.geo-ask { display: flex; gap: 12px; max-width: 640px; }
+.geo-ask input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; font: inherit; font-size: 17px; color: var(--ink); background: var(--bg-1); border: 1px solid var(--line-3); border-radius: 2px; }
+.geo-tool .geo-more { margin: 14px 0 0; } .geo-more a { display: inline-block; padding: 10px 0; color: var(--acc); }
+@media (max-width: 560px) { .geo-ask { flex-direction: column; } .geo-ask input { flex: none; } .geo-ask .btn { justify-content: center; } }
 .baf { margin-top: 56px; }
 .baf-h { font: 400 clamp(28px, 2.8vw, 40px)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 10px; }
 .baf .sub { margin-bottom: 26px; }

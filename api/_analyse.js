@@ -1,6 +1,9 @@
-// Scores one page for GEO (being cited by AI assistants) and SEO (being found in search).
+// Checks one page two ways:
+//   GEO: the GEO Content Evaluation Rubric (GEO-CER) from the paper "There Is No Page One", Table 9.
+//        Access is a gate. Items graded O, C or D score 0, 1 or 2. Items graded S are listed, never scored.
+//   SEO: a separate set of basics that is not part of the paper. The two scores are never added together.
 // Pure function: everything it needs is passed in, so it can be tested without the internet.
-// The weights are a judgement call, not a measurement. Change them here and on geo-check.html together.
+// A script can't judge meaning, so each automatic score rests on a stand-in, written out in "how".
 
 // ---------- reading HTML ----------
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
@@ -143,6 +146,7 @@ const BOTS = [
   { name: "ChatGPT-User", who: "ChatGPT, when a user asks", use: "answers" },
   { name: "PerplexityBot", who: "Perplexity", use: "answers" },
   { name: "Claude-SearchBot", who: "Claude search", use: "answers" },
+  { name: "Claude-User", who: "Claude, when a user asks", use: "answers" },
   { name: "Googlebot", who: "Google Search and AI Overviews", use: "answers" },
   { name: "Bingbot", who: "Bing and Copilot", use: "answers" },
   { name: "GPTBot", who: "OpenAI model training", use: "training" },
@@ -152,7 +156,7 @@ const BOTS = [
 
 const SOCIAL = /(^|\.)(facebook|instagram|twitter|x|linkedin|youtube|youtu|tiktok|pinterest|whatsapp|wa|t|threads|snapchat|play\.google|apps\.apple|maps\.google|goo|bit)\.(com|be|me|net|gl|ly)$/i;
 const baseDomain = (h) => { const p = h.replace(/^www\./, "").split("."); return p.slice(p.length > 2 && p[p.length - 2].length <= 3 && p[p.length - 1].length === 2 ? -3 : -2).join("."); };
-const QUESTION = /\?\s*$|^(who|what|when|where|why|how|which|can|does|do|is|are|should)\s/i;
+const QUESTION = /\?\s*$|^(who|what|when|where|why|how|which|can|does|do|is|are|should)\s.*[^.!:]$/i;
 const plural = (n, one, many = one + "s") => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "\u2026" : s);
 
@@ -172,73 +176,115 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   const robotsMeta = `${p.metas.filter((m) => /^(robots|googlebot)$/i.test(m.name || "")).map((m) => m.content || "").join(",")},${headers["x-robots-tag"] || ""}`.toLowerCase();
 
   const checks = [];
-  // score: 1 = in place, 0.5 = partly there, 0 = missing
-  const check = (kind, group, id, weight, name, why, [score, found, fix = "", code = ""]) =>
-    checks.push({ kind, group, id, weight, name, why, status: score >= 1 ? "pass" : score > 0 ? "partial" : "fail", points: Math.round(weight * score * 10) / 10, found, fix: score >= 1 ? "" : fix, code: score >= 1 ? "" : code });
-  const geo = (...a) => check("geo", ...a), seo = (...a) => check("seo", ...a);
+  // SEO checks. score: 1 = in place, 0.5 = partly there, 0 = missing
+  const seo = (group, id, weight, name, why, [score, found, fix = "", code = ""]) =>
+    checks.push({ group, id, weight, name, why, status: score >= 1 ? "pass" : score > 0 ? "partial" : "fail", points: Math.round(weight * score * 10) / 10, found, fix: score >= 1 ? "" : fix, code: score >= 1 ? "" : code });
 
-  // ---------- GEO: can assistants reach and read it? ----------
+  // ---------- GEO-CER layer A: access (a gate, not a score) ----------
+  const gate = [], items = [], risks = [], extras = [];
   const answerBots = bots.filter((b) => b.use === "answers"), shut = answerBots.filter((b) => b.allowed === false);
-  geo("Reach", "ai-access", 14, "AI search crawlers are allowed in", "An assistant can't cite a page its crawler is told not to open.",
-    robots.state === "unknown" ? [0.5, "robots.txt didn't load properly, so the crawler rules couldn't be read.", "Make sure /robots.txt loads. Some crawlers stay away while it returns an error."]
-      : shut.length ? [1 - shut.length / answerBots.length, `robots.txt blocks ${shut.map((b) => `${b.name} (${b.who})`).join(", ")}.`, "Allow the crawlers that feed AI answers. You can still block the training-only ones.", shut.map((b) => `User-agent: ${b.name}\nAllow: /`).join("\n\n")]
-        : [1, robots.state === "found" ? "robots.txt lets all six answer crawlers read this page." : "There is no robots.txt, so nothing is blocked."]);
-  geo("Reach", "raw-text", 16, "The text is there without JavaScript", "Many AI crawlers read only the HTML the server sends and don't run scripts.",
-    words >= 300 ? [1, `${plural(words, "word")} can be read straight from the HTML.`]
-      : [words >= 100 ? 0.5 : 0, `Only ${plural(words, "word")} can be read without running scripts.`, p.scripts && words < 100 ? "The page is probably built in the browser. Send the main text in the HTML itself, using server rendering or a static build." : "Add real text to the page: what you do, who it's for, and the facts people ask about. Aim for at least 300 words."]);
-  const noSnippet = /nosnippet|max-snippet:\s*0(?!\d)/.test(robotsMeta);
-  geo("Reach", "snippets", 5, "Search engines may quote the page", "A no-snippet rule also keeps the text out of Google's AI Overviews.",
-    noSnippet ? [0, "The page tells search engines not to show any of its text.", "Remove nosnippet or max-snippet:0 from the robots meta tag or X-Robots-Tag header."] : [1, "No rule stops the text from being quoted."]);
+  const access = (id, name, state, found, fix = "", code = "") => gate.push({ id, name, grade: "D", state, found, fix, code });
+  if (robots.state === "unknown") access("A1", "AI search crawlers allowed", "check", "robots.txt didn't load properly, so the crawler rules couldn't be read.", "Make sure /robots.txt loads. Some crawlers stay away while it returns an error.");
+  else if (shut.length) access("A1", "AI search crawlers allowed", "blocked", `robots.txt blocks ${shut.map((b) => `${b.name} (${b.who})`).join(", ")}.`, "Allow the crawlers that feed AI answers. You can still block the ones that only collect training data.", shut.map((b) => `User-agent: ${b.name}\nAllow: /`).join("\n\n"));
+  else access("A1", "AI search crawlers allowed", "open", robots.state === "found" ? `robots.txt lets all ${answerBots.length} answer crawlers read this page.` : "There is no robots.txt, so nothing is blocked.");
+  if (words >= 300) access("A2", "Key content readable without JavaScript", "open", `${plural(words, "word")} can be read straight from the HTML.`);
+  else if (words >= 100) access("A2", "Key content readable without JavaScript", "check", `Only ${plural(words, "word")} can be read without running scripts. Check that your key facts are among them.`, "Put the main facts in the HTML the server sends.");
+  else access("A2", "Key content readable without JavaScript", "blocked", `Only ${plural(words, "word")} can be read without running scripts.`, p.scripts ? "The page is probably built in the browser. Send the main text in the HTML itself, using server rendering or a static build." : "Add real text to the page: what you do, who it's for, and the facts people ask about.");
 
-  // ---------- GEO: can they tell what it is? ----------
-  const SPECIFIC = schema.types.filter((t) => !/^(WebSite|WebPage|BreadcrumbList|ListItem|SearchAction|EntryPoint|ImageObject|PropertyValueSpecification|ReadAction)$/.test(t));
-  const schemaCode = `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: clip(brand, 60), url: home + "/", logo: home + "/logo.png", description: "One sentence on what you do and for whom.", sameAs: ["https://www.linkedin.com/company/your-page"] }, null, 2).replace(/</g, "\\u003c")}\n</script>`;
-  geo("Understand", "schema", 10, "Structured data describes the page", "It states in a fixed format what the page is about, so nothing has to be guessed.",
-    SPECIFIC.length ? [1, `Found ${clip(SPECIFIC.slice(0, 6).join(", "), 140)}.`]
-      : schema.nodes.length ? [0.5, `Only general types were found (${clip(schema.types.join(", "), 100)}).`, "Add a type that says what you are, such as Organization, Person, Product or LocalBusiness.", schemaCode]
-        : schema.broken ? [0, `${plural(schema.broken, "structured data block")} couldn't be read because the JSON is broken.`, "Fix the JSON, then test it with Google's Rich Results Test."]
-          : [0, "No JSON-LD structured data was found.", "Add a block like this to the page's head and fill in your own details.", schemaCode]);
-  const ENTITY = /^(Organization|Person|Corporation|LocalBusiness|Product|SoftwareApplication|WebApplication|EducationalOrganization|CollegeOrUniversity|NGO|OnlineStore|OnlineBusiness|Store|Restaurant|Hotel|Brand|ProfessionalService|NewsMediaOrganization|GovernmentOrganization)$/;
+  // ---------- GEO-CER layers B and C: scored 0, 1 or 2 ----------
+  // why: what a low score costs. sure: how far to trust the automatic score.
+  const WHY = {
+    A1: ["A blocked crawler can't put this page into that tool's answers, however good the content is.", "sure"],
+    A2: ["Many AI crawlers don't run scripts, so they would see an almost empty page.", "sure"],
+    B1: ["If your name or description differs from place to place, an AI tool can repeat an old or wrong version of you.", "fair"],
+    B2: ["Answers draw on different kinds of sites in each field. If you're missing or wrong there, your own page may not be enough.", "you"],
+    B3: ["AI search leans on what others say about a business, more than on its own pages.", "you"],
+    C1: ["The pages AI tools show are mostly how-to and comparison pages that match the question asked.", "fair"],
+    C2: ["A tool may lift only one passage. If the main point comes late or depends on the text around it, it can be missed.", "rough"],
+    C3: ["AI answers often change small details such as figures. A plain, single statement is harder to get wrong.", "fair"],
+    C4: ["Most dated pages that AI tools cited had been published or updated within a year.", "sure"],
+    C5: ["In controlled tests, adding these made sources more visible in AI answers.", "fair"],
+  };
+  for (const x of gate) [x.why, x.sure] = WHY[x.id];
+  const item = (id, name, grade, how, score, found, fix = "", code = "") => items.push({ id, name, grade, how, why: WHY[id][0], sure: WHY[id][1], auto: true, score, found, fix: score === 2 ? "" : fix, code: score === 2 ? "" : code });
+  const manual = (id, name, grade, how, found) => items.push({ id, name, grade, how, why: WHY[id][0], sure: WHY[id][1], auto: false, score: null, found, fix: "", code: "" });
+
+  const ENTITY = /^(Organization|Person|Corporation|LocalBusiness|Product|SoftwareApplication|WebApplication|EducationalOrganization|CollegeOrUniversity|NGO|OnlineStore|OnlineBusiness|Store|Restaurant|Hotel|LodgingBusiness|FinancialService|BankOrCreditUnion|Brand|ProfessionalService|NewsMediaOrganization|GovernmentOrganization)$/;
   const entities = schema.nodes.filter((x) => schema.typesOf(x).some((t) => ENTITY.test(t)));
-  const same = entities.some((x) => [].concat(x.sameAs || []).filter(Boolean).length);
-  geo("Understand", "entity", 8, "It's tied to a known identity", "Links to your official profiles help an assistant tell you apart from others with a similar name.",
-    same ? [1, "The structured data links to official profiles elsewhere."]
-      : entities.length ? [0.5, "The page names who it's about, but doesn't link to any official profiles.", "Add sameAs with the addresses of your LinkedIn, Wikipedia, GitHub or other official pages.", '"sameAs": [\n  "https://www.linkedin.com/company/your-page",\n  "https://www.wikidata.org/wiki/your-item"\n]']
-        : [0, "Nothing in the structured data says which organisation, person or product this is.", "Add an Organization, Person or Product entry with sameAs links to your official profiles."]);
+  const norm = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const declared = [meta("og:site_name"), ...entities.map((x) => (typeof x.name === "string" ? x.name : ""))].map(norm).filter((x) => x.length > 1);
+  const visible = norm([p.title, ...p.headings.filter((h) => h.level === 1).map((h) => h.text)].join(" "));
+  const named = declared.some((x) => visible.includes(x));
+  const profiles = entities.some((x) => [].concat(x.sameAs || []).filter(Boolean).length) || links.some((a) => SOCIAL.test(a.u.hostname.replace(/^www\./, "")));
+  const b1 = [declared.length > 0, named, profiles].filter(Boolean).length;
+  item("B1", "Name, category and claims consistent everywhere", "O", "Checks that the page declares its name in its metadata, uses the same name in the title or main heading, and links to its official profiles. It can't compare the claims on other sites.",
+    b1 === 3 ? 2 : b1 ? 1 : 0,
+    b1 === 3 ? "The declared name matches the one shown, and official profiles are linked. Check that those profiles say the same thing." : `Missing: ${[!declared.length && "a name declared in the page's metadata", declared.length && !named && "that same name in the title or main heading", !profiles && "links to official profiles"].filter(Boolean).join(", ")}.`,
+    "Use one name and one description on this site and on every profile, and link the profiles from here.",
+    `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: clip(brand, 60), url: home + "/", description: "One sentence on what you do and for whom.", sameAs: ["https://www.linkedin.com/company/your-page"] }, null, 2).replace(/</g, "\\u003c")}\n</script>`);
+  manual("B2", "Accurate presence on the platforms answers draw from", "O", "Needs a person. Look at your listings outside this site.", "In finance, compare your claims with what regulators publish. In travel, check your booking and review listings. In other fields, check the review and testing sites that answers show.");
+  manual("B3", "Earned third-party coverage", "C", "Needs a person. Look for press, reviews or independent tests that name you.", "Count coverage you didn't write or pay for.");
+
+  const HOWTO = /\b(how to|vs\.?|versus|compared?|comparison|difference between|best|guide|steps?)\b/i;
+  const qs = p.headings.filter((h) => QUESTION.test(h.text) && countWords(h.text) > 2), how2 = p.headings.filter((h) => HOWTO.test(h.text)), faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
+  item("C1", "Directly answers the question a prompt asks", "O", "Counts headings written as questions, how-tos or comparisons, and question-and-answer markup.",
+    qs.length >= 2 || faq ? 2 : qs.length || how2.length ? 1 : 0,
+    qs.length ? `${plural(qs.length, "heading")} written as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : faq ? "The page has question-and-answer markup." : how2.length ? `No question headings, but there is a how-to or comparison heading: \u201c${clip(how2[0].text, 80)}\u201d.` : "No headings are written as questions, how-tos or comparisons.",
+    "Use the exact questions your customers ask as headings, and answer each one in the first sentence below it.");
   const start = [meta("description"), ...p.paragraphs.slice(0, 6)].join(" \n ").slice(0, 2500);
   const tokens = [brand, site.split(".")[0]].map((x) => x.toLowerCase().trim()).filter((x) => x.length > 1);
-  const defines = start.split(/(?<=[.!?])\s|\n/).some((s) => { const l = s.toLowerCase(); return tokens.some((t) => { const at = l.indexOf(t); return at >= 0 && /^[^.]{0,60}?\b(is|are|was|helps?|makes?|provides?|offers?|builds?|sells?|gives?|lets?|brings?|connects?)\b/.test(l.slice(at + t.length)); }); });
+  const defines = start.split(/(?<=[.!?])\s|\n/).some((x) => { const l = x.toLowerCase(); return tokens.some((t) => { const at = l.indexOf(t); return at >= 0 && /^[^.]{0,60}?\b(is|are|was|helps?|makes?|provides?|offers?|builds?|sells?|gives?|lets?|brings?|connects?)\b/.test(l.slice(at + t.length)); }); });
   const firstLong = p.paragraphs.slice(0, 6).some((x) => countWords(x) >= 15);
-  geo("Understand", "definition", 6, "It says plainly what it is", "A sentence like \u201cX is a Y that does Z\u201d is easy for an assistant to lift into an answer.",
-    defines ? [1, "The opening text defines the subject in a full sentence."]
-      : [firstLong ? 0.5 : 0, firstLong ? "There is an opening paragraph, but no plain \u201cX is a\u2026\u201d sentence was spotted." : "The page doesn't open with a sentence saying what it is.", `Start with one clear sentence, for example: \u201c${clip(brand, 50)} is a [what it is] that helps [who] to [do what].\u201d`]);
-  const qs = p.headings.filter((h) => h.level > 1 && QUESTION.test(h.text) && countWords(h.text) > 2), faq = schema.types.includes("FAQPage") || schema.types.includes("QAPage");
-  geo("Understand", "questions", 6, "It answers real questions", "People ask assistants full questions, and a heading that matches one points straight to the answer.",
-    qs.length >= 2 || faq ? [1, qs.length ? `${plural(qs.length, "heading")} asked as a question, such as \u201c${clip(qs[0].text, 80)}\u201d.` : "The page has question-and-answer structured data."]
-      : [qs.length ? 0.5 : 0, qs.length ? `Only one question heading: \u201c${clip(qs[0].text, 80)}\u201d.` : "No headings are written as questions.", "Add three to five questions your customers really ask as headings, each followed by a two or three sentence answer."]);
-
-  // ---------- GEO: is there something worth citing? ----------
-  const stats = (p.text.match(/(?:[$\u20ac\u00a3\u20b9]\s?\d[\d,.]{0,15})|\b\d[\d,.]{0,15}\s?(?:%|\+|x\b|percent|per cent|million|billion|crore|lakh|cr\b|bn\b|k\b|years?|months?|weeks?|days?|hours?|minutes?|countries|cities|customers|users|people|members|students|companies|kg|km|gb|mb)|\b\d{1,3}(?:,\d{2,3}){1,5}\b/gi) || []);
-  geo("Cite", "numbers", 9, "It gives specific numbers", "In the 2024 study that named GEO, adding statistics was one of the changes that raised visibility most.",
-    stats.length >= 5 ? [1, `${plural(stats.length, "specific figure")} found, such as ${[...new Set(stats.map((s) => s.trim()))].slice(0, 3).join(", ")}.`]
-      : [stats.length >= 2 ? 0.5 : 0, stats.length ? `Only ${plural(stats.length, "specific figure")} found.` : "No specific figures were found.", "Swap vague claims for figures you can back up. \u201cTrusted by many\u201d becomes \u201cused by 1,200 shops in 14 cities\u201d."]);
-  geo("Cite", "sources", 8, "It links to its sources", "Citing outside sources was another of the strongest changes in that study.",
-    outside.size >= 3 ? [1, `Links out to ${plural(outside.size, "other site")}, such as ${[...outside].slice(0, 3).join(", ")}.`]
-      : [outside.size ? 0.5 : 0, outside.size ? `Links to ${plural(outside.size, "other site")} (${[...outside].join(", ")}).` : "No links to outside sources were found. Social profiles aren't counted.", "Where you make a claim, link to the report, standard or news story behind it."]);
-  const dates = [...schema.nodes.flatMap((x) => [x.dateModified, x.datePublished]), meta("article:modified_time"), meta("article:published_time"), meta("og:updated_time"), ...p.times].map((d) => (typeof d === "string" ? Date.parse(d) : NaN)).filter((d) => d > 0 && d <= +now + 864e5);
-  const latest = dates.length ? Math.max(...dates) : 0, months = Math.floor((+now - latest) / 2629800000);
-  geo("Cite", "fresh", 6, "It shows when it was updated", "A clear date lets an assistant trust that the facts are current.",
-    latest ? (months <= 12 ? [1, `Dated ${new Date(latest).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`] : [0.5, `The newest date on the page is ${plural(months, "month")} old.`, "Review the page, then update the visible date and dateModified."])
-      : [0, "No machine-readable date was found.", "Show a last-updated date.", `<time datetime="${now.toISOString().slice(0, 10)}">Updated ${now.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</time>`]);
+  item("C2", "Main claim early and clear on its own", "C", "Looks in the description and first six paragraphs for a full sentence that names the subject and says what it is or does.",
+    defines ? 2 : firstLong ? 1 : 0,
+    defines ? "The opening names the subject and says what it is or does." : firstLong ? "There is an opening paragraph, but no sentence that names the subject and says what it is." : "The page doesn't open with a full sentence about its subject.",
+    `Open with one sentence that still makes sense when quoted alone, for example: \u201c${clip(brand, 50)} is a [what it is] that helps [who] to [do what].\u201d`);
+  const stats = (p.text.match(/(?:[$\u20ac\u00a3\u20b9]\s?\d[\d,.]{0,15}(?:\s?(?:million|billion|crore|lakh|cr|bn|m|k)\b)?)|\b\d[\d,.]{0,15}\s?(?:%|\+|x\b|percent|per cent|million|billion|crore|lakh|cr\b|bn\b|k\b|years?|months?|weeks?|days?|hours?|minutes?|countries|cities|customers|users|people|members|students|companies|kg|km|gb|mb)|\b\d{1,3}(?:,\d{2,3}){1,5}\b/gi) || []);
+  const shown = [...new Set(stats.map((x) => x.trim()))].slice(0, 3).join(", ");
+  item("C3", "Figures stated plainly and in one place", "O", "Counts figures that come with a unit, currency or percentage. It can't tell whether the same figure is given differently elsewhere.",
+    stats.length >= 5 ? 2 : stats.length ? 1 : 0,
+    stats.length ? `${plural(stats.length, "figure")} with a clear unit, such as ${shown}.` : "No figures with a clear unit were found.",
+    "Give each key figure once, in a full sentence, with its unit and date. AI answers often change figures, so leave no room for guessing.");
+  const when = (d) => { const t = typeof d === "string" ? Date.parse(d) : NaN; return t > 0 && t <= +now + 864e5 ? t : 0; };
+  const written = [...p.text.matchAll(/\b(?:updated|published|reviewed|posted|last modified)\b[^.\d]{0,20}?\b(\d{1,2}\s+[A-Z][a-z]{2,8}\s+20\d\d|[A-Z][a-z]{2,8}\s+\d{1,2},?\s+20\d\d|[A-Z][a-z]{2,8}\s+20\d\d|20\d\d-\d\d-\d\d)/gi)].slice(0, 50).map((m) => when(/^[A-Za-z]+\s+20/.test(m[1]) ? "1 " + m[1] : m[1]));
+  const seen = Math.max(0, ...written, ...p.times.map(when)), hidden = Math.max(0, ...schema.nodes.flatMap((x) => [x.dateModified, x.datePublished]).map(when), ...["article:modified_time", "article:published_time", "og:updated_time"].map((k) => when(meta(k))));
+  const latest = seen || hidden, months = Math.floor((+now - latest) / 2629800000);
+  item("C4", "Visible date within twelve months", "O", "Looks for a date readers can see. A date that is only in the page's metadata counts as partly present.",
+    seen && months < 12 ? 2 : latest ? 1 : 0,
+    !latest ? "No publication or update date was found." : `${seen ? "Shows" : "Has only a hidden date, "}${seen ? " a date: " : ""}${new Date(latest).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}${months >= 12 ? `, ${plural(months, "month")} ago` : ""}.`,
+    latest && !seen ? "Show the date on the page as well." : latest ? "Review the content, then show the new date. Don't change the date without changing the page." : "Show when the page was last updated.",
+    `<time datetime="${now.toISOString().slice(0, 10)}">Updated ${now.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</time>`);
   const quoted = p.quotes + (p.text.match(/\u201c[^\u201d]{30,400}\u201d/g) || []).length;
-  geo("Cite", "quotes", 5, "It quotes real people", "Quotations were the third strong change in the study.",
-    quoted ? [1, `${plural(quoted, "quotation")} found.`] : [0, "No quotations were found.", "Add a real quote from a customer, expert or founder, with their name and role. Never invent one."]);
+  const kinds = [quoted > 0, stats.length >= 3, outside.size >= 2], lacks = ["quotations", "statistics", "links to outside sources"].filter((_, k) => !kinds[k]);
+  item("C5", "Quotations, statistics and traceable sources", "C", "Looks for all three: at least one quotation, three figures, and links to two outside sites. Social profiles don't count as sources.",
+    lacks.length === 0 ? 2 : lacks.length < 3 ? 1 : 0,
+    lacks.length ? `Not enough: ${lacks.join(", ")}.${outside.size ? ` Links to ${[...outside].slice(0, 3).join(", ")}.` : ""}` : `Has ${plural(quoted, "quotation")}, ${plural(stats.length, "figure")} and links to ${plural(outside.size, "outside site")}.`,
+    `Add ${lacks.length > 1 ? lacks.slice(0, -1).join(", ") + " and " + lacks[lacks.length - 1] : lacks[0] || ""}. Link each claim to where it came from, and never invent a quotation.`);
+
+  // ---------- GEO-CER: what the tools say they want, and layer D (listed, never scored) ----------
   const authored = !!(meta("author") || meta("article:author") || p.links.some((l) => /author/i.test(l.rel || "")) || p.anchors.some((a) => /\bauthor\b/i.test(a.rel)) || schema.nodes.some((x) => x.author));
-  const about = links.some((a) => /about|contact|team|who-we-are/i.test(a.u.pathname + a.u.hash) || /^(about|contact|our team|who we are)/i.test(a.text));
-  geo("Cite", "author", 4, "Someone stands behind it", "Named authors and a findable About page are signs of a trustworthy source.",
-    authored ? [1, "The page names its author."] : about ? [0.5, "There is an About or Contact page, but no named author.", "Name who wrote or is responsible for the page.", `<meta name="author" content="${clip(brand, 60).replace(/[<>"&]/g, "")}">`] : [0, "No author and no About or Contact link were found.", "Name who is responsible for the page and link to an About page."]);
-  geo("Cite", "llms", 3, "It has an llms.txt summary", "This is a proposed standard, and no major assistant has confirmed relying on it. It's cheap to add, so it counts for little here.",
-    llms ? [1, "llms.txt is in place."] : [0, "There is no llms.txt.", "Add a short plain-text summary at /llms.txt once the bigger gaps are closed.", `# ${clip(brand, 60)}\n\n> One sentence on what this is.\n\n## Key pages\n- [About](${home}/about): who we are`]);
+  const people = schema.nodes.filter((x) => schema.typesOf(x).includes("Person")), credentials = people.some((x) => x.jobTitle || x.hasCredential || x.alumniOf || x.sameAs);
+  const risk = (id, name, grade, flag, found) => risks.push({ id, name, grade, flag, found });
+  risk("B4", "Named experts with checkable credentials", "S", credentials ? "present" : "absent", credentials ? "Structured data names a person with credentials or profiles." : "No named person with credentials was found in the structured data.");
+  const own = /\b(our (?:own )?(?:survey|study|research|data|analysis|benchmark)|we (?:surveyed|analy[sz]ed|measured|tested|interviewed)|I (?:surveyed|analy[sz]ed|measured|tested|interviewed))\b/i.exec(p.text);
+  risk("C6", "Original data", "S", own ? "present" : "absent", own ? `The text mentions its own data (\u201c${own[0]}\u201d).` : "No mention of the site's own data was spotted.");
+  const STOP = new Set("about above after again also because been before being below between both could does doing down during each from further have having here into just more most need only other over same should some such than that their them then there these they this those through under until very were what when where which while with would will your yours".split(" "));
+  const mine = new Set(tokens.flatMap((t) => t.split(/\s+/))), tally = new Map(); let long = 0;
+  for (const w of p.text.toLowerCase().match(/\p{L}{4,}/gu) || []) if (!STOP.has(w)) { long++; if (!mine.has(w)) tally.set(w, (tally.get(w) || 0) + 1); }
+  const top = [...tally].reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]);
+  risk("D1", "Repeating keywords", "C, S", top[1] >= 15 && top[1] / long > 0.05 ? "possible" : "clear", top[1] ? `The most repeated word is \u201c${clip(top[0], 30)}\u201d, used ${plural(top[1], "time")}.` : "There is too little text to tell.");
+  const promo = p.text.match(/\b(world[- ]class|best[- ]in[- ]class|industry[- ]leading|market[- ]leading|cutting[- ]edge|game[- ]chang(?:ing|er)|revolutionary|unrival+ed|unmatched|unparalleled|award[- ]winning|number one|state[- ]of[- ]the[- ]art|world's (?:best|leading))\b/gi) || [];
+  risk("D2", "Promotional wording", "S", promo.length >= 2 ? "possible" : "clear", promo.length ? `Found ${[...new Set(promo.map((x) => x.toLowerCase()))].slice(0, 4).map((x) => `\u201c${x}\u201d`).join(", ")}.` : "No stock promotional phrases were spotted.");
+  risk("D3", "Unsupported claims", "S", stats.length >= 3 && !outside.size ? "possible" : "clear", stats.length >= 3 && !outside.size ? "The page gives figures but links to no outside source." : "No figures without any outside source on the page. Read the claims yourself to be sure.");
+  risk("D4", "No named author", "S", authored ? "clear" : "possible", authored ? "The page names its author." : "No author is named in the page's metadata.");
+  const login = /<input[^>]{0,300}type=["']?password/i.test(html);
+  risk("D5", "Key content behind a login or form", "S", login ? "possible" : "clear", login ? "The page has a password field. Check that nothing important sits behind it." : "No login form was found on this page.");
+
+  // ---------- useful to know, but not in the rubric ----------
+  const extra = (name, found) => extras.push({ name, found });
+  extra("Structured data", schema.nodes.length ? `Found ${clip(schema.types.slice(0, 6).join(", "), 140)}.` : schema.broken ? "There is structured data, but it is broken and can't be read." : "None found. Google says its AI features don't need it, though it helps in ordinary search.");
+  extra("llms.txt", llms ? "In place. It's a proposed standard that no major assistant has confirmed relying on." : "Not found. That's fine: no major assistant has confirmed relying on it.");
+  extra("Quoting rules", /nosnippet|max-snippet:\s*0(?!\d)/.test(robotsMeta) ? "The page forbids snippets, which also keeps its text out of Google's AI Overviews. Remove nosnippet or max-snippet:0 to allow it." : "No rule stops search engines from quoting the text.");
 
   // ---------- SEO ----------
   const noindex = /noindex|\bnone\b/.test(robotsMeta), gBlocked = bots.find((b) => b.name === "Googlebot").allowed === false;
@@ -277,18 +323,17 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   seo("Page", "lang", 3, "It states its language", "This helps search engines show it to the right readers.",
     p.lang ? [1, `The language is set to \u201c${clip(p.lang, 20)}\u201d.`] : [0, "The page doesn't say which language it's in.", "Set it on the html tag.", '<html lang="en">']);
 
-  const total = (kind) => Math.round(checks.filter((c) => c.kind === kind).reduce((s, c) => s + c.points, 0));
   const notes = [];
-  let g = total("geo"), s = total("seo");
-  // Some faults outweigh everything else, so they cap the score.
-  if (shut.length === answerBots.length && g > 30) { g = 30; notes.push("The GEO score is capped at 30 because every AI search crawler is blocked."); }
-  if ((noindex || gBlocked) && s > 30) { s = 30; notes.push("The SEO score is capped at 30 because search engines are told not to list this page."); }
+  let score = Math.round(checks.reduce((t, c) => t + c.points, 0));
+  if ((noindex || gBlocked) && score > 30) { score = 30; notes.push("The SEO score is capped at 30 because search engines are told not to list this page."); }
   if (truncated) notes.push("This page is very large, so only the first part was read.");
+  const auto = items.filter((x) => x.auto);
   return {
     url, host: u.hostname.replace(/^www\./, ""), title: clip(p.title, 160), checkedAt: now.toISOString(),
-    scores: { geo: g, seo: s, overall: Math.round(g * 0.6 + s * 0.4) },
+    access: gate.some((x) => x.state === "blocked") ? "blocked" : gate.some((x) => x.state === "check") ? "check" : "open",
+    readiness: { score: auto.reduce((t, x) => t + x.score, 0), max: auto.length * 2 }, seo: score,
     facts: { words, ms, kb: Math.round(bytes / 1024), schemaTypes: schema.types.slice(0, 20) },
-    bots, checks, notes,
+    gate, items, risks, extras, bots, checks, notes,
   };
 }
 

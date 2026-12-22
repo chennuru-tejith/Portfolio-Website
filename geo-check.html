@@ -19,11 +19,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GEO Check","url":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","description":"Reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@id":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#person","@type":"Person","name":"Chennuru Tejith"}}</script>
 <script src="js/boot.js?v=438"></script>
-<link rel="stylesheet" href="css/geo-check.css?v=1" />
+<link rel="stylesheet" href="css/geo-check.css?v=3" />
 </head>
 <body>
 <header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
 <main>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html" aria-current="page">Check a page</a><a href="geo-track.html">Track citations</a></nav>
 <section class="top">
 <h1>GEO Check</h1>
 <p class="lead">GEO Check is a free tool that reads a website and reports what stops AI assistants and search engines from finding, understanding and citing it.</p>
@@ -44,22 +45,27 @@
 <h2>What is GEO?</h2>
 <p>Generative Engine Optimization is the work of getting a page used and cited inside AI answers from tools such as ChatGPT, Gemini and Perplexity. SEO aims for a place in a list of links. GEO aims to be part of the answer.</p>
 <h2>How does the scoring work?</h2>
-<p>The checker opens one page, plus the site's robots.txt, sitemap and llms.txt. It runs 13 checks for GEO and 13 for SEO, each worth a set number of points out of 100. The overall score is 60% GEO and 40% SEO.</p>
-<table><thead><tr><th scope="col">Part</th><th scope="col">Question it asks</th><th scope="col">Points</th></tr></thead><tbody>
-<tr><th scope="row">GEO: Reach</th><td>Can AI crawlers open and read the page?</td><td>35</td></tr>
-<tr><th scope="row">GEO: Understand</th><td>Is it clear who or what the page is about?</td><td>30</td></tr>
-<tr><th scope="row">GEO: Cite</th><td>Does it hold facts, sources and dates worth quoting?</td><td>35</td></tr>
-<tr><th scope="row">SEO: Index</th><td>Can search engines list it?</td><td>38</td></tr>
-<tr><th scope="row">SEO: Page</th><td>Are the basics on the page in order?</td><td>62</td></tr>
-</tbody></table>
-<p>The Cite checks draw on <a href="https://arxiv.org/abs/2311.09735" rel="noopener noreferrer" target="_blank">Aggarwal et al., “GEO: Generative Engine Optimization” (KDD 2024)</a>, which tested how adding statistics, quotations and sources changes visibility in AI answers. The weights are my own judgement, not a measurement.</p>
+<p>It applies the GEO Content Evaluation Rubric (GEO-CER) from my research paper, <cite>There Is No Page One</cite>. Every item has a grade for how strong its evidence is, and only items backed by evidence count towards the score.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Part of the rubric</th><th scope="col">Items</th><th scope="col">How it counts</th></tr></thead><tbody>
+<tr><th scope="row">A. Access</th><td>AI search crawlers allowed; key content readable without JavaScript</td><td>A gate that comes before the score</td></tr>
+<tr><th scope="row">B. Entity</th><td>One consistent identity; presence on the platforms answers draw from; earned coverage</td><td>0, 1 or 2 each. You score the last two</td></tr>
+<tr><th scope="row">C. Passage</th><td>Direct answers; main claim early; plain figures; a recent visible date; quotations, statistics and sources</td><td>0, 1 or 2 each</td></tr>
+<tr><th scope="row">Stated by the tools</th><td>Named experts, original data, and five risks such as promotional wording</td><td>Listed, never scored</td></tr>
+</tbody></table></div>
+<p>The tool checks six of the scored items by itself, which gives a score out of 12. Score the other two yourself and it becomes a score out of 16.</p>
+<p>The last passage item draws on <a href="https://arxiv.org/abs/2311.09735" rel="noopener noreferrer" target="_blank">Aggarwal et al., “GEO: Generative Engine Optimization” (KDD 2024)</a>, which tested how quotations, statistics and sources change visibility in AI answers.</p>
+<p>The SEO basics are a separate score out of 100. They aren't part of the rubric, and their points are my own judgement.</p>
+<h2>Is the score right?</h2>
+<p>Treat it as a careful first read, not a verdict. Checks that read the page directly, such as crawler rules and dates, are reliable. Checks that judge writing are weaker, and the report labels each one. You can change any score you disagree with.</p>
+<h2>Why might my score be low?</h2>
+<p>Usually because the page is built with scripts, has no headings that match real questions, shows no date, or gives claims without figures or sources. A home page often scores lower than an article, because it has less to cite. Check the page you'd want an AI tool to quote.</p>
 <h2>What can't it tell you?</h2>
-<p>It doesn't ask ChatGPT or Google where you rank, and a high score doesn't promise a citation. It reads one page, not the whole site. It looks for signs in the text, such as figures and links, and can't judge whether they are true or useful. Some sites block automated visitors, and those can't be scored.</p>
+<p>It can't tell you whether AI tools cite you. A high score doesn't promise a citation, and the rubric hasn't yet been tested against real citations. A script also can't judge meaning, so each automatic score rests on a stand-in, such as counting figures or question headings. The report explains the stand-in under every scored item. It reads one page, and some sites block automated visitors. To see whether you are cited, use the <a href="geo-track.html">citation tracker</a>.</p>
 <h2>Is anything stored?</h2>
 <p>No report is saved to a database, and there is no sign-up. A finished report may stay in the host's cache for up to five minutes. The host may keep ordinary access logs.</p>
 <p class="meta">By <a href="./">Chennuru Tejith</a>, who is writing a research paper on GEO. <time datetime="2026-12-22">Updated December 2026</time>.</p>
 </section>
 </main>
-<script src="js/geo-check.js?v=1" defer></script>
+<script src="js/geo-check.js?v=3" defer></script>
 </body>
 </html>

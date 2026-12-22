@@ -196,8 +196,8 @@ window.PORTFOLIO = {
       id: "geocheck",
       name: "GEO Check",
       types: ["Research", "Tech"],
-      blurb: "My GEO research as a working tool: enter a website and get a report on what stops AI assistants and search engines from finding and citing it, with the fixes in order.",
-      moves: ["AI Crawler Access", "Citability Checks", "Competitor Ranking", "Fix List"],
+      blurb: "The rubric from my GEO paper as a working tool: enter a website to see whether AI search can reach it, how ready its content is to be cited, and what to fix first.",
+      moves: ["AI Crawler Access", "Evidence-Graded Rubric", "Competitor Ranking", "Fix List"],
       stats: { Impact: 80, Complexity: 75, Polish: 80 },
       repo: "https://github.com/Chennuru-tejith/Portfolio-Website",
       live: "geo-check.html",
@@ -382,7 +382,7 @@ window.PORTFOLIO = {
       title: "There Is No Page One: What Should Businesses Measure as Search Moves from SEO to GEO?",
       venue: "Sole author · O.P. Jindal Global University",
       date: "2026",
-      summary: "Argues that Generative Engine Optimization replaces SEO rather than evolving from it, and proposes the GEO Business Adoption Framework (GEO-BAF). Primary research compares how ChatGPT, Claude, Gemini, Grok and Perplexity choose and disclose their sources.",
+      summary: "Asks what businesses should measure when AI tools write the answer. Compares the sources that ChatGPT, Claude, Gemini, Grok and Perplexity say they used with the sources they show, and proposes the GEO Business Adoption Framework (GEO-BAF) and an evidence-graded content rubric (GEO-CER).",
       status: "In progress",
       url: "",
     },
@@ -507,10 +507,10 @@ window.PORTFOLIO = {
 
   // ---------- My research, applied to this site: GEO-BAF (status: "done" | "next") ----------
   geoBaf: [
-    { phase: "Readiness audit", status: "done", detail: "Tested what an AI crawler sees without JavaScript. Before: almost nothing. After: about 970 words and 8 of 9 key facts on the home page, 9 of 9 on the text profile." },
-    { phase: "Foundational signals", status: "done", detail: "Plain-HTML profile with question-led headings, llms.txt, ProfilePage / Person / FAQPage structured data, a visible last-updated date, and robots.txt that welcomes AI crawlers." },
-    { phase: "Platform-specific calibration", status: "next", detail: "Once live: Bing Webmaster Tools (feeds ChatGPT search), Google Search Console (Gemini), and consistent facts across LinkedIn and GitHub for corroboration." },
-    { phase: "Measurement and embedding", status: "next", detail: "Re-run the paper's own replication protocol on \"Who is Chennuru Tejith?\" across all five assistants, tracking inclusion, weighting and accuracy." },
+    { phase: "Repeated-run audit", status: "next", detail: "The access check and rubric score are done with GEO Check. Still to do: ask all five AI tools \"Who is Chennuru Tejith?\" and similar questions at least three times each, and record the sources shown and named." },
+    { phase: "Foundations", status: "done", detail: "AI search crawlers are allowed, the facts are readable without JavaScript, and there is a plain-HTML profile with question-led headings and a visible last-updated date." },
+    { phase: "Adjust by subject and tool", status: "next", detail: "Match the source types each tool shows for questions about people and careers, and keep the facts the same on LinkedIn and GitHub." },
+    { phase: "Measure and manage", status: "next", detail: "Track how often each tool cites this site, with confidence intervals, check what it says for accuracy, and feed the result into the next audit." },
   ],
 
   // ---------- Bookshelf (hidden until books are added) ----------

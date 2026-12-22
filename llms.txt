@@ -24,19 +24,20 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - Availability: Internship · in person, December to January and June to July, Hyderabad · Anywhere in India
 
 ## Research
-- There Is No Page One: What Should Businesses Measure as Search Moves from SEO to GEO? (Research paper, In progress): Argues that Generative Engine Optimization replaces SEO rather than evolving from it, and proposes the GEO Business Adoption Framework (GEO-BAF). Primary research compares how ChatGPT, Claude, Gemini, Grok and Perplexity choose and disclose their sources.
+- There Is No Page One: What Should Businesses Measure as Search Moves from SEO to GEO? (Research paper, In progress): Asks what businesses should measure when AI tools write the answer. Compares the sources that ChatGPT, Claude, Gemini, Grok and Perplexity say they used with the sources they show, and proposes the GEO Business Adoption Framework (GEO-BAF) and an evidence-graded content rubric (GEO-CER).
 
 ## GEO-BAF applied to this site
-1. Readiness audit (done): Tested what an AI crawler sees without JavaScript. Before: almost nothing. After: about 970 words and 8 of 9 key facts on the home page, 9 of 9 on the text profile.
-2. Foundational signals (done): Plain-HTML profile with question-led headings, llms.txt, ProfilePage / Person / FAQPage structured data, a visible last-updated date, and robots.txt that welcomes AI crawlers.
-3. Platform-specific calibration (next): Once live: Bing Webmaster Tools (feeds ChatGPT search), Google Search Console (Gemini), and consistent facts across LinkedIn and GitHub for corroboration.
-4. Measurement and embedding (next): Re-run the paper's own replication protocol on "Who is Chennuru Tejith?" across all five assistants, tracking inclusion, weighting and accuracy.
+1. Repeated-run audit (next): The access check and rubric score are done with GEO Check. Still to do: ask all five AI tools "Who is Chennuru Tejith?" and similar questions at least three times each, and record the sources shown and named.
+2. Foundations (done): AI search crawlers are allowed, the facts are readable without JavaScript, and there is a plain-HTML profile with question-led headings and a visible last-updated date.
+3. Adjust by subject and tool (next): Match the source types each tool shows for questions about people and careers, and keep the facts the same on LinkedIn and GitHub.
+4. Measure and manage (next): Track how often each tool cites this site, with confidence intervals, check what it says for accuracy, and feed the result into the next audit.
 
 ## Pages
 - [Interactive portfolio](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/): the main site
 - [Text profile](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/profile.html): every fact on one plain page
 - [Press kit](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/press.html): bios, crest and citation
-- [GEO Check](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html): free tool that reports what a website is missing in GEO and SEO
+- [GEO Check](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html): free tool that scores a page with the GEO-CER rubric from the paper and shows what to fix
+- [Citation tracker](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-track.html): free tool that measures how often AI tools show a website, over repeated runs
 - [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 
 ## Change log
