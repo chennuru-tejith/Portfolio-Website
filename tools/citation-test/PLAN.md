@@ -6,8 +6,8 @@ Written 22 December 2026, before any page in this test was scored.
 When an AI tool has several pages in front of it for the same question, does it cite the ones with a higher GEO Check score?
 
 ## Data (collected by others, CC BY 4.0)
-1. **Claude.** Minel Gunesoglu, The Claude Retrieval and Citation Study. 50 questions, 3 runs each, 7 September 2026. Every URL the search returned, marked cited or not. All unique URLs are scored.
-2. **Copilot Search and Gemini.** OrganikPI, AI citation rate. 160 "best X" questions, 3 runs each, 2 December 2026. Every source the answer listed, marked linked in the answer or not. Only sources with one page. For each engine and question, up to 2 linked and 2 unlinked pages are drawn at random (seed 20261222).
+1. **Claude.** Minel Gunesoglu, The Claude Retrieval and Citation Study. 50 questions, 3 runs each, 7 September 2026. Every URL the search returned, marked cited or not. See the change below for how many are scored.
+2. **Copilot Search and Gemini.** OrganikPI, AI citation rate. 160 "best X" questions, 3 runs each, 2 December 2026. Every source the answer listed, marked linked in the answer or not. Only sources with one page. For each engine and question, pages are drawn at random (seed 20261222), as set out below.
 
 ## Outcome
 A page counts as cited (or linked) for a question if that happened in at least half of the runs in which it was returned (or listed).
@@ -30,3 +30,6 @@ A link is claimed only if the 95% interval leaves out 1.
 - The pages were scored weeks or months after the answers were collected, so some have changed.
 - It is a comparison, not an experiment. It can't show that raising a score causes citations.
 - Pages the search never returned are not in the data.
+
+## Change made before scoring
+The live checker allows 40 checks in ten minutes, and the test keeps to that. So the sample is smaller than first planned: from the Claude data, up to 5 cited and 5 uncited pages for each question that has both; from Copilot Search and Gemini, 1 linked and 1 unlinked page for each of 50 random questions that have both. No page had been scored when this was decided. Questions are checked in random order, so an early stop would still leave a fair sample.
