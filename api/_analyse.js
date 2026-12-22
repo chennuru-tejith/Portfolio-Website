@@ -192,8 +192,22 @@ function analyse({ url, html, headers = {}, robots, sitemap, llms, ms = 0, bytes
   else access("A2", "Key content readable without JavaScript", "blocked", `Only ${plural(words, "word")} can be read without running scripts.`, p.scripts ? "The page is probably built in the browser. Send the main text in the HTML itself, using server rendering or a static build." : "Add real text to the page: what you do, who it's for, and the facts people ask about.");
 
   // ---------- GEO-CER layers B and C: scored 0, 1 or 2 ----------
-  const item = (id, name, grade, how, score, found, fix = "", code = "") => items.push({ id, name, grade, how, auto: true, score, found, fix: score === 2 ? "" : fix, code: score === 2 ? "" : code });
-  const manual = (id, name, grade, how, found) => items.push({ id, name, grade, how, auto: false, score: null, found, fix: "", code: "" });
+  // why: what a low score costs. sure: how far to trust the automatic score.
+  const WHY = {
+    A1: ["A blocked crawler can't put this page into that tool's answers, however good the content is.", "sure"],
+    A2: ["Many AI crawlers don't run scripts, so they would see an almost empty page.", "sure"],
+    B1: ["If your name or description differs from place to place, an AI tool can repeat an old or wrong version of you.", "fair"],
+    B2: ["Answers draw on different kinds of sites in each field. If you're missing or wrong there, your own page may not be enough.", "you"],
+    B3: ["AI search leans on what others say about a business, more than on its own pages.", "you"],
+    C1: ["The pages AI tools show are mostly how-to and comparison pages that match the question asked.", "fair"],
+    C2: ["A tool may lift only one passage. If the main point comes late or depends on the text around it, it can be missed.", "rough"],
+    C3: ["AI answers often change small details such as figures. A plain, single statement is harder to get wrong.", "fair"],
+    C4: ["Most dated pages that AI tools cited had been published or updated within a year.", "sure"],
+    C5: ["In controlled tests, adding these made sources more visible in AI answers.", "fair"],
+  };
+  for (const x of gate) [x.why, x.sure] = WHY[x.id];
+  const item = (id, name, grade, how, score, found, fix = "", code = "") => items.push({ id, name, grade, how, why: WHY[id][0], sure: WHY[id][1], auto: true, score, found, fix: score === 2 ? "" : fix, code: score === 2 ? "" : code });
+  const manual = (id, name, grade, how, found) => items.push({ id, name, grade, how, why: WHY[id][0], sure: WHY[id][1], auto: false, score: null, found, fix: "", code: "" });
 
   const ENTITY = /^(Organization|Person|Corporation|LocalBusiness|Product|SoftwareApplication|WebApplication|EducationalOrganization|CollegeOrUniversity|NGO|OnlineStore|OnlineBusiness|Store|Restaurant|Hotel|LodgingBusiness|FinancialService|BankOrCreditUnion|Brand|ProfessionalService|NewsMediaOrganization|GovernmentOrganization)$/;
   const entities = schema.nodes.filter((x) => schema.typesOf(x).some((t) => ENTITY.test(t)));

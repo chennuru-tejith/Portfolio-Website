@@ -36,7 +36,8 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - [Interactive portfolio](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/): the main site
 - [Text profile](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/profile.html): every fact on one plain page
 - [Press kit](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/press.html): bios, crest and citation
-- [GEO Check](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html): free tool that reports what a website is missing in GEO and SEO
+- [GEO Check](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html): free tool that scores a page with the GEO-CER rubric from the paper and shows what to fix
+- [Citation tracker](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-track.html): free tool that measures how often AI tools show a website, over repeated runs
 - [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 
 ## Change log

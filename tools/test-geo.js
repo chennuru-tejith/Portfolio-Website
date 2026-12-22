@@ -101,3 +101,28 @@ test("addresses people type", () => {
   assert.equal(handler.cleanAddress(" Example.com/a#b ").u.href, "https://example.com/a");
   for (const s of ["", "zomato", "not a site", "x".repeat(600)]) assert.throws(() => handler.cleanAddress(s), { code: "bad_url" });
 });
+
+// ---------- citation tracker ----------
+const G = require("../js/geo-stats.js");
+test("one publisher, one key", () => {
+  for (const s of ["https://www.nerdwallet.com/best/apps", "nerdwallet.com", "NerdWallet", " www.NerdWallet.com ", "blog.nerdwallet.com"]) assert.equal(G.key(s), "nerdwallet", s);
+  assert.equal(G.key("https://rbi.org.in/x"), "rbi"); assert.equal(G.key("The New York Times"), "newyorktimes"); assert.notEqual(G.key("a-site.vercel.app"), G.key("b-site.vercel.app"));
+  assert.deepEqual([...G.list("1. a.com\n- b.com, a.com\n\n").keys()], ["a", "b"]); assert.equal(G.key("3m.com"), "3m");
+});
+test("Wilson intervals match the paper's own figures", () => {
+  const r = (h, n) => { const w = G.wilson(h, n); return [w.rate, w.low, w.high].map((x) => Math.round(x * 100)); };
+  assert.deepEqual(r(16, 33), [48, 33, 65]); // Finding 6
+  assert.deepEqual(r(6, 20), [30, 15, 52]); // Section 4.5, second check
+  assert.equal(G.wilson(0, 0), null);
+});
+test("tracker totals", () => {
+  const run = (tool, shown, named = "", accuracy = "") => ({ tool, question: "q", shown, named, asked: !!named, accuracy });
+  const r = G.summary([run("Gemini", "me.com\nb.com", "Wirecutter\nb.com"), run("Gemini", "b.com\nc.com"), run("Gemini", ""), run("Claude", "me.com", "me.com", "wrong")], "https://www.me.com/");
+  const g = r.tools[0]; assert.equal(g.hits, 1); assert.equal(g.runs, 3); assert.equal(g.short, 0); assert.equal(r.all.short, 1);
+  assert.ok(Math.abs(g.stability - (1 / 3 + 0 + 0) / 3) < 1e-9); assert.equal(g.recall, 0.5); assert.equal(g.extra, 1);
+  assert.equal(r.uncredited, 1); assert.deepEqual(r.accuracy, { wrong: 1 }); assert.deepEqual(r.sources[0].runs, 2);
+});
+test("backups survive a round trip", () => {
+  const runs = [{ date: "2026-12-22", tool: "Grok", question: '=1+1, "why"?', shown: "a.com\nb.com", asked: true, named: "-x", accuracy: "right" }];
+  assert.deepEqual(G.fromCsv(G.toCsv("me.com", runs)), { site: "me.com", runs }); assert.throws(() => G.fromCsv("a,b\n1,2"));
+});

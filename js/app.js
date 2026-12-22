@@ -738,6 +738,9 @@
   }
 
 
+  // ---------- GEO Check box on the Research page ----------
+  $("#geoTool").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#geoUrl").value.trim(); location.href = "geo-check.html" + (v ? "?url=" + encodeURIComponent(v) : ""); });
+
   // ---------- GEO-BAF applied to this site ----------
   function renderBaf() {
     const list = D.geoBaf || []; if (!list.length) return;

@@ -15,6 +15,7 @@
   const marks = ["Absent", "Partly present", "Fully present"], tone = ["fail", "partial", "pass"];
   const gateWord = { open: "Open", check: "Check this", blocked: "Priority Zero" }, gateTone = { open: "pass", check: "partial", blocked: "fail" };
   const flagWord = { possible: "Possible", clear: "Not spotted", present: "Found", absent: "Not found" };
+  const sureWord = { sure: "Reliable: read directly from the page", fair: "Fairly reliable: counted by a rule", rough: "Rough guess: check this one yourself", you: "Only you can judge this" };
   const accessLine = { open: "Open to AI search", check: "Access needs a check", blocked: "Fix access first" };
   // The checks, worded as jobs to do
   const TODO = { A1: "Let AI search crawlers in", A2: "Put your key content in the HTML", B1: "Describe yourself the same way everywhere", C1: "Answer the questions people ask", C2: "Say what it is in the first sentence", C3: "State your key figures plainly", C4: "Show a recent update date", C5: "Add quotations, statistics and sources", indexable: "Let search engines list the page", https: "Turn on HTTPS", sitemap: "Add a sitemap", canonical: "Set the main address", title: "Improve the page title", description: "Improve the description", h1: "Use one clear main heading", headings: "Add section headings", mobile: "Set the page up for phones", alt: "Describe the images", internal: "Link to more of your own pages", share: "Add a share title and image", lang: "State the language" };
@@ -42,25 +43,35 @@
   }
 
   function draw(all) {
-    const d = all[0], own = {}; // own: the scores the visitor gives B2 and B3
+    const d = all[0], own = {}; // own: scores the visitor gives or corrects
     const zero = d.gate.filter((x) => x.state !== "open"), gaps = d.items.filter((x) => x.auto && x.score < 2).sort((a, b) => a.score - b.score);
     const basics = d.checks.filter((c) => c.status !== "pass").sort((a, b) => b.weight - b.points - (a.weight - a.points));
-    const total = () => { const v = Object.values(own); return { score: d.readiness.score + v.reduce((s, x) => s + x, 0), max: d.readiness.max + v.length * 2 }; };
+    const value = (x) => (x.id in own ? own[x.id] : x.score); // null while nobody has scored it
+    const total = () => { const v = d.items.map(value).filter((x) => x !== null); return { score: v.reduce((s, x) => s + x, 0), max: v.length * 2 }; };
     const jobs = [...zero.map((x) => [x.state === "blocked" ? "Priority Zero" : "Access", x]), ...gaps.map((x) => [x.id, x]), ...basics.map((x) => ["SEO", x])];
     const plain = () => `GEO Check: ${d.host}\nAccess: ${accessLine[d.access]}. GEO-CER readiness: ${total().score} of ${total().max}. SEO basics: ${d.seo} of 100.\nChecked ${d.url} on ${new Date(d.checkedAt).toLocaleDateString("en-GB")}\n\n` + (jobs.length ? jobs.map(([tag, x], i) => `${i + 1}. [${tag}] ${TODO[x.id] || x.name}\n   ${x.found}\n   Fix: ${x.fix}${x.code ? "\n\n" + x.code.replace(/^/gm, "   ") : ""}`).join("\n\n") : "No gaps found.");
     const copy = el("button", { type: "button", class: "btn quiet", onclick: async () => { try { await navigator.clipboard.writeText(plain()); copy.textContent = "Copied"; } catch { copy.textContent = "Copying isn't allowed here"; } setTimeout(() => (copy.textContent = "Copy the fix list"), 2500); } }, "Copy the fix list");
     const job = (tag, x) => el("li", {}, el("b", {}, TODO[x.id] || x.name), el("span", { class: "gain" }, tag), el("p", {}, x.found), el("p", {}, x.fix), x.code ? el("pre", { tabindex: "0" }, x.code) : "");
     const list = (rows) => el("ol", { class: "fixes" }, rows);
 
-    const ready = el("div", { "aria-live": "polite" });
-    const drawReady = () => { const t = total(), n = Object.keys(own).length; ready.replaceChildren(score(t.score, t.max, `GEO-CER readiness, out of ${t.max}`, n ? `Includes ${n === 1 ? "one score" : "two scores"} you gave` : "Two more items need you to score them")); };
+    const ready = el("div", { "aria-live": "polite" }), meaning = el("div", { class: "meaning" });
+    const drawReady = () => {
+      const t = total(), n = Object.keys(own).length, share = t.max ? t.score / t.max : 0, lost = d.items.filter((x) => value(x) !== null && value(x) < 2).sort((a, b) => value(a) - value(b));
+      ready.replaceChildren(score(t.score, t.max, `GEO-CER readiness, out of ${t.max}`, n ? `Includes ${n === 1 ? "one score" : n + " scores"} you set` : "Two more items need you to score them"));
+      const lead = share >= 0.8 ? "Most of what the rubric looks for is in place." : share >= 0.5 ? "Part of what the rubric looks for is in place, with clear gaps." : "Most of what the rubric looks for is missing from this page.";
+      meaning.replaceChildren(el("h2", {}, share >= 0.8 ? "What this score means" : "Why the score is low"), el("p", {}, `${lead} ${lost.length ? `It has ${t.score} of ${t.max} points. The missing ${t.max - t.score === 1 ? "point is" : `${t.max - t.score} points are`} here:` : ""}`),
+        lost.length ? el("ul", {}, lost.map((x) => el("li", {}, el("b", {}, `${TODO[x.id] || x.name} (${x.id}, ${value(x)} of 2). `), x.why))) : "",
+        el("p", {}, "The score is about how this one page is written and built. It doesn't judge the business, the quality of the content or whether the facts are true, and a low score doesn't mean AI tools never cite you."),
+        el("p", {}, "Think an item is wrong? The tool uses simple rules and can miss things. Change that score in the item-by-item list below and the total updates."));
+    };
     drawReady();
     const mark = (x) => {
-      if (x.auto) return el("span", { class: tone[x.score] }, `${x.score}, ${marks[x.score].toLowerCase()}`);
-      const pick = el("select", { "aria-label": `Your score for ${x.id}, ${x.name}`, onchange: () => { if (pick.value === "") delete own[x.id]; else own[x.id] = +pick.value; drawReady(); } }, el("option", { value: "" }, "Score it yourself"), marks.map((m, i) => el("option", { value: String(i) }, `${i}, ${m.toLowerCase()}`)));
+      const start = x.auto ? String(x.score) : "";
+      const pick = el("select", { class: x.auto ? tone[x.score] : "", "aria-label": `Score for ${x.id}, ${x.name}`, onchange: () => { if (pick.value === start) delete own[x.id]; else own[x.id] = +pick.value; pick.className = pick.value === "" ? "" : tone[+pick.value]; drawReady(); } }, x.auto ? "" : el("option", { value: "" }, "Score it yourself"), marks.map((m, i) => el("option", { value: String(i) }, `${i}, ${m.toLowerCase()}`)));
+      pick.value = start;
       return pick;
     };
-    const row = (x, result, how) => el("div", { class: "row" }, el("div", { class: "head" }, el("b", {}, `${x.id}. ${x.name}`), el("span", { class: "grade" }, `Grade ${x.grade}`), result), el("p", {}, x.found), how ? el("p", { class: "how" }, how) : "");
+    const row = (x, result, how) => el("div", { class: "row" }, el("div", { class: "head" }, el("b", {}, `${x.id}. ${x.name}`), el("span", { class: "grade" }, `Grade ${x.grade}`), result), el("p", {}, x.found), how ? el("p", { class: "how" }, `${sureWord[x.sure]}. ${how}`) : "");
     const layer = (title, l) => [el("h3", {}, title), d.items.filter((x) => x.id[0] === l).map((x) => row(x, mark(x), x.how))];
     const seoGroup = (g, title) => [el("h3", {}, title), el("div", { class: "checks" }, d.checks.filter((x) => x.group === g).map((x) => el("details", {}, el("summary", {}, el("span", {}, x.name), el("span", { class: x.status }, word[x.status]), el("span", { class: "pts" }, `${fmt(x.points)} / ${x.weight}`)), el("div", { class: "in" }, el("p", {}, x.found), el("p", {}, x.why), x.fix ? el("p", {}, "Fix: " + x.fix) : ""))))];
     const todo = zero.length + gaps.length;
@@ -71,6 +82,7 @@
       el("p", { class: "gate " + gateTone[d.access] }, accessLine[d.access]),
       d.access === "blocked" ? el("p", { class: "sub" }, "AI search can't use what it can't reach, so the readiness score only matters once this is fixed.") : [],
       el("div", { class: "scores" }, ready, score(d.seo, 100, "SEO basics, out of 100", "Separate from the rubric")),
+      meaning,
       d.notes.map((n) => el("p", { class: "note" }, n)),
       el("div", { class: "actions" }, copy, el("button", { type: "button", class: "btn quiet", onclick: () => { report.querySelectorAll("details").forEach((x) => (x.open = true)); window.print(); } }, "Print or save as PDF")),
       all.length > 1 ? ranking(all) : [],
@@ -78,7 +90,7 @@
       el("p", { class: "sub" }, todo ? "Access comes first, then the rubric items with the lowest scores." : "The page meets every item this tool can check."),
       list([...zero.map((x) => job(x.state === "blocked" ? "Priority Zero" : "Access", x)), ...gaps.map((x) => job(`${x.id}, scores ${x.score} of 2`, x))]),
       basics.length ? [el("h3", {}, "Then the SEO basics"), list(basics.slice(0, 3).map((x) => job(`SEO, up to +${fmt(x.weight - x.points)}`, x)))] : [],
-      el("h2", {}, "The rubric, item by item"), el("p", { class: "sub" }, "Grade D is documented by the platforms, O was observed in the study, and C comes from a controlled or large study. The smaller text explains how the tool decided."),
+      el("h2", {}, "The rubric, item by item"), el("p", { class: "sub" }, "Grade D is documented by the platforms, O was observed in the study, and C comes from a controlled or large study. The smaller text says how far to trust each score and how the tool decided. You can change any of them."),
       el("h3", {}, "Access (a gate, not a score)"), d.gate.map((x) => row(x, el("span", { class: gateTone[x.state] }, gateWord[x.state]))),
       layer("Entity", "B"), layer("Passage", "C"),
       el("h2", {}, "What AI tools say they want"), el("p", { class: "sub" }, "The tools state these preferences, but most rest only on their own word. They are listed for you to check and never change the score."),
@@ -88,7 +100,7 @@
       el("p", { class: "sub", style: "margin-top:12px" }, "Blocking the last three doesn't affect the result."),
       el("h2", {}, "SEO basics"), seoGroup("Index", "Can search engines list it?"), seoGroup("Page", "Is the page in order?"),
       el("h2", {}, "Useful to know"), el("p", { class: "sub" }, "Not in the rubric and not scored."), d.extras.map((x) => el("p", {}, el("b", {}, x.name + ". "), x.found)),
-      el("h2", {}, "What to do next"), el("p", {}, "This report covers the page. It can't show whether AI tools cite you. To find out, ask each tool the same questions at least three times, in a new chat each time, and note which sources it shows. One check isn't enough, because the sources change from run to run."),
+      el("h2", {}, "What to do next"), el("p", {}, "This report covers the page. It can't show whether AI tools cite you. One check of the AI tools isn't enough either, because the sources they show change from run to run."), el("p", {}, el("a", { class: "btn quiet link", href: "geo-track.html?site=" + encodeURIComponent(d.host) }, "Track your AI citations")),
     ].flat(3));
     report.hidden = false; report.focus({ preventScroll: true }); report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
