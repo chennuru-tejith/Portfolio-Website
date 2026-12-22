@@ -46,6 +46,7 @@ function parse(html) {
   const page = { title: "", lang: "", metas: [], links: [], anchors: [], images: [], headings: [], jsonld: [], paragraphs: [], times: [], quotes: 0, scripts: 0, text: "" };
   const lower = html.toLowerCase();
   const text = []; const open = [];
+  const frames = []; let divs = 0;
   let frame = 0; // inside a menu, page header or footer: links and headings there say little about the content
   let i = 0; const n = html.length;
   const main = [];
@@ -61,8 +62,11 @@ function parse(html) {
     const { attrs, end } = readTag(html, lt + m[0].length);
     i = end;
     if (BLOCK.has(name)) { add(" "); if (frame) main.push(" "); }
-    if (name === "nav" || name === "header" || name === "footer") frame = Math.max(0, frame + (m[1] ? -1 : 1));
-    if (name === "main" && !m[1]) frame = 0;
+    // An unclosed <nav> ends when the <div> or <header> around it closes, as in a browser
+    if (name === "nav" || name === "header" || name === "footer") { if (!m[1]) frames.push({ name, divs }); else { const k = frames.map((f) => f.name).lastIndexOf(name); if (k >= 0) frames.length = k; } }
+    else if (name === "div") { if (!m[1]) divs++; else if (divs) { divs--; while (frames.length && frames[frames.length - 1].divs > divs) frames.pop(); } }
+    else if (name === "main" && !m[1]) frames.length = 0;
+    frame = frames.length;
     if (m[1]) {
       for (let k = open.length - 1; k >= 0; k--) if (open[k].name === name) { const [o] = open.splice(k, 1); o.done(tidy(o.buf.join(""))); break; }
       continue;

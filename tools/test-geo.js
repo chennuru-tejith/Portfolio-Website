@@ -1,6 +1,6 @@
 // Tests for GEO Check. Run: node --test tools/test-geo.js
 const test = require("node:test"), assert = require("node:assert"), http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
-const { analyse, parse, parseRobots, robotsAllows } = require("../api/_analyse.js");
+const { analyse, parse, countWords, parseRobots, robotsAllows } = require("../api/_analyse.js");
 const { isPublicIp, safeFetch } = require("../api/_fetch.js");
 const handler = require("../api/geo-check.js");
 const run = (html, extra = {}) => analyse({ url: "https://example.com/", html, robots: { state: "none" }, sitemap: false, llms: false, now: new Date("2026-12-22"), ...extra });
@@ -177,4 +177,12 @@ test("tracker totals", () => {
 test("backups survive a round trip", () => {
   const runs = [{ date: "2026-12-22", tool: "Grok", question: '=1+1, "why"?', shown: "a.com\nb.com", asked: true, named: "-x", accuracy: "right" }];
   assert.deepEqual(G.fromCsv(G.toCsv("me.com", runs)), { site: "me.com", runs }); assert.throws(() => G.fromCsv("a,b\n1,2"));
+});
+
+test("a menu that is never closed ends with the box around it", () => {
+  const words = "Our university teaches many subjects to many students every year. ".repeat(40);
+  const page = (nav) => `<html><body><div><header><div>${nav}</div></header></div><div><p>${words}</p></div></body></html>`;
+  const closed = parse(page("<nav><a href='/a'>Menu item</a></nav>")).main, unclosed = parse(page("<nav><a href='/a'>Menu item</a>")).main;
+  assert.ok(countWords(closed) > 300); assert.equal(countWords(unclosed), countWords(closed));
+  assert.ok(countWords(parse(`<html><body><div><nav>Menu item<p>${words}</p></div><p>After it</p></body></html>`).main) < 5); // still a menu while its box is open
 });
