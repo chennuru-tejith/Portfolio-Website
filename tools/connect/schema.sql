@@ -75,6 +75,13 @@ create table public.reports (
 create unique index one_report_each on public.reports (reporter, kind, target);
 
 create table public.moderators (id uuid primary key references auth.users on delete cascade);
+create table app.banned (email text primary key);   -- so a suspended person can't free up an address and rejoin with it
+create index on public.posts (author);
+create index on public.requests (sender);
+create index on public.requests (receiver);
+create index on public.messages (sender);
+create index on public.blocks (blocked);
+create index on public.reports (about);
 
 -- ---------- helpers ----------
 -- Which university an address belongs to. student.manchester.ac.uk counts as manchester.ac.uk; the longest match wins.
@@ -85,8 +92,10 @@ create function app.university(email text) returns setof public.universities lan
     and u.domain in (select array_to_string(p[i:], '.') from string_to_array(x.d, '.') p, generate_series(1, array_length(string_to_array(x.d, '.'), 1)) i)
   order by length(u.domain) desc limit 1 $$;
 
+-- Only a code from the inbox counts. Supabase also accepts passwords, and someone could set one on an address that isn't theirs.
 create function app.verified() returns boolean language sql stable security definer set search_path = '' as
-$$ select exists (select 1 from auth.users u where u.id = auth.uid() and u.email_confirmed_at is not null and exists (select 1 from app.university(u.email))) $$;
+$$ select coalesce(auth.jwt()->'amr' @> '[{"method":"otp"}]', false) and exists (select 1 from auth.users u where u.id = auth.uid() and u.email_confirmed_at is not null
+  and not exists (select 1 from app.banned b where b.email = lower(u.email)) and exists (select 1 from app.university(u.email))) $$;
 
 create function app.active(who uuid) returns boolean language sql stable security definer set search_path = '' as
 $$ select exists (select 1 from public.profiles p where p.id = who and not p.suspended) $$;
@@ -111,6 +120,14 @@ $$ select exists (select 1 from public.requests where (sender = a and receiver =
 create function app.can_see(who uuid) returns boolean language sql stable security definer set search_path = '' as
 $$ select app.member() and not app.blocked(auth.uid(), who) and exists (select 1 from public.profiles p where p.id = who and not p.suspended and (p.audience = 'world' or app.same_campus(auth.uid(), who) or app.in_touch(auth.uid(), who)
   or exists (select 1 from public.posts t where t.author = who and t.audience = 'world' and not t.hidden))) $$;
+
+-- The rules below call these once per query rather than once per row, which keeps big lists fast.
+create function app.shut_out() returns uuid[] language sql stable security definer set search_path = '' as
+$$ select coalesce(array_agg(x), '{}') from (select blocked from public.blocks where blocker = auth.uid() union select blocker from public.blocks where blocked = auth.uid() union select id from public.profiles where suspended) t(x) $$;
+create function app.my_campus() returns text language sql stable security definer set search_path = '' as
+$$ select university || '|' || country from public.profiles where id = auth.uid() $$;
+create function app.shown_anyway() returns uuid[] language sql stable security definer set search_path = '' as
+$$ select coalesce(array_agg(x), '{}') from (select sender from public.requests where receiver = auth.uid() union select receiver from public.requests where sender = auth.uid() union select author from public.posts where audience = 'world' and not hidden) t(x) $$;
 
 create function app.set_university() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -143,6 +160,8 @@ alter table public.blocks enable row level security;
 alter table public.reports enable row level security;
 alter table public.moderators enable row level security;
 
+alter table app.banned enable row level security;
+revoke all on app.banned from public, anon, authenticated;
 revoke all on public.universities, public.profiles, public.posts, public.requests, public.messages, public.blocks, public.reports, public.moderators from anon, authenticated;
 grant select on public.profiles, public.posts, public.requests, public.messages, public.blocks, public.reports, public.moderators to authenticated;
 grant insert (id, name, audience, school, year, about, skills, helps, adult), update (name, audience, school, year, about, skills, helps) on public.profiles to authenticated;
@@ -152,18 +171,20 @@ grant insert (request, body) on public.messages to authenticated;
 grant insert (blocked), delete on public.blocks to authenticated;
 
 create policy "join as yourself" on public.profiles for insert to authenticated with check (id = auth.uid() and app.verified());
-create policy "members see members" on public.profiles for select to authenticated using (id = auth.uid() or app.moderator() or app.can_see(id));
+create policy "members see members" on public.profiles for select to authenticated using (id = (select auth.uid()) or (select app.moderator()) or ((select app.member()) and not id = any (coalesce((select app.shut_out()), '{}'))
+  and (audience = 'world' or university || '|' || country = (select app.my_campus()) or id = any (coalesce((select app.shown_anyway()), '{}')))));
 create policy "edit your own" on public.profiles for update to authenticated using (id = auth.uid() and app.member()) with check (id = auth.uid());
 
 create policy "members post" on public.posts for insert to authenticated with check (author = auth.uid() and app.member());
-create policy "members read posts" on public.posts for select to authenticated using (author = auth.uid() or app.moderator() or (app.member() and not hidden and app.active(author) and not app.blocked(auth.uid(), author) and (audience = 'world' or app.same_campus(auth.uid(), author))));
+create policy "members read posts" on public.posts for select to authenticated using (author = (select auth.uid()) or (select app.moderator()) or ((select app.member()) and not hidden and not author = any (coalesce((select app.shut_out()), '{}'))
+  and (audience = 'world' or app.same_campus((select auth.uid()), author))));
 create policy "edit your own" on public.posts for update to authenticated using (author = auth.uid() and app.member()) with check (author = auth.uid());
 create policy "delete your own" on public.posts for delete to authenticated using (author = auth.uid());
 
 create policy "ask someone" on public.requests for insert to authenticated with check (sender = auth.uid() and app.member() and app.can_see(receiver));
-create policy "see your own" on public.requests for select to authenticated using (app.member() and auth.uid() in (sender, receiver) and not app.blocked(sender, receiver));
+create policy "see your own" on public.requests for select to authenticated using ((select app.member()) and (sender = (select auth.uid()) or receiver = (select auth.uid())) and not app.blocked(sender, receiver));
 
-create policy "only the two people" on public.messages for select to authenticated using (exists (select 1 from public.requests r where r.id = request));
+create policy "only the two people" on public.messages for select to authenticated using (request in (select r.id from public.requests r));
 create policy "only after a yes" on public.messages for insert to authenticated with check (sender = auth.uid() and app.member()
   and exists (select 1 from public.requests r where r.id = request and r.status = 'accepted' and app.active(r.sender) and app.active(r.receiver)));
 
@@ -215,7 +236,10 @@ begin
   select * into r from public.reports where id = report_id;
   if not found or action not in ('dismiss', 'hide', 'suspend') then raise exception 'Not allowed'; end if;
   if r.kind = 'post' then update public.posts set hidden = (action <> 'dismiss') where id::text = r.target; end if;
-  if action = 'suspend' then update public.profiles set suspended = true where id = r.about; end if;
+  if action = 'suspend' then
+    update public.profiles set suspended = true where id = r.about;
+    insert into app.banned select lower(email) from auth.users where id = r.about and email is not null on conflict do nothing;
+  end if;
   update public.reports set status = 'closed' where kind = r.kind and target = r.target;
 end $$;
 
@@ -236,7 +260,7 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 revoke execute on all functions in schema app from public, anon, authenticated;
 grant execute on function public.answer_request, public.report, public.moderate, public.delete_me to authenticated;
-grant execute on function app.verified, app.active, app.member, app.moderator, app.blocked, app.same_campus, app.can_see, app.reported to authenticated;
+grant execute on function app.verified, app.active, app.member, app.moderator, app.blocked, app.same_campus, app.can_see, app.shut_out, app.my_campus, app.shown_anyway, app.reported to authenticated;
 grant execute on function app.save_report to authenticated; -- app isn't exposed to the web API; public.report is the only way in
 grant usage on schema app to supabase_auth_admin;
 grant execute on function public.only_universities, app.university to supabase_auth_admin;

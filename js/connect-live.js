@@ -25,6 +25,8 @@
   const db = async (path, method = "GET", body) => { try { return await call("/rest/v1/" + path, method, body, await token()); } catch (e) { if (e.status === 401) throw ended(); throw e; } };
   const all = (table, order, n = 1000) => db(`${table}?select=*&order=${order}&limit=${n}`), id = (x) => (me && x === me.id ? 0 : x);
 
+  const ask = (r) => ({ id: r.id, from: id(r.sender), to: id(r.receiver), status: r.status, note: r.note }), msg = (m) => ({ id: m.id, r: m.request, from: id(m.sender), text: m.body });
+
   window.CONNECT = {
     open: ["O.P. Jindal Global University"], mail: () => me && me.mail,
     send: (mail) => call("/auth/v1/otp", "POST", { email: mail, create_user: true }),
@@ -35,6 +37,13 @@
     ask: (to, note) => db("requests", "POST", { receiver: to, note }), answer: (n, yes) => db("rpc/answer_request", "POST", { request_id: n, yes }), message: (r, body) => db("messages", "POST", { request: r, body }),
     block: (who) => db("blocks", "POST", { blocked: who }), unblock: () => db("blocks?blocker=eq." + me.id, "DELETE"),
     report: (what, target, reason) => db("rpc/report", "POST", { what, target: String(target), reason }), moderate: (n, action) => db("rpc/moderate", "POST", { report_id: n, action }), leave: async () => { await db("rpc/delete_me", "POST", {}); me = null; keep(); },
+    // Every few seconds: only my requests, and messages newer than the last one seen. Everything else is fetched every few minutes, or after a change.
+    async peek(S) {
+      if (!me) return; if (!S.full || Date.now() - S.full > 180000) return this.sync(S);
+      const last = S.messages.reduce((n, m) => Math.max(n, m.id), 0), [requests, messages] = await Promise.all([all("requests", "id.desc"), db(`messages?select=*&order=id&limit=1000&id=gt.${last}`)]);
+      if (!me) return; const known = new Set([me.id, ...S.people.map((p) => p.id)]); if (requests.length !== S.asked || requests.some((r) => !known.has(r.sender) || !known.has(r.receiver))) return this.sync(S);
+      S.requests = requests.map(ask); S.messages = S.messages.concat(messages.map(msg));
+    },
     async sync(S) {
       if (!me) return; // the account was just deleted
       const [people, posts, requests, messages, blocks, mod, reports] = await Promise.all([all("profiles", "created_at.desc"), all("posts", "created_at.desc", 300), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc")]);
@@ -42,8 +51,8 @@
       S.me = mine ? { ...mine, id: 0 } : null; if (mine) S.uni = { name: mine.university, country: mine.country }; if (mine && mine.suspended) { const e = ended(); e.message = "This account is suspended. Ask a moderator."; throw e; }
       S.people = people.filter((p) => p !== mine).map((p) => ({ ...p, uni: [p.university, p.country] })); const known = new Set([me.id, ...S.people.map((p) => p.id)]);
       S.hidden = new Set(posts.filter((p) => p.hidden).map((p) => p.id)); S.posts = posts.filter((p) => known.has(p.author)).map((p) => ({ ...p, by: id(p.author) }));
-      S.requests = requests.filter((r) => known.has(r.sender) && known.has(r.receiver)).map((r) => ({ id: r.id, from: id(r.sender), to: id(r.receiver), status: r.status, note: r.note }));
-      S.messages = messages.reverse().map((m) => ({ id: m.id, r: m.request, from: id(m.sender), text: m.body })); S.mine = blocks.length; S.mod = mod.length > 0;
+      S.requests = requests.filter((r) => known.has(r.sender) && known.has(r.receiver)).map(ask); S.asked = requests.length; S.full = Date.now();
+      S.messages = messages.reverse().map(msg); S.mine = blocks.length; S.mod = mod.length > 0;
       const seen = new Map(); for (const r of reports.filter((r) => r.status === "open")) { const k = r.kind + r.target, o = seen.get(k); o ? o.people++ : seen.set(k, { id: r.id, kind: r.kind, target: r.target, about: id(r.about), copy: r.copy, reason: r.reason, people: 1 }); } S.reports = [...seen.values()];
     },
   };

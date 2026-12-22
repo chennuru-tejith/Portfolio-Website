@@ -50,9 +50,9 @@
   const empty = () => Object.assign(start(), { people: [], posts: [], requests: [], messages: [], reports: [] });
   let S = L ? empty() : start(), busy = false;
   // Real version: do it, fetch what changed, then redraw. If it fails, what was typed stays on the screen.
-  async function live(work, text, before) {
+  async function live(work, text, before, small) {
     if (busy) return; busy = true;
-    try { await work(); await L.sync(S); S.open = null; if (before) before(); draw(true); say(text || ""); } catch (e) { if (e.out) { S = empty(); draw(true); } say(e.message); } finally { busy = false; }
+    try { await work(); await (small ? L.peek(S) : L.sync(S)); S.open = null; if (before) before(); draw(true); say(text || ""); } catch (e) { if (e.out) { S = empty(); draw(true); } say(e.message); } finally { busy = false; }
   }
   const who = (id) => (id === 0 ? S.me : S.people.find((p) => p.id === id)), gone = (id) => S.blocked.has(id) || !who(id) || who(id).suspended;
   const between = (id) => S.requests.find((r) => (r.from === id && r.to === 0) || (r.from === 0 && r.to === id));
@@ -181,7 +181,7 @@
     const log = el("div", { class: "log", tabindex: 0, role: "log", "aria-label": `Chat with ${p.name}` }, all.map((m) => el("div", { class: "bubble" + (m.from === 0 ? " mine" : "") }, m.text)));
     requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
     return el("section", { class: "thread" }, el("h3", {}, p.name), el("p", { class: "by" }, campus(p)), log, form("", () => {
-      const t = val("msg"); if (!t) return; if (L) return live(() => L.message(r.id, t)).then(() => $("msg") && $("msg").focus()); S.messages.push({ r: r.id, from: 0, text: t }); draw(); $("msg").focus(); const run = S;
+      const t = val("msg"); if (!t) return; if (L) return live(() => L.message(r.id, t), "", null, true).then(() => $("msg") && $("msg").focus()); S.messages.push({ r: r.id, from: 0, text: t }); draw(); $("msg").focus(); const run = S;
       setTimeout(() => { if (S !== run || gone(p.id)) return; S.messages.push({ r: r.id, from: p.id, text: "This is a demo, so I can't really answer. On the real site, a student would." }); quietly(); }, 1500);
     }, field("msg", "Message", { maxlength: 2000, autocomplete: "off" }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send"), last && (!L || last.id) && el("button", { type: "button", class: "del", onclick: () => toggle(key) }, "Report last message"), el("button", { type: "button", class: "del", onclick: () => { if (L) return live(() => L.block(p.id), `${p.name} is blocked. You can't see each other any more, and they aren't told.`, () => { S.chat = null; }); S.blocked.add(p.id); S.chat = null; S.open = null; draw(true); say(`${p.name} is blocked. You can't see each other any more, and they aren't told.`); } }, "Block"))), last && reportBox(key, "message", L ? last.id : r.id, p.id, last.text));
   }
@@ -220,6 +220,6 @@
   (async () => { try { if (!(await L.back())) return; await L.sync(S); if (S.me) { const t = location.hash.slice(1); S.tab = TABS[t] && (t !== "reports" || S.mod) ? t : "posts"; go(); } else { S.email = L.mail(); S.uni = await university(S.email); S.step = "profile"; draw(true); } } catch (e) { say(e.message); } })();
   setInterval(async () => {
     if (!S.me || busy || document.hidden) return; const run = S, was = latest(), n = S.messages.length; busy = true;
-    try { await L.sync(S); if (S === run && latest() !== was) { const m = S.messages[S.messages.length - 1]; if (S.messages.length > n && m.from !== 0 && S.tab !== "messages") S.fresh = m.r; quietly(); } } catch (e) { if (e.out) { S = empty(); draw(true); say(e.message); } } finally { busy = false; }
+    try { await L.peek(S); if (S === run && latest() !== was) { const m = S.messages[S.messages.length - 1]; if (S.messages.length > n && m.from !== 0 && S.tab !== "messages") S.fresh = m.r; quietly(); } } catch (e) { if (e.out) { S = empty(); draw(true); say(e.message); } } finally { busy = false; }
   }, 8000);
 })();

@@ -6,6 +6,7 @@ const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role supabase_auth_admin; create schema auth; grant usage on schema auth, public to anon, authenticated, supabase_auth_admin;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
 await db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
@@ -37,6 +38,7 @@ test("the sign-up hook refuses other addresses", async () => {
   for (const e of ["A.B@JGU.edu.in", "x@ox.ac.uk", "x@student.manchester.ac.uk"]) assert.deepEqual(await hook(e), {}, e); for (const e of ["a@gmail.com", "a@jgu.edu.in.co", "a@evil-jgu.edu.in", "a@edu.in", "a@uk", "a+1@jgu.edu.in", "a@b@jgu.edu.in", ""]) assert.equal((await hook(e)).error.http_code, 403, e);
   await no(as(1, "select only_universities('{}'::jsonb)"));
 });
+test("a password sign-in gets nothing, only an emailed code does", async () => { await db.query("select set_config('test.amr','password',false)"); try { assert.equal((await as(2, "select * from posts")).length, 0); assert.equal((await as(2, "select * from profiles")).length, 1); await no(ask(2, 6), /row-level/); } finally { await db.query("select set_config('test.amr','',false)"); } });
 test("visitors and non-members see nothing", async () => { for (const t of ["profiles", "posts", "requests", "messages", "reports", "blocks", "moderators"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } });
 test("nobody can promote, unsuspend or impersonate", async () => {
   await no(as(1, "update profiles set suspended=false"), /permission/); await no(as(1, "insert into moderators values ($1)", [id(1)]), /permission/); await no(as(1, "insert into posts (author,kind,title,body) values ($1,'question','Hello there','Some body text')", [id(2)]), /permission/);
@@ -68,7 +70,8 @@ test("three reports hide a post, and a moderator can put it back", async () => {
 });
 test("a suspended person is out and can't rejoin", async () => {
   await as(3, "select report('profile',$1,'fake person')", [id(5)]); const rep = (await as(9, "select id from reports where kind='profile'"))[0].id; await as(9, "select moderate($1,'suspend')", [rep]);
-  assert.equal((await as(5, "select * from profiles")).length, 1); await no(ask(5, 6)); await no(ask(6, 5)); await no(as(5, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')")); await no(as(5, "select delete_me()"), /moderator/);
+  assert.equal((await as(5, "select * from profiles")).length, 1); assert.equal((await as(6, "select * from profiles where id=$1", [id(5)])).length, 0);
+  await db.query("update auth.users set email='p5b@jgu.edu.in' where id=$1", [id(5)]); await user(40, "p5@jgu.edu.in"); await no(join(40), /row-level/); await no(ask(5, 6)); await no(ask(6, 5)); await no(as(5, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')")); await no(as(5, "select delete_me()"), /moderator/);
 });
 test("daily limits hold", async () => { for (let i = 0; i < 5; i++) await as(6, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')"); await no(as(6, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')"), /limit/); });
 test("deleting an account removes everything", async () => { await as(1, "select delete_me()"); const c = async (s) => (await db.query(s, [id(1)])).rows.length; assert.equal(await c("select 1 from auth.users where id=$1"), 0); assert.equal(await c("select 1 from profiles where id=$1"), 0); assert.equal(await c("select 1 from messages where sender=$1"), 0); assert.equal(await c("select 1 from posts where author=$1"), 0); });
