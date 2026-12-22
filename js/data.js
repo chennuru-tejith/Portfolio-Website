@@ -143,8 +143,8 @@ window.PORTFOLIO = {
         {
           role: "Head of Outreach",
           org: "ZAMAC, The Marketing Club, JGBS",
-          when: "Feb 2026 to Present · Sonipat (member since Sep 2025)",
-          points: ["Lead external partnership development and outreach strategy, managing stakeholder relationships and event visibility for the university's marketing club."],
+          when: "Feb 2026 to Nov 2026 · Sonipat (member since Sep 2025)",
+          points: ["Led external partnership development and outreach strategy, managing stakeholder relationships and event visibility for the university's marketing club."],
         },
         {
           role: "Business Partner Communications",
