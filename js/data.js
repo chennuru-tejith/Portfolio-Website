@@ -445,7 +445,7 @@ window.PORTFOLIO = {
   photo: "assets/tejith.webp",
 
   // ---------- "What's new" strip ----------
-  updates: [{ date: "Oct 2026", text: "Researching how AI search engines choose what to cite", link: "#research" }],
+  updates: [{ date: "Dec 2026", text: "Researching how AI search engines choose what to cite", link: "#research" }],
 
   // ---------- Booking link for "Book a 15-minute call" (e.g. a free Calendly link). Empty = email request instead ----------
   bookingUrl: "",

@@ -1170,36 +1170,6 @@
     document.addEventListener("visibilitychange", () => { if (tour.i >= 0 && document.hidden && !tour.paused) tourPause(); });
   }
 
-  // ---------- reconciliation demo (example numbers) ----------
-  const RECON = [["Cement (bags)", 1240, 1240], ["Steel, TMT bars (tonnes)", 18.5, 18.5], ["Bricks (units)", 42000, 38500], ["Sand (cubic metres)", 96, 96], ["Aggregate (cubic metres)", 120, 120]];
-  const num = (n) => n.toLocaleString("en-IN");
-  function renderRecon() {
-    $("#reconRows").innerHTML = RECON.map(([m, c, r]) => `<tr><th scope="row">${esc(m)}</th><td>${num(c)}</td><td>${num(r)}</td><td class="diff">·</td><td class="chk">·</td></tr>`).join("");
-    let running = false;
-    $("#reconRun").addEventListener("click", () => {
-      if (running) return; running = true;
-      const rows = $$("#reconRows tr");
-      rows.forEach((tr) => { tr.className = ""; $(".diff", tr).textContent = "·"; $(".chk", tr).textContent = "·"; });
-      $("#reconOut").textContent = "Checking…";
-      const one = (k) => {
-        if (k === rows.length) {
-          const bad = RECON.filter(([, c, r]) => c !== r);
-          $("#reconOut").innerHTML = bad.length ? `<b>${bad.length} of ${RECON.length} lines ${bad.length === 1 ? "doesn't" : "don't"} match:</b> ${bad.map(([m, c, r]) => `${esc(m.split(" (")[0])}, ${num(c - r)} more reported than recorded on site`).join("; ")}. A gap like this gets traced before anything goes to the sponsor.` : "All lines match.";
-          $("#reconRun").innerHTML = `Run it again <span aria-hidden="true">→</span>`; running = false; return;
-        }
-        const [, c, r] = RECON[k], tr = rows[k], d = c - r;
-        tr.className = "checking";
-        setTimeout(() => {
-          tr.className = d ? "bad" : "ok";
-          $(".diff", tr).textContent = d ? (d > 0 ? "+" : "") + num(d) : "0";
-          $(".chk", tr).textContent = d ? "Flag" : "Match ✓";
-          one(k + 1);
-        }, still ? 0 : 420);
-      };
-      one(0);
-    });
-  }
-
   // ---------- drag through the years ----------
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const mIndex = (str) => { const m = String(str).match(/([A-Z][a-z]{2}) (\d{4})/); return m ? +m[2] * 12 + MON[m[1]] : null; };
@@ -1303,25 +1273,6 @@
   }
 
 
-  // ---------- start lights, once per visit: five on, lights out, go ----------
-  function intro() {
-    const d = document.documentElement;
-    if (!d.classList.contains("intro-on")) { launch(); return; }
-    try { sessionStorage.setItem("tejith-intro", "1"); } catch (e) {}
-    const lights = $$("#intro .lights span"), timers = [];
-    let done = false;
-    lights.forEach((l, i) => timers.push(setTimeout(() => l.classList.add("on"), 350 + i * 420)));
-    const end = () => {
-      if (done) return; done = true; timers.forEach(clearTimeout);
-      lights.forEach((l) => l.classList.remove("on"));
-      d.classList.add("intro-out"); launch();
-      setTimeout(() => d.classList.remove("intro-on", "intro-out"), 650);
-    };
-    timers.push(setTimeout(end, 350 + 4 * 420 + 750)); // hold, then lights out
-    $("#intro").addEventListener("click", end);
-    addEventListener("keydown", end, { once: true });
-  }
-
   // ---------- page change: a fast bronze streak across the screen ----------
   let lastWipe = 0;
   function wipe() {
@@ -1334,7 +1285,7 @@
   // ---------- boot ----------
   applyTheme(state.theme);
   $("#year").textContent = new Date().getFullYear();
-  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderRecon(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); intro(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
+  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); launch(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
   clock(); motion(); countUps(); scrollStory(); mapReveal(); views(); reveal();
 
   document.addEventListener("click", (e) => {

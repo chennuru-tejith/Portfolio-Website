@@ -1,4 +1,4 @@
-// Runs before first paint: enables reveal animations, applies saved theme and reading options, and arms the intro (no flash).
+// Runs before first paint: enables reveal animations, applies saved theme and reading options (no flash).
 (function () {
   var d = document.documentElement;
   d.classList.add("js");
@@ -18,6 +18,5 @@
     var still = pref === "reduced" || (pref === "auto" && os && !forced);
     if (still) d.classList.add("still");
     if (pref === "reduced") d.classList.add("motion-off");
-    if (pref !== "reduced" && !sessionStorage.getItem("tejith-intro") && !/[?&]view=resume/.test(location.search)) d.classList.add("intro-on");
   } catch (e) {}
 })();
