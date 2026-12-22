@@ -423,7 +423,7 @@ window.PORTFOLIO = {
   // { date: "2026-10-14", times: ["10:00", "16:30"] }
   interviewSlots: [],
   // Times visitors can request for a 15-minute call, in India time, when no interview slots are listed above
-  callHours: { weekday: ["17:00", "18:00", "19:00", "20:00"], weekend: ["11:00", "12:00", "16:00", "17:00"] },
+  callHours: { weekday: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"], weekend: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"] },
 
   // ---------- Bios for the press kit and llms.txt (about 25 and 100 words) ----------
   bios: {
