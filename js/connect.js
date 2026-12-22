@@ -4,26 +4,35 @@
   const $ = (id) => document.getElementById(id), app = $("app"), say = (t) => { clearTimeout(say.t); $("say").textContent = t; if (t) say.t = setTimeout(() => say(""), 9000); };
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "" && x !== false)); return n; };
   const btn = (text, onclick, cls = "btn quiet") => el("button", { type: "button", class: cls, onclick }, text);
-  const KINDS = { internship: "Internship", project: "Project", club: "Club or event", question: "Question" };
+  const KINDS = { internship: "Internship", project: "Project", study: "Study together", exchange: "Exchange or visit", club: "Club or event", question: "Question" };
   const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const show = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
+  const REACH = [["world", "Everyone, at any university"], ["campus", "Only people at my university"]];
+
+  // ---------- which university an address belongs to (looked up in this page, not on a server) ----------
+  let list;
+  const load = () => (list = list || fetch("data/universities.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const m = new Map(); for (const [country, unis] of Object.entries(d)) for (const [name, domains] of Object.entries(unis)) for (const x of domains.split(" ")) m.set(x, { name, country }); return m; }).catch((e) => { list = null; throw e; }));
+  async function university(mail) { const m = await load(); for (let d = mail.split("@")[1]; d.includes("."); d = d.slice(d.indexOf(".") + 1)) if (m.has(d)) return m.get(d); return null; }
+
   // ---------- made-up people and posts ----------
   const start = () => ({
-    me: null, step: "email", email: "", tab: "posts", kind: "", q: "", pq: "", chat: null, open: null, next: 100,
+    me: null, uni: null, step: "email", email: "", from: "", tab: "posts", kind: "", q: "", pq: "", chat: null, open: null, next: 100,
     people: [
-      { id: 1, name: "Ananya (made up)", school: "Business school", year: "4th year", about: "Two finance internships. I got both by writing to people directly.", skills: "Excel, valuation, cold emails", helps: "Finance interviews, CV reviews" },
-      { id: 2, name: "Kabir (made up)", school: "Law school", year: "3rd year", about: "Interned at a small disputes firm last summer.", skills: "Legal research, drafting", helps: "Finding a first law internship" },
-      { id: 3, name: "Meher (made up)", school: "Design school", year: "2nd year", about: "I make posters and app screens, and I'd like a real client.", skills: "Figma, illustration, branding", helps: "Posters, pitch decks" },
-      { id: 4, name: "Rohan (made up)", school: "Economics school", year: "Final year", about: "Spent six months with a policy research team.", skills: "Python, surveys, data cleaning", helps: "Research roles, using data in a dissertation" },
-      { id: 5, name: "Sara (made up)", school: "Journalism school", year: "2nd year", about: "I run a small campus podcast.", skills: "Audio editing, interviewing, writing", helps: "Getting published, podcasting" },
-      { id: 6, name: "Offer Desk (made up)", school: "Business school", year: "1st year", about: "Guaranteed placements. Fee applies.", skills: "", helps: "" },
+      { id: 1, uni: null, name: "Ananya (made up)", school: "Business school", year: "4th year", about: "Two finance internships. I got both by writing to people directly.", skills: "Excel, valuation, cold emails", helps: "Finance interviews, CV reviews" },
+      { id: 2, uni: ["Maple Coast University (made up)", "Canada"], name: "Kabir (made up)", school: "Law school", year: "3rd year", about: "Interned at a small disputes firm last summer.", skills: "Legal research, drafting", helps: "Finding a first law internship" },
+      { id: 3, uni: null, name: "Meher (made up)", school: "Design school", year: "2nd year", about: "I make posters and app screens, and I'd like a real client.", skills: "Figma, illustration, branding", helps: "Posters, pitch decks" },
+      { id: 4, uni: ["Lakeside University (made up)", "Kenya"], name: "Wanjiru (made up)", school: "Economics school", year: "Final year", about: "Spent six months with a policy research team.", skills: "Python, surveys, data cleaning", helps: "Research roles, using data in a dissertation" },
+      { id: 5, uni: ["Northgate University (made up)", "United Kingdom"], name: "Oliver (made up)", school: "Journalism school", year: "2nd year", about: "I run a small campus podcast.", skills: "Audio editing, interviewing, writing", helps: "Getting published, podcasting" },
+      { id: 6, uni: ["Unknown campus (made up)", "Singapore"], name: "Offer Desk (made up)", school: "Business school", year: "1st year", about: "Guaranteed placements. Fee applies.", skills: "", helps: "" },
     ],
     posts: [
-      { id: 1, by: 1, kind: "internship", title: "Finance intern, Tamarind Ledger", body: "Eight weeks on monthly reports and a costing model. They care more about careful Excel work than grades. Ask me what the interview was like.", org: "Tamarind Ledger (made up), Gurugram", pay: "₹15,000 a month", source: "I interned there last summer", closes: day(18) },
-      { id: 2, by: 4, kind: "internship", title: "Research assistant, winter break", body: "Cleaning survey data and writing short summaries. It's remote, about 20 hours a week.", org: "Open Fields Research (made up)", pay: "₹8,000 a month", source: "I work with this team now", closes: day(9) },
+      { id: 1, by: 1, kind: "internship", title: "Finance intern, Tamarind Ledger", body: "Eight weeks on monthly reports and a costing model. They care more about careful Excel work than grades. Ask me what the interview was like.", org: "Tamarind Ledger (made up), Gurugram", pay: "₹15,000 a month", audience: "campus", source: "I interned there last summer", closes: day(18) },
+      { id: 2, by: 4, kind: "internship", title: "Research assistant, winter break", body: "Cleaning survey data and writing short summaries. It's remote, about 20 hours a week, and open to any country.", org: "Open Fields Research (made up)", pay: "US$150 a month", source: "I work with this team now", closes: day(9) },
       { id: 3, by: 3, kind: "project", title: "Looking for someone who can build a simple app", body: "I've designed an app for swapping textbooks between batches. I need one person who can build it. We'd test it with 20 students first." },
-      { id: 4, by: 5, kind: "club", title: "Podcast night: tell a five-minute story", body: "Bring a true story and we'll record it. No experience needed. Come and listen if you'd rather not speak.", closes: day(6) },
+      { id: 7, by: 2, kind: "exchange", title: "Coming to Canada on exchange? Ask me anything", body: "Winter clothes, finding a room, which courses fill up first. I came from abroad too, so I remember how confusing it was." },
+      { id: 8, by: 4, kind: "study", title: "Statistics study group, Sundays online", body: "We solve one problem sheet together on a call. Beginners are welcome. We work in East Africa time and it suits India and Europe too." },
+      { id: 4, by: 5, kind: "club", title: "Podcast night: tell a five-minute story", body: "Join online with a true story from your campus and we'll record it. No experience needed.", closes: day(6) },
       { id: 5, by: 2, kind: "question", title: "Is an unpaid law internship ever worth it?", body: "I have one offer with no stipend and rent to pay. How did you decide?" },
       { id: 6, by: 6, kind: "internship", title: "Guaranteed bank internship, pay to book your seat", body: "Seats are nearly full. Send the registration fee today and get your offer letter tomorrow.", org: "A top bank", pay: "Told after joining", source: "Trusted contact", closes: day(1) },
     ],
@@ -40,7 +49,8 @@
   let S = start();
   const who = (id) => (id === 0 ? S.me : S.people.find((p) => p.id === id)), gone = (id) => S.blocked.has(id) || (who(id) || {}).suspended;
   const between = (id) => S.requests.find((r) => (r.from === id && r.to === 0) || (r.from === 0 && r.to === id));
-  const line = (p) => `${p.school}, ${p.year}`;
+  const line = (p) => `${p.school}, ${p.year}`, home = (p) => p.id === 0 || !p.uni, campus = (p) => (home(p) ? (p.id === 0 ? S.uni.name : "Your university") : p.uni.join(", "));
+  const scope = (redraw) => { const s = el("select", { "aria-label": "From", id: "from" }, el("option", { value: "" }, "Everywhere"), el("option", { value: "campus" }, "My university")); s.value = S.from; s.addEventListener("change", () => { S.from = s.value; S.open = null; redraw(); }); return s; };
   const heading = (t) => el("h2", { tabindex: -1 }, t);
 
   // ---------- forms ----------
@@ -60,27 +70,31 @@
 
   // ---------- sign in ----------
   function signIn() {
-    const look = () => { S.me = { id: 0, name: "Demo student", school: "Business school", year: "2nd year", about: "", skills: "Marketing, Excel", helps: "" }; S.tab = "posts"; go(); };
+    const look = () => { S.uni = { name: "Demo University", country: "Anywhere" }; S.me = { id: 0, audience: "world", name: "Demo student", school: "Business school", year: "2nd year", about: "", skills: "Marketing, Excel", helps: "" }; S.tab = "posts"; go(); };
     if (S.step === "code") {
       const code = "482913";
       return el("div", {}, form("gatebox", () => { if (val("code").replace(/\s/g, "") !== code) return wrong("code", "That isn't the code. In this demo it's " + code + "."); S.step = "profile"; draw(true); },
-        heading("Enter your code"), el("p", {}, `The real site would email a six-digit code to ${S.email}. No email is sent here. The demo code is ${code}.`), field("code", "Six-digit code", { inputmode: "numeric", autocomplete: "off", maxlength: 7 }),
+        heading("Enter your code"), el("p", {}, el("b", { class: "uni" }, `${S.uni.name}, ${S.uni.country}`), " recognised from your address."), el("p", {}, `The real site would email a six-digit code to ${S.email}. No email is sent here. The demo code is ${code}.`), field("code", "Six-digit code", { inputmode: "numeric", autocomplete: "off", maxlength: 7 }),
         el("div", { class: "btns" }, el("button", { class: "btn" }, "Continue"), el("button", { type: "button", class: "textbtn", onclick: () => { S.step = "email"; draw(true); } }, "Use another address"))));
     }
     if (S.step === "profile") return profileForm(null, (p) => { S.me = { id: 0, ...p }; S.tab = "posts"; go(); say("You're in. This is what a new member sees."); });
-    return el("div", {}, form("gatebox", () => {
-      const v = val("mail").toLowerCase(); if (!/^[a-z0-9._-]+@jgu\.edu\.in$/.test(v)) return wrong("mail", v.includes("+") && v.endsWith("@jgu.edu.in") ? "Leave out the + part. Each inbox gets one account." : "Only addresses ending in @jgu.edu.in can join."); S.email = v; S.step = "code"; draw(true);
-    }, heading("Sign in with your JGU email"), field("mail", "JGU email", { type: "email", autocomplete: "off", value: S.email || "demo@jgu.edu.in", hint: "It's a demo, so you don't need your real address. Try a Gmail one to see it refused." }),
-      el("div", { class: "btns" }, el("button", { class: "btn" }, "Send me a code"), el("button", { type: "button", class: "textbtn", onclick: look }, "Skip and look around"))));
+    return el("div", {}, form("gatebox", async () => {
+      const v = val("mail").toLowerCase(), run = S; if (v.includes("+")) return wrong("mail", "Leave out the + part. Each inbox gets one account.");
+      if (!/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)) return wrong("mail", "Type your full university email address.");
+      let u; try { u = await university(v); } catch { return wrong("mail", "The university list didn't load. Check your connection and try again."); }
+      if (S !== run || S.me || S.step !== "email" || !$("mail")) return; if (!u) return wrong("mail", `${v.split("@")[1]} isn't on the university list, so it can't join.`);
+      S.email = v; S.uni = u; S.step = "code"; draw(true);
+    }, heading("Sign in with your university email"), field("mail", "University email", { type: "email", autocomplete: "off", value: S.email, placeholder: "you@university.edu", hint: "Try yours, or a Gmail one to see it refused. It's checked on this page and isn't sent anywhere." }),
+      el("div", { class: "btns" }, el("button", { class: "btn" }, "Send me a code"), el("button", { type: "button", class: "textbtn", onclick: look }, "Skip and look around")), el("p", { class: "hint" }, "Is your university missing? ", el("a", { href: "./#contact" }, "Ask me to add it"), ".")));
   }
   function profileForm(p, done) {
     const v = p || {};
     return form("joinbox", () => {
       if (!valid([["pName", 2, "Add your name."], ["pSchool", 2, "Add your school."], ["pYear", 1, "Add your year."], ...(p ? [] : [["pAdult", 1, "Members have to be 18 or over."], ["pRules", 1, "Agree to the rules to join."]])])) return;
-      done({ name: val("pName"), school: val("pSchool"), year: val("pYear"), about: val("pAbout"), skills: val("pSkills"), helps: val("pHelps") });
-    }, heading(p ? "My profile" : "Your profile"), el("p", { class: "sub" }, "Only signed-in members can see it. Your email address isn't shown."),
+      done({ audience: val("pReach"), name: val("pName"), school: val("pSchool"), year: val("pYear"), about: val("pAbout"), skills: val("pSkills"), helps: val("pHelps") });
+    }, heading(p ? "My profile" : "Your profile"), el("p", { class: "sub" }, `${S.uni.name}, ${S.uni.country}. This comes from your email address, which is never shown.`),
       el("div", { class: "pair" }, field("pName", "Name", { value: v.name, maxlength: 60, autocomplete: "off" }), field("pSchool", "School", { value: v.school, maxlength: 80, placeholder: "Business school" }), field("pYear", "Year", { value: v.year, maxlength: 30, placeholder: "2nd year" }), field("pSkills", "Skills", { value: v.skills, maxlength: 200, placeholder: "Excel, design, research" })),
-      field("pHelps", "What could you help someone with?", { value: v.helps, maxlength: 200, placeholder: "First internships, CV reviews" }), field("pAbout", "About you", { tag: "textarea", value: v.about, maxlength: 400, hint: "Up to 400 characters. Leave out your phone number and room." }),
+      field("pHelps", "What could you help someone with?", { value: v.helps, maxlength: 200, placeholder: "First internships, CV reviews" }), field("pAbout", "About you", { tag: "textarea", value: v.about, maxlength: 400, hint: "Up to 400 characters. Leave out your phone number and where you live." }), field("pReach", "Who can see your profile?", { tag: "select", options: REACH, value: v.audience, hint: "Someone you ask to chat can always see it." }),
       !p && [el("label", { class: "own" }, el("input", { type: "checkbox", id: "pAdult" }), "I'm 18 or over"), el("label", { class: "own" }, el("input", { type: "checkbox", id: "pRules" }), "I'll post only what's true, never ask anyone for money, and stop when someone says no")],
       el("div", { class: "btns" }, el("button", { class: "btn" }, p ? "Save profile" : "Join"), p && btn("Sign out", restart), p && el("button", { type: "button", class: "del", onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure) return restart("Account deleted, with the profile, posts and messages."); b.dataset.sure = 1; b.textContent = "Press again to delete everything"; } }, "Delete my account")));
   }
@@ -107,16 +121,16 @@
     if (S.open === "new") return newPost();
     const list = el("div", {}), count = el("p", { class: "count", role: "status" });
     const fill = () => {
-      const q = S.q.toLowerCase(), l = S.posts.filter((p) => !S.hidden.has(p.id) && !gone(p.by) && (!S.kind || p.kind === S.kind) && [p.title, p.body, p.org, who(p.by).name].join(" ").toLowerCase().includes(q));
+      const q = S.q.toLowerCase(), l = S.posts.filter((p) => !S.hidden.has(p.id) && !gone(p.by) && (!S.kind || p.kind === S.kind) && (!S.from || home(who(p.by))) && [p.title, p.body, p.org, who(p.by).name, campus(who(p.by))].join(" ").toLowerCase().includes(q));
       count.textContent = l.length ? `${l.length} ${l.length === 1 ? "post" : "posts"}` : "Nothing here yet. Try another word, or post it yourself."; list.replaceChildren(...l.map(post));
     };
     const search = el("input", { type: "search", "aria-label": "Search posts", placeholder: "Search posts", id: "q" }); search.value = S.q; search.addEventListener("input", () => { S.q = search.value; S.open = null; fill(); }); fill();
     return el("div", {}, el("div", { class: "headrow" }, heading("Posts"), btn("Write a post", () => { S.open = "new"; draw(true); })),
-      el("div", { class: "filters" }, search, el("div", { class: "kinds", role: "group", "aria-label": "Show" }, [["", "All"], ["internship", "Internships"], ["project", "Projects"], ["club", "Clubs and events"], ["question", "Questions"]].map(([k, t]) => el("button", { type: "button", "data-kind": k || "all", "aria-pressed": String(S.kind === k), onclick: () => { S.kind = k; S.open = null; draw(); app.querySelector(`[data-kind="${k || "all"}"]`).focus(); } }, t)))), count, list);
+      el("div", { class: "filters" }, search, scope(fill), el("div", { class: "kinds", role: "group", "aria-label": "Show" }, [["", "All"], ["internship", "Internships"], ["project", "Projects"], ["study", "Study"], ["exchange", "Exchange"], ["club", "Clubs and events"], ["question", "Questions"]].map(([k, t]) => el("button", { type: "button", "data-kind": k || "all", "aria-pressed": String(S.kind === k), onclick: () => { S.kind = k; S.open = null; draw(); app.querySelector(`[data-kind="${k || "all"}"]`).focus(); } }, t)))), count, list);
   }
   function post(p) {
     const a = who(p.by), mine = p.by === 0, facts = [["Company", p.org], ["Pay", p.pay], ["How they know", p.source], [p.kind === "club" ? "Date" : "Apply by", p.closes && show(p.closes)]].filter((x) => x[1]);
-    return el("article", { class: "item" }, el("p", { class: "by" }, KINDS[p.kind]), el("h3", {}, p.title), el("p", {}, p.body), facts.length > 0 && el("dl", { class: "kv" }, facts.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))), el("p", { class: "by" }, `${mine ? "You" : a.name}, ${line(a)}`),
+    return el("article", { class: "item" }, el("p", { class: "by" }, KINDS[p.kind] + (p.audience === "campus" ? ", for your university only" : "")), el("h3", {}, p.title), el("p", {}, p.body), facts.length > 0 && el("dl", { class: "kv" }, facts.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))), el("p", { class: "by" }, `${mine ? "You" : a.name}, ${campus(a)}`),
       el("div", { class: "btns" }, mine ? el("button", { type: "button", class: "del", onclick: () => { S.posts = S.posts.filter((x) => x !== p); draw(true); say("Post deleted."); } }, "Delete post") : [askButton("ask-post-" + p.id, a), reportButton("rep-post-" + p.id, p.title)]), !mine && askBox("ask-post-" + p.id, a, p.title), !mine && reportBox("rep-post-" + p.id, "post", p.id, p.by, p.title));
   }
   function newPost() {
@@ -124,18 +138,18 @@
     const kind = field("nKind", "What is it?", { tag: "select", options: Object.entries(KINDS) }); kind.querySelector("select").addEventListener("change", setExtra); setExtra();
     return form("joinbox", () => {
       const i = val("nKind") === "internship"; if (!valid([["nTitle", 5, "Give it a title of at least five letters."], ["nBody", 10, "Add a sentence or two."], ...(i ? [["nOrg", 2, "Name the company."], ["nPay", 2, "Say what it pays, or write unpaid."], ["nSource", 3, "Say how you know about it."]] : [])])) return;
-      const get = (id) => ($(id) ? val(id) : ""); S.posts.unshift({ id: S.next++, by: 0, kind: val("nKind"), title: val("nTitle"), body: val("nBody"), org: get("nOrg"), pay: get("nPay"), source: get("nSource"), closes: get("nCloses") }); S.open = null; S.kind = ""; S.q = ""; draw(true); say("Posted. In the demo, only you can see it.");
-    }, heading("Write a post"), kind, field("nTitle", "Title", { maxlength: 100 }), field("nBody", "Details", { tag: "textarea", maxlength: 1500 }), extra, el("div", { class: "btns" }, el("button", { class: "btn" }, "Post it"), btn("Cancel", () => { S.open = null; draw(true); })));
+      const get = (id) => ($(id) ? val(id) : ""); S.posts.unshift({ id: S.next++, by: 0, kind: val("nKind"), audience: val("nReach"), title: val("nTitle"), body: val("nBody"), org: get("nOrg"), pay: get("nPay"), source: get("nSource"), closes: get("nCloses") }); S.open = null; S.kind = ""; S.q = ""; S.from = ""; draw(true); say("Posted. In the demo, only you can see it.");
+    }, heading("Write a post"), kind, field("nTitle", "Title", { maxlength: 100 }), field("nBody", "Details", { tag: "textarea", maxlength: 1500 }), extra, field("nReach", "Who can see it?", { tag: "select", options: REACH }), el("div", { class: "btns" }, el("button", { class: "btn" }, "Post it"), btn("Cancel", () => { S.open = null; draw(true); })));
   }
 
   // ---------- people ----------
   function people() {
     const list = el("div", { class: "people" }), count = el("p", { class: "count", role: "status" });
-    const fill = () => { const q = S.pq.toLowerCase(), l = S.people.filter((p) => !gone(p.id) && [p.name, p.school, p.year, p.about, p.skills, p.helps].join(" ").toLowerCase().includes(q)); count.textContent = l.length ? `${l.length} ${l.length === 1 ? "person" : "people"}` : "Nobody matches that yet."; list.replaceChildren(...l.map(person)); };
-    const search = el("input", { type: "search", "aria-label": "Search people", placeholder: "Try finance, Figma or podcast", id: "pq" }); search.value = S.pq; search.addEventListener("input", () => { S.pq = search.value; S.open = null; fill(); }); fill();
-    return el("div", {}, el("div", { class: "headrow" }, heading("People")), el("div", { class: "filters" }, search), count, list);
+    const fill = () => { const q = S.pq.toLowerCase(), l = S.people.filter((p) => !gone(p.id) && (!S.from || home(p)) && [p.name, campus(p), p.school, p.year, p.about, p.skills, p.helps].join(" ").toLowerCase().includes(q)); count.textContent = l.length ? `${l.length} ${l.length === 1 ? "person" : "people"}` : "Nobody matches that yet."; list.replaceChildren(...l.map(person)); };
+    const search = el("input", { type: "search", "aria-label": "Search people", placeholder: "Try finance, Figma or Canada", id: "pq" }); search.value = S.pq; search.addEventListener("input", () => { S.pq = search.value; S.open = null; fill(); }); fill();
+    return el("div", {}, el("div", { class: "headrow" }, heading("People")), el("div", { class: "filters" }, search, scope(fill)), count, list);
   }
-  const person = (p) => el("article", { class: "item" }, el("h3", {}, p.name), el("p", { class: "by" }, line(p)), p.about && el("p", {}, p.about), (p.skills || p.helps) && el("dl", { class: "kv" }, p.skills && el("div", {}, el("dt", {}, "Skills"), el("dd", {}, p.skills)), p.helps && el("div", {}, el("dt", {}, "Can help with"), el("dd", {}, p.helps))),
+  const person = (p) => el("article", { class: "item" }, el("h3", {}, p.name), el("p", { class: "by" }, campus(p), el("br"), line(p)), p.about && el("p", {}, p.about), (p.skills || p.helps) && el("dl", { class: "kv" }, p.skills && el("div", {}, el("dt", {}, "Skills"), el("dd", {}, p.skills)), p.helps && el("div", {}, el("dt", {}, "Can help with"), el("dd", {}, p.helps))),
     el("div", { class: "btns" }, askButton("ask-" + p.id, p), reportButton("rep-" + p.id, p.name)), askBox("ask-" + p.id, p), reportBox("rep-" + p.id, "profile", p.id, p.id, [p.name, p.about].join(": ")));
 
   // ---------- messages ----------
@@ -143,14 +157,14 @@
     const inc = S.requests.filter((r) => r.to === 0 && r.status === "pending" && !gone(r.from)), chats = S.requests.filter((r) => r.status === "accepted" && !gone(r.from || r.to)), cur = chats.find((r) => r.id === S.chat) || chats[0];
     if (cur) S.chat = cur.id; if (cur && S.fresh === cur.id) S.fresh = null;
     const answer = (r, yes) => { r.status = yes ? "accepted" : "declined"; if (yes) S.chat = r.id; const n = who(r.from).name; draw(true); say(yes ? `You can now talk to ${n}.` : `Declined. ${n} can't ask again.`); };
-    return el("div", {}, el("div", { class: "headrow" }, heading("Messages")), inc.map((r) => el("article", { class: "item" }, el("h3", {}, `${who(r.from).name} would like to chat`), el("p", { class: "by" }, line(who(r.from))), el("p", {}, r.note), el("div", { class: "btns" }, btn("Accept", () => answer(r, true)), btn("Decline", () => answer(r, false))))),
+    return el("div", {}, el("div", { class: "headrow" }, heading("Messages")), inc.map((r) => el("article", { class: "item" }, el("h3", {}, `${who(r.from).name} would like to chat`), el("p", { class: "by" }, `${campus(who(r.from))}, ${line(who(r.from))}`), el("p", {}, r.note), el("div", { class: "btns" }, btn("Accept", () => answer(r, true)), btn("Decline", () => answer(r, false))))),
       cur ? el("div", { class: "chats" }, el("ul", { class: "chatlist", "aria-label": "Chats" }, chats.map((r) => { const m = S.messages.filter((x) => x.r === r.id).pop(); return el("li", {}, el("button", { type: "button", "aria-current": r === cur ? "true" : null, onclick: () => { S.chat = r.id; S.open = null; draw(); $("msg").focus(); } }, el("b", {}, who(r.from || r.to).name), el("span", {}, m ? m.text : r.note))); })), thread(cur)) : el("p", { class: "sub" }, "No chats yet. Ask someone from Posts or People."));
   }
   function thread(r) {
     const p = who(r.from || r.to), all = [{ from: r.from, text: r.note }, ...S.messages.filter((m) => m.r === r.id)], last = all.filter((m) => m.from !== 0).pop(), key = "rep-chat-" + r.id;
     const log = el("div", { class: "log", tabindex: 0, role: "log", "aria-label": `Chat with ${p.name}` }, all.map((m) => el("div", { class: "bubble" + (m.from === 0 ? " mine" : "") }, m.text)));
     requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
-    return el("section", { class: "thread" }, el("h3", {}, p.name), log, form("", () => {
+    return el("section", { class: "thread" }, el("h3", {}, p.name), el("p", { class: "by" }, campus(p)), log, form("", () => {
       const t = val("msg"); if (!t) return; S.messages.push({ r: r.id, from: 0, text: t }); draw(); $("msg").focus(); const run = S;
       setTimeout(() => { if (S !== run || gone(p.id)) return; S.messages.push({ r: r.id, from: p.id, text: "This is a demo, so I can't really answer. On the real site, a student would." }); quietly(); }, 1500);
     }, field("msg", "Message", { maxlength: 2000, autocomplete: "off" }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send"), last && el("button", { type: "button", class: "del", onclick: () => toggle(key) }, "Report last message"), el("button", { type: "button", class: "del", onclick: () => { S.blocked.add(p.id); S.chat = null; S.open = null; draw(true); say(`${p.name} is blocked. You can't see each other any more, and they aren't told.`); } }, "Block"))), last && reportBox(key, "message", r.id, p.id, last.text));

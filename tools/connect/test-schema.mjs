@@ -8,6 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
 await db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
 const no = (p, re = /./) => assert.rejects(p, re);
@@ -19,11 +20,21 @@ await user(20, "x@gmail.com"); await user(21, "late@jgu.edu.in", false); await u
 for (let n = 1; n <= 9; n++) await join(n);
 await db.query("insert into moderators values ($1)", [id(9)]);
 
-test("only confirmed JGU addresses join, one account per inbox", async () => { for (const n of [20, 21, 22, 23]) await no(join(n), /row-level/); await no(as(1, "insert into profiles (id,name,school,year,adult) values ($1,'Fake','JGLS','1',true)", [id(20)])); });
+await user(30, "kim@student.manchester.ac.uk"); await user(31, "lee@ox.ac.uk"); await user(32, "x@notmanchester.ac.uk");
+test("any listed university can join, and the name comes from the email", async () => {
+  for (const n of [30, 31]) await join(n); await no(join(32), /./); await no(as(30, "update profiles set university='University of Oxford'"), /permission/); await no(as(31, "insert into profiles (id,name,school,year,adult,university) values ($1,'A B','X','1',true,'Fake')", [id(31)]), /permission/);
+  assert.deepEqual((await as(1, "select university, country from profiles where id=$1", [id(30)]))[0], { university: "University of Manchester", country: "United Kingdom" }); await no(as(1, "select * from universities"), /permission/);
+});
+test("campus-only posts and profiles stay on campus", async () => {
+  await as(7, "insert into posts (kind,title,body,audience) values ('study','Campus study group','Some body text','campus')"); const seen = async (n) => (await as(n, "select 1 from posts where title='Campus study group'")).length; assert.equal(await seen(8), 1); assert.equal(await seen(30), 0); await db.query("delete from posts");
+  await as(7, "update profiles set audience='campus' where id=$1", [id(7)]); const sees = async (n) => (await as(n, "select 1 from profiles where id=$1", [id(7)])).length; assert.equal(await sees(8), 1); assert.equal(await sees(30), 0); await no(ask(30, 7), /row-level/);
+  await ask(7, 30); assert.equal(await sees(30), 1); assert.equal(await sees(31), 0);
+});
+test("only confirmed university addresses join, one account per inbox", async () => { for (const n of [20, 21, 22, 23]) await no(join(n), /row-level|university email/); await no(as(1, "insert into profiles (id,name,school,year,adult) values ($1,'Fake','JGLS','1',true)", [id(20)])); });
 test("the sign-up hook refuses other addresses", async () => {
-  const hook = async (email) => (await as(0, "select only_jgu($1::jsonb) r", [JSON.stringify({ user: { email } })], "supabase_auth_admin"))[0].r;
-  assert.deepEqual(await hook("A.B@JGU.edu.in"), {}); for (const e of ["a@gmail.com", "a@jgu.edu.in.co", "a+1@jgu.edu.in", "a@b@jgu.edu.in", ""]) assert.equal((await hook(e)).error.http_code, 403, e);
-  await no(as(1, "select only_jgu('{}'::jsonb)"));
+  const hook = async (email) => (await as(0, "select only_universities($1::jsonb) r", [JSON.stringify({ user: { email } })], "supabase_auth_admin"))[0].r;
+  for (const e of ["A.B@JGU.edu.in", "x@ox.ac.uk", "x@student.manchester.ac.uk"]) assert.deepEqual(await hook(e), {}, e); for (const e of ["a@gmail.com", "a@jgu.edu.in.co", "a@evil-jgu.edu.in", "a@edu.in", "a@uk", "a+1@jgu.edu.in", "a@b@jgu.edu.in", ""]) assert.equal((await hook(e)).error.http_code, 403, e);
+  await no(as(1, "select only_universities('{}'::jsonb)"));
 });
 test("visitors and non-members see nothing", async () => { for (const t of ["profiles", "posts", "requests", "messages", "reports", "blocks", "moderators"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } });
 test("nobody can promote, unsuspend or impersonate", async () => {
