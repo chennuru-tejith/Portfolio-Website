@@ -606,7 +606,7 @@ window.PORTFOLIO = {
 
   // ---------- Recruiter Q&A (drafted from the CV, edit to your own words) ----------
   faq: [
-    { q: "Can you lead people?", a: "Yes. I directed programming for a 200+ member entrepreneurship club, I lead external outreach for the marketing club, and I was elected to a university committee." },
+    { q: "Can you lead people?", a: "Yes. I directed programming for a 200+ member entrepreneurship club, I led external outreach for the marketing club, and I was elected to a university committee." },
     { q: "Why business and technology together?", a: "I study business, but I like building the tools myself: a live outreach platform, AI-chat utilities and a stock-screening suite, all on my GitHub." },
     { q: "What are you looking for?", a: "An internship in finance, operations, consulting or marketing, in December to January or June to July, where I can own a real piece of work and be measured on the result." },
   ],
