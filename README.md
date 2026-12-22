@@ -44,6 +44,7 @@ The Ask page answers visitors' questions in the browser from `js/data.js` (match
 - B2 and B3 are scored by the visitor. S items are listed and never scored.
 - `api/_fetch.js`: opens the website safely (public addresses only, with time and size limits).
 - `geo-track.html` is the citation tracker (Phase 1 of GEO-BAF). The page is `js/geo-track.js`, the sums are in `js/geo-stats.js`, and the runs stay in the visitor's browser.
+- `geo-tests.html` holds the reliability results. Update it when you rerun the tests.
 - Tests: `node --test tools/test-geo.js`
 - Run it on your computer: `node tools/dev-server.js` (the Python server below can't run the checker)
 

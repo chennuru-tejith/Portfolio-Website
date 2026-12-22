@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>How reliable is GEO Check? Test results</title>
+<meta name="description" content="GEO Check was tested on 311 saved web pages, 20,000 crawler rules and 28 live sites. These are the results, including the checks that did badly." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-tests.html" />
+<meta property="og:title" content="How reliable is GEO Check? Test results" />
+<meta property="og:description" content="Results from 311 saved pages, 20,000 crawler rules and 28 live sites, including the checks that did badly." />
+<meta property="og:type" content="article" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=5" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
+<main class="tests">
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html" aria-current="page">Test results</a></nav>
+<section class="top">
+<h1>How reliable is it?</h1>
+<p class="lead">GEO Check reads pages accurately and gives the same score each time. It is weaker at judging writing, and nobody has shown that scores like this predict AI citations.</p>
+</section>
+
+<section class="results">
+<h2>Does it read pages correctly?</h2>
+<p>I ran it on 311 real pages saved in two public test sets, <a href="https://github.com/scrapinghub/article-extraction-benchmark" rel="noopener noreferrer" target="_blank">Scrapinghub's article benchmark</a> and <a href="https://github.com/mozilla/readability" rel="noopener noreferrer" target="_blank">Mozilla's Readability tests</a>, and compared the results with other tools and with answers prepared by people.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Test</th><th scope="col">Compared with</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Titles, headings, images, links and other tags</th><td>html5lib, a parser that follows the browser standard</td><td>3,417 of 3,421 match</td></tr>
+<tr><th scope="row">Article text found</th><td>Text marked by people on 181 pages</td><td>180 pages with at least 95% of the words</td></tr>
+<tr><th scope="row">Publication dates</th><td>33 pages with a known date</td><td>33 found</td></tr>
+<tr><th scope="row">Named authors</th><td>76 pages with a known author</td><td>72 found</td></tr>
+<tr><th scope="row">Crawler rules in robots.txt</th><td>A port of Google's own parser, on 20,000 generated cases</td><td>20,000 match</td></tr>
+<tr><th scope="row">Title present</th><td>Google Lighthouse, on 82 of the pages</td><td>82 of 82 match</td></tr>
+<tr><th scope="row">Description present</th><td>Google Lighthouse</td><td>79 of 82 match</td></tr>
+<tr><th scope="row">Every image described</th><td>Google Lighthouse, on the 75 pages it could judge</td><td>69 of 75 match. GEO Check was stricter on the rest</td></tr>
+</tbody></table></div>
+<p>It isn't perfect with authors: on 12 of 54 pages with no recorded author, it still reported one.</p>
+
+<h2>Does it give the same score twice?</h2>
+<p>Yes. I checked 28 live sites twice on 22 December 2026. Three refused the checker both times. One was wrongly refused the first time, which I fixed. The other 24 got identical scores on every item.</p>
+
+<h2>Does it judge writing well?</h2>
+<p>Only partly. I had an AI model, Claude, score 36 unseen pages for the two hardest items before it saw the tool's answers. These are first-try results on pages that weren't used to write the rules.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Item</th><th scope="col">Same score</th><th scope="col">Within one point</th><th scope="col">Weighted kappa</th></tr></thead><tbody>
+<tr><th scope="row">C1. Directly answers a question</th><td>31 of 36</td><td>31 of 36</td><td>0.54</td></tr>
+<tr><th scope="row">C2. Main claim early</th><td>20 of 35</td><td>34 of 35</td><td>0.35</td></tr>
+</tbody></table></div>
+<p>Kappa is agreement after chance is removed: 1 is perfect and 0 is no better than guessing. C2 is weak, so the report calls it a rough guess and lets you change it. Claude also helped build this tool, so its scores aren't independent. A test with two human raters is the next step.</p>
+
+<h2>How does it compare with other checkers?</h2>
+<p>Different checkers disagree a lot. One <a href="https://hayka-pacha.io/en/blog/free-geo-audit-ai-visibility/" rel="noopener noreferrer" target="_blank">comparison of free tools</a> got scores from 52 to 92 for the same home page, because each tool picks its own rules and weights.</p>
+<p>The most open one I found is <a href="https://geo-score.dev/" rel="noopener noreferrer" target="_blank">geo-score</a>. It publishes its rubric, weights and test results, and it reads several pages, not one. I ran four sites through both.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Site</th><th scope="col">GEO Check, out of 12</th><th scope="col">geo-score, out of 100</th></tr></thead><tbody>
+<tr><th scope="row">This portfolio</th><td>11</td><td>70</td></tr>
+<tr><th scope="row">Stripe</th><td>8</td><td>74</td></tr>
+<tr><th scope="row">Dr. Reddy's</th><td>5</td><td>27, access failed</td></tr>
+<tr><th scope="row">Ion Exchange</th><td>4, access failed</td><td>40, access failed</td></tr>
+</tbody></table></div>
+<p>The two scales measure different things, so the numbers can't be converted. Comparing them still helped. On Dr. Reddy's it showed that I was counting menus as text, which I fixed. On Ion Exchange, geo-score marked the crawler rules as failing, but the file blocks only training crawlers and lets the search ones in.</p>
+
+<h2>Does a high score mean more citations?</h2>
+<p>Nobody has shown that. geo-score's own first test found no link between its score and citations. <a href="https://dev.to/juanauriti/my-calibration-study-found-the-geo-score-doesnt-predict-ai-citations-heres-the-data-56ep" rel="noopener noreferrer" target="_blank">Another tool maker</a> tested 341 pages against Perplexity and found none either. Both tested other tools, each on one AI engine, so they don't settle the question for this rubric. They do mean you should treat the score as a check on your page, and measure citations separately with the <a href="geo-track.html">tracker</a>.</p>
+
+<h2>What did testing change?</h2>
+<ul>
+<li>Crawler rules written for a version, such as GPTBot/1.0, are no longer missed.</li>
+<li>The two writing checks were rewritten after a first test on 40 pages went badly.</li>
+<li>Menus and footers no longer count as page text or as sources.</li>
+<li>Dates printed in short forms, such as 11/18/26, are now read.</li>
+<li>Security notices are refused, not scored.</li>
+</ul>
+
+<h2>Why won't it check some sites?</h2>
+<p>Some sites turn automated visitors away. This tool says who it is, respects that choice and doesn't try to get around it. If you can open the page yourself, you can <a href="geo-check.html">paste its source</a>. Site owners can keep it out by naming GEOCheck in robots.txt.</p>
+<p>It reads sites from a server that is usually in the United States, so a site that shows different pages by country may give it a different one from yours.</p>
+<p class="meta">Tests run on 22 December 2026. The code and its 31 automated tests are <a href="https://github.com/Chennuru-tejith/Portfolio-Website" rel="noopener noreferrer" target="_blank">on GitHub</a>. By <a href="./">Chennuru Tejith</a>. <time datetime="2026-12-22">Updated December 2026</time>.</p>
+</section>
+</main>
+</body>
+</html>

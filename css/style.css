@@ -910,7 +910,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .geo-tool label { display: block; margin-bottom: 8px; color: var(--ink-2); }
 .geo-ask { display: flex; gap: 12px; max-width: 640px; }
 .geo-ask input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; font: inherit; font-size: 17px; color: var(--ink); background: var(--bg-1); border: 1px solid var(--line-3); border-radius: 2px; }
-.geo-tool .geo-more { margin: 14px 0 0; } .geo-more a { display: inline-block; padding: 10px 0; color: var(--acc); }
+.geo-tool .geo-more { margin: 14px 0 0; } .geo-more a { display: inline-block; padding: 10px 0; margin-right: 24px; color: var(--acc); }
 @media (max-width: 560px) { .geo-ask { flex-direction: column; } .geo-ask input { flex: none; } .geo-ask .btn { justify-content: center; } }
 .baf { margin-top: 56px; }
 .baf-h { font: 400 clamp(28px, 2.8vw, 40px)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 10px; }
