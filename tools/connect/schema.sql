@@ -107,8 +107,10 @@ $$ select exists (select 1 from public.profiles x join public.profiles y on x.un
 create function app.in_touch(a uuid, b uuid) returns boolean language sql stable security definer set search_path = '' as
 $$ select exists (select 1 from public.requests where (sender = a and receiver = b) or (sender = b and receiver = a)) $$;
 
+-- a post for everyone shows who wrote it, even if their profile is for their own campus only
 create function app.can_see(who uuid) returns boolean language sql stable security definer set search_path = '' as
-$$ select app.member() and not app.blocked(auth.uid(), who) and exists (select 1 from public.profiles p where p.id = who and not p.suspended and (p.audience = 'world' or app.same_campus(auth.uid(), who) or app.in_touch(auth.uid(), who))) $$;
+$$ select app.member() and not app.blocked(auth.uid(), who) and exists (select 1 from public.profiles p where p.id = who and not p.suspended and (p.audience = 'world' or app.same_campus(auth.uid(), who) or app.in_touch(auth.uid(), who)
+  or exists (select 1 from public.posts t where t.author = who and t.audience = 'world' and not t.hidden))) $$;
 
 create function app.set_university() returns trigger language plpgsql security definer set search_path = '' as $$
 begin

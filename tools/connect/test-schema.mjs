@@ -28,6 +28,7 @@ test("any listed university can join, and the name comes from the email", async 
 test("campus-only posts and profiles stay on campus", async () => {
   await as(7, "insert into posts (kind,title,body,audience) values ('study','Campus study group','Some body text','campus')"); const seen = async (n) => (await as(n, "select 1 from posts where title='Campus study group'")).length; assert.equal(await seen(8), 1); assert.equal(await seen(30), 0); await db.query("delete from posts");
   await as(7, "update profiles set audience='campus' where id=$1", [id(7)]); const sees = async (n) => (await as(n, "select 1 from profiles where id=$1", [id(7)])).length; assert.equal(await sees(8), 1); assert.equal(await sees(30), 0); await no(ask(30, 7), /row-level/);
+  await as(7, "insert into posts (kind,title,body) values ('study','Open to everyone','Some body text')"); assert.equal(await sees(31), 1); await db.query("delete from posts"); assert.equal(await sees(31), 0);
   await ask(7, 30); assert.equal(await sees(30), 1); assert.equal(await sees(31), 0);
 });
 test("only confirmed university addresses join, one account per inbox", async () => { for (const n of [20, 21, 22, 23]) await no(join(n), /row-level|university email/); await no(as(1, "insert into profiles (id,name,school,year,adult) values ($1,'Fake','JGLS','1',true)", [id(20)])); });

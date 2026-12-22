@@ -1,7 +1,8 @@
-// Campus Connect, demo version. Everything lives in this page's memory: nothing is sent or saved.
-// The rules here copy tools/connect/schema.sql, which is what will enforce them when sign-in opens.
+// Campus Connect. On connect.html it's a demo: everything lives in this page's memory, and nothing is sent or saved.
+// On connect-beta.html, js/connect-live.js loads first and the same screens use the real database.
+// The rules here copy tools/connect/schema.sql, which is what enforces them for real.
 (function () {
-  const $ = (id) => document.getElementById(id), app = $("app"), say = (t) => { clearTimeout(say.t); $("say").textContent = t; if (t) say.t = setTimeout(() => say(""), 9000); };
+  const L = window.CONNECT, $ = (id) => document.getElementById(id), app = $("app"), say = (t) => { clearTimeout(say.t); $("say").textContent = t; if (t) say.t = setTimeout(() => say(""), 9000); };
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "" && x !== false)); return n; };
   const btn = (text, onclick, cls = "btn quiet") => el("button", { type: "button", class: cls, onclick }, text);
   const KINDS = { internship: "Internship", project: "Project", study: "Study together", exchange: "Exchange or visit", club: "Club or event", question: "Question" };
@@ -46,10 +47,16 @@
       { id: 2, kind: "message", target: 0, about: 6, copy: "Pay by tonight or you lose the seat.", reason: "Pressuring me to pay", people: 1 },
     ],
   });
-  let S = start();
-  const who = (id) => (id === 0 ? S.me : S.people.find((p) => p.id === id)), gone = (id) => S.blocked.has(id) || (who(id) || {}).suspended;
+  const empty = () => Object.assign(start(), { people: [], posts: [], requests: [], messages: [], reports: [] });
+  let S = L ? empty() : start(), busy = false;
+  // Real version: do it, fetch what changed, then redraw. If it fails, what was typed stays on the screen.
+  async function live(work, text, before) {
+    if (busy) return; busy = true;
+    try { await work(); await L.sync(S); S.open = null; if (before) before(); draw(true); say(text || ""); } catch (e) { if (e.out) { S = empty(); draw(true); } say(e.message); } finally { busy = false; }
+  }
+  const who = (id) => (id === 0 ? S.me : S.people.find((p) => p.id === id)), gone = (id) => S.blocked.has(id) || !who(id) || who(id).suspended;
   const between = (id) => S.requests.find((r) => (r.from === id && r.to === 0) || (r.from === 0 && r.to === id));
-  const line = (p) => `${p.school}, ${p.year}`, home = (p) => p.id === 0 || !p.uni, campus = (p) => (home(p) ? (p.id === 0 ? S.uni.name : "Your university") : p.uni.join(", "));
+  const line = (p) => `${p.school}, ${p.year}`, home = (p) => p.id === 0 || !p.uni || (!!L && p.uni.join() === [S.uni.name, S.uni.country].join()), campus = (p) => (home(p) ? (p.id === 0 || L ? S.uni.name : "Your university") : p.uni.join(", "));
   const scope = (redraw) => { const s = el("select", { "aria-label": "From", id: "from" }, el("option", { value: "" }, "Everywhere"), el("option", { value: "campus" }, "My university")); s.value = S.from; s.addEventListener("change", () => { S.from = s.value; S.open = null; redraw(); }); return s; };
   const heading = (t) => el("h2", { tabindex: -1 }, t);
 
@@ -71,21 +78,27 @@
   // ---------- sign in ----------
   function signIn() {
     const look = () => { S.uni = { name: "Demo University", country: "Anywhere" }; S.me = { id: 0, audience: "world", name: "Demo student", school: "Business school", year: "2nd year", about: "", skills: "Marketing, Excel", helps: "" }; S.tab = "posts"; go(); };
+    if (S.step === "code" && L) return el("div", {}, form("gatebox", () => { const c = val("code").replace(/\s/g, ""); if (!/^\d{6,10}$/.test(c)) return wrong("code", "Type the code from the email, numbers only."); live(async () => { await L.verify(S.email, c); }, "", () => { S.step = S.me ? "email" : "profile"; if (S.me) S.tab = "posts"; }); },
+      heading("Enter your code"), el("p", {}, `We've emailed a code to ${S.email}. It can take a minute, so check your junk folder too.`), field("code", "Code from the email", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 12 }),
+      el("div", { class: "btns" }, el("button", { class: "btn" }, "Continue"), el("button", { type: "button", class: "textbtn", onclick: () => { S.step = "email"; draw(true); } }, "Use another address"))));
     if (S.step === "code") {
       const code = "482913";
       return el("div", {}, form("gatebox", () => { if (val("code").replace(/\s/g, "") !== code) return wrong("code", "That isn't the code. In this demo it's " + code + "."); S.step = "profile"; draw(true); },
         heading("Enter your code"), el("p", {}, el("b", { class: "uni" }, `${S.uni.name}, ${S.uni.country}`), " recognised from your address."), el("p", {}, `The real site would email a six-digit code to ${S.email}. No email is sent here. The demo code is ${code}.`), field("code", "Six-digit code", { inputmode: "numeric", autocomplete: "off", maxlength: 7 }),
         el("div", { class: "btns" }, el("button", { class: "btn" }, "Continue"), el("button", { type: "button", class: "textbtn", onclick: () => { S.step = "email"; draw(true); } }, "Use another address"))));
     }
-    if (S.step === "profile") return profileForm(null, (p) => { S.me = { id: 0, ...p }; S.tab = "posts"; go(); say("You're in. This is what a new member sees."); });
+    if (S.step === "profile") return profileForm(null, (p) => {
+      if (L) return live(() => L.join(p), "You're in.", () => { S.tab = "posts"; });
+      S.me = { id: 0, ...p }; S.tab = "posts"; go(); say("You're in. This is what a new member sees."); });
     return el("div", {}, form("gatebox", async () => {
       const v = val("mail").toLowerCase(), run = S; if (v.includes("+")) return wrong("mail", "Leave out the + part. Each inbox gets one account.");
       if (!/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)) return wrong("mail", "Type your full university email address.");
       let u; try { u = await university(v); } catch { return wrong("mail", "The university list didn't load. Check your connection and try again."); }
       if (S !== run || S.me || S.step !== "email" || !$("mail")) return; if (!u) return wrong("mail", `${v.split("@")[1]} isn't on the university list, so it can't join.`);
+      if (L) { if (!L.open.includes(u.name)) return wrong("mail", `${u.name} isn't open yet. We're starting with ${L.open.join(" and ")}.`); if (busy) return; busy = true; try { await L.send(v); } catch (e) { return wrong("mail", e.message); } finally { busy = false; } }
       S.email = v; S.uni = u; S.step = "code"; draw(true);
-    }, heading("Sign in with your university email"), field("mail", "University email", { type: "email", autocomplete: "off", value: S.email, placeholder: "you@university.edu", hint: "Try yours, or a Gmail one to see it refused. It's checked on this page and isn't sent anywhere." }),
-      el("div", { class: "btns" }, el("button", { class: "btn" }, "Send me a code"), el("button", { type: "button", class: "textbtn", onclick: look }, "Skip and look around")), el("p", { class: "hint" }, "Is your university missing? ", el("a", { href: "./#contact" }, "Ask me to add it"), ".")));
+    }, heading("Sign in with your university email"), field("mail", "University email", { type: "email", autocomplete: "off", value: S.email, placeholder: "you@university.edu", hint: L ? "We'll email you a code. There's no password." : "Try yours, or a Gmail one to see it refused. It's checked on this page and isn't sent anywhere." }),
+      el("div", { class: "btns" }, el("button", { class: "btn" }, "Send me a code"), L ? el("a", { href: "connect.html" }, "Look at the demo first") : el("button", { type: "button", class: "textbtn", onclick: look }, "Skip and look around")), el("p", { class: "hint" }, "Is your university missing? ", el("a", { href: "./#contact" }, "Ask me to add it"), ".")));
   }
   function profileForm(p, done) {
     const v = p || {};
@@ -96,20 +109,22 @@
       el("div", { class: "pair" }, field("pName", "Name", { value: v.name, maxlength: 60, autocomplete: "off" }), field("pSchool", "School", { value: v.school, maxlength: 80, placeholder: "Business school" }), field("pYear", "Year", { value: v.year, maxlength: 30, placeholder: "2nd year" }), field("pSkills", "Skills", { value: v.skills, maxlength: 200, placeholder: "Excel, design, research" })),
       field("pHelps", "What could you help someone with?", { value: v.helps, maxlength: 200, placeholder: "First internships, CV reviews" }), field("pAbout", "About you", { tag: "textarea", value: v.about, maxlength: 400, hint: "Up to 400 characters. Leave out your phone number and where you live." }), field("pReach", "Who can see your profile?", { tag: "select", options: REACH, value: v.audience, hint: "Someone you ask to chat can always see it." }),
       !p && [el("label", { class: "own" }, el("input", { type: "checkbox", id: "pAdult" }), "I'm 18 or over"), el("label", { class: "own" }, el("input", { type: "checkbox", id: "pRules" }), "I'll post only what's true, never ask anyone for money, and stop when someone says no")],
-      el("div", { class: "btns" }, el("button", { class: "btn" }, p ? "Save profile" : "Join"), p && btn("Sign out", restart), p && el("button", { type: "button", class: "del", onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure) return restart("Account deleted, with the profile, posts and messages."); b.dataset.sure = 1; b.textContent = "Press again to delete everything"; } }, "Delete my account")));
+      el("div", { class: "btns" }, el("button", { class: "btn" }, p ? "Save profile" : "Join"), p && btn("Sign out", restart), p && el("button", { type: "button", class: "del", onclick: (e) => { const b = e.currentTarget; if (b.dataset.sure) return L ? live(() => L.leave(), "Account deleted, with the profile, posts and messages.", () => { S = empty(); }) : restart("Account deleted, with the profile, posts and messages."); b.dataset.sure = 1; b.textContent = "Press again to delete everything"; } }, "Delete my account"), p && S.mine > 0 && btn(`Unblock everyone (${S.mine})`, () => live(() => L.unblock(), "Unblocked."))));
   }
-  function restart(text) { S = start(); location.hash ? history.replaceState(null, "", location.pathname + location.search) : 0; draw(true); say(typeof text === "string" ? text : "Signed out. The demo has started again."); }
+  function restart(text) { if (L) { L.out(); S = empty(); } else S = start(); location.hash ? history.replaceState(null, "", location.pathname + location.search) : 0; draw(true); say(typeof text === "string" ? text : L ? "Signed out." : "Signed out. The demo has started again."); }
 
   // ---------- report, block, ask ----------
   const toggle = (key) => { S.open = S.open === key ? null : key; draw(); const f = app.querySelector(".inline textarea, .inline input"); if (S.open && f) f.focus(); };
   const reportBox = (key, kind, target, about, copy) => S.open === key && form("inline", () => {
     if (!valid([["why", 3, "Say what's wrong in a few words."]])) return;
+    if (L) return live(() => L.report(kind, target, val("why")), "Reported. A moderator will look at it.");
     const r = S.reports.find((x) => x.kind === kind && x.target === target && x.copy === copy); let text = "Reported. A moderator will look at it.";
     if (r) { r.people++; if (kind === "post" && r.people >= 3) { S.hidden.add(target); text = "Reported. That's the third report, so the post is hidden until a moderator looks."; } } else S.reports.push({ id: S.next++, kind, target, about, copy, reason: val("why"), people: 1 });
     S.open = null; draw(); say(text);
   }, field("why", "What's wrong with it?", { maxlength: 400, hint: "Only moderators see this. The person isn't told who reported them." }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send report"), btn("Cancel", () => toggle(key))));
   const askBox = (key, p, about) => S.open === key && form("inline", () => {
     if (!valid([["note", 10, "Write at least a sentence about why you're asking."]])) return;
+    if (L) return live(() => L.ask(p.id, val("note")), `Request sent to ${p.name}. The chat opens if they say yes.`);
     const r = { id: S.next++, from: 0, to: p.id, status: "pending", note: val("note") }, run = S; S.requests.push(r); S.open = null; draw(); say(`Request sent to ${p.name}. The chat opens if they say yes.`);
     setTimeout(() => { if (S !== run || gone(p.id)) return; r.status = "accepted"; S.messages.push({ r: r.id, from: p.id, text: "Happy to talk. What would you like to know?" }); S.fresh = r.id; quietly(); say(`${p.name} said yes. The chat is in Messages. (In the demo, everyone says yes.)`); }, 2500);
   }, field("note", `Your note to ${p.name}`, { tag: "textarea", maxlength: 400, value: about ? `Hi, I saw your post "${about}". ` : "", hint: "Say who you are and what you'd like to ask." }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send request"), btn("Cancel", () => toggle(key))));
@@ -131,15 +146,16 @@
   function post(p) {
     const a = who(p.by), mine = p.by === 0, facts = [["Company", p.org], ["Pay", p.pay], ["How they know", p.source], [p.kind === "club" ? "Date" : "Apply by", p.closes && show(p.closes)]].filter((x) => x[1]);
     return el("article", { class: "item" }, el("p", { class: "by" }, KINDS[p.kind] + (p.audience === "campus" ? ", for your university only" : "")), el("h3", {}, p.title), el("p", {}, p.body), facts.length > 0 && el("dl", { class: "kv" }, facts.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))), el("p", { class: "by" }, `${mine ? "You" : a.name}, ${campus(a)}`),
-      el("div", { class: "btns" }, mine ? el("button", { type: "button", class: "del", onclick: () => { S.posts = S.posts.filter((x) => x !== p); draw(true); say("Post deleted."); } }, "Delete post") : [askButton("ask-post-" + p.id, a), reportButton("rep-post-" + p.id, p.title)]), !mine && askBox("ask-post-" + p.id, a, p.title), !mine && reportBox("rep-post-" + p.id, "post", p.id, p.by, p.title));
+      el("div", { class: "btns" }, mine ? el("button", { type: "button", class: "del", onclick: () => { if (L) return live(() => L.unpost(p.id), "Post deleted."); S.posts = S.posts.filter((x) => x !== p); draw(true); say("Post deleted."); } }, "Delete post") : [askButton("ask-post-" + p.id, a), reportButton("rep-post-" + p.id, p.title)]), !mine && askBox("ask-post-" + p.id, a, p.title), !mine && reportBox("rep-post-" + p.id, "post", p.id, p.by, p.title));
   }
   function newPost() {
     const extra = el("div", {}), setExtra = () => { const k = $("nKind") ? $("nKind").value : "internship", i = k === "internship"; extra.replaceChildren(...[i && el("div", { class: "pair" }, field("nOrg", "Company and place", { maxlength: 80 }), field("nPay", "Pay", { maxlength: 80, placeholder: "₹10,000 a month, or unpaid" })), i && field("nSource", "How do you know about it?", { maxlength: 120, placeholder: "I interned there" }), (i || k === "club") && field("nCloses", i ? "Apply by (if there's a date)" : "Date", { type: "date", min: day(0) })].filter(Boolean)); };
     const kind = field("nKind", "What is it?", { tag: "select", options: Object.entries(KINDS) }); kind.querySelector("select").addEventListener("change", setExtra); setExtra();
     return form("joinbox", () => {
       const i = val("nKind") === "internship"; if (!valid([["nTitle", 5, "Give it a title of at least five letters."], ["nBody", 10, "Add a sentence or two."], ...(i ? [["nOrg", 2, "Name the company."], ["nPay", 2, "Say what it pays, or write unpaid."], ["nSource", 3, "Say how you know about it."]] : [])])) return;
-      const get = (id) => ($(id) ? val(id) : ""); S.posts.unshift({ id: S.next++, by: 0, kind: val("nKind"), audience: val("nReach"), title: val("nTitle"), body: val("nBody"), org: get("nOrg"), pay: get("nPay"), source: get("nSource"), closes: get("nCloses") }); S.open = null; S.kind = ""; S.q = ""; S.from = ""; draw(true); say("Posted. In the demo, only you can see it.");
-    }, heading("Write a post"), kind, field("nTitle", "Title", { maxlength: 100 }), field("nBody", "Details", { tag: "textarea", maxlength: 1500 }), extra, field("nReach", "Who can see it?", { tag: "select", options: REACH }), el("div", { class: "btns" }, el("button", { class: "btn" }, "Post it"), btn("Cancel", () => { S.open = null; draw(true); })));
+      const get = (id) => ($(id) ? val(id) : ""); const p = { kind: val("nKind"), audience: val("nReach"), title: val("nTitle"), body: val("nBody"), org: get("nOrg"), pay: get("nPay"), source: get("nSource"), closes: get("nCloses") };
+      if (L) return live(() => L.post(p), "Posted.", () => { S.kind = S.q = S.from = ""; }); S.posts.unshift({ id: S.next++, by: 0, ...p }); S.open = null; S.kind = ""; S.q = ""; S.from = ""; draw(true); say("Posted. In the demo, only you can see it.");
+    }, heading("Write a post"), kind, field("nTitle", "Title", { maxlength: 100 }), field("nBody", "Details", { tag: "textarea", maxlength: 1500 }), extra, field("nReach", "Who can see it?", { tag: "select", options: REACH, hint: "A post for everyone shows your profile too." }), el("div", { class: "btns" }, el("button", { class: "btn" }, "Post it"), btn("Cancel", () => { S.open = null; draw(true); })));
   }
 
   // ---------- people ----------
@@ -156,7 +172,7 @@
   function messages() {
     const inc = S.requests.filter((r) => r.to === 0 && r.status === "pending" && !gone(r.from)), chats = S.requests.filter((r) => r.status === "accepted" && !gone(r.from || r.to)), cur = chats.find((r) => r.id === S.chat) || chats[0];
     if (cur) S.chat = cur.id; if (cur && S.fresh === cur.id) S.fresh = null;
-    const answer = (r, yes) => { r.status = yes ? "accepted" : "declined"; if (yes) S.chat = r.id; const n = who(r.from).name; draw(true); say(yes ? `You can now talk to ${n}.` : `Declined. ${n} can't ask again.`); };
+    const answer = (r, yes) => { if (L) return live(() => L.answer(r.id, yes), yes ? `You can now talk to ${who(r.from).name}.` : "Declined.", () => { if (yes) S.chat = r.id; }); r.status = yes ? "accepted" : "declined"; if (yes) S.chat = r.id; const n = who(r.from).name; draw(true); say(yes ? `You can now talk to ${n}.` : `Declined. ${n} can't ask again.`); };
     return el("div", {}, el("div", { class: "headrow" }, heading("Messages")), inc.map((r) => el("article", { class: "item" }, el("h3", {}, `${who(r.from).name} would like to chat`), el("p", { class: "by" }, `${campus(who(r.from))}, ${line(who(r.from))}`), el("p", {}, r.note), el("div", { class: "btns" }, btn("Accept", () => answer(r, true)), btn("Decline", () => answer(r, false))))),
       cur ? el("div", { class: "chats" }, el("ul", { class: "chatlist", "aria-label": "Chats" }, chats.map((r) => { const m = S.messages.filter((x) => x.r === r.id).pop(); return el("li", {}, el("button", { type: "button", "aria-current": r === cur ? "true" : null, onclick: () => { S.chat = r.id; S.open = null; draw(); $("msg").focus(); } }, el("b", {}, who(r.from || r.to).name), el("span", {}, m ? m.text : r.note))); })), thread(cur)) : el("p", { class: "sub" }, "No chats yet. Ask someone from Posts or People."));
   }
@@ -165,26 +181,26 @@
     const log = el("div", { class: "log", tabindex: 0, role: "log", "aria-label": `Chat with ${p.name}` }, all.map((m) => el("div", { class: "bubble" + (m.from === 0 ? " mine" : "") }, m.text)));
     requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
     return el("section", { class: "thread" }, el("h3", {}, p.name), el("p", { class: "by" }, campus(p)), log, form("", () => {
-      const t = val("msg"); if (!t) return; S.messages.push({ r: r.id, from: 0, text: t }); draw(); $("msg").focus(); const run = S;
+      const t = val("msg"); if (!t) return; if (L) return live(() => L.message(r.id, t)).then(() => $("msg") && $("msg").focus()); S.messages.push({ r: r.id, from: 0, text: t }); draw(); $("msg").focus(); const run = S;
       setTimeout(() => { if (S !== run || gone(p.id)) return; S.messages.push({ r: r.id, from: p.id, text: "This is a demo, so I can't really answer. On the real site, a student would." }); quietly(); }, 1500);
-    }, field("msg", "Message", { maxlength: 2000, autocomplete: "off" }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send"), last && el("button", { type: "button", class: "del", onclick: () => toggle(key) }, "Report last message"), el("button", { type: "button", class: "del", onclick: () => { S.blocked.add(p.id); S.chat = null; S.open = null; draw(true); say(`${p.name} is blocked. You can't see each other any more, and they aren't told.`); } }, "Block"))), last && reportBox(key, "message", r.id, p.id, last.text));
+    }, field("msg", "Message", { maxlength: 2000, autocomplete: "off" }), el("div", { class: "btns" }, el("button", { class: "btn quiet" }, "Send"), last && (!L || last.id) && el("button", { type: "button", class: "del", onclick: () => toggle(key) }, "Report last message"), el("button", { type: "button", class: "del", onclick: () => { if (L) return live(() => L.block(p.id), `${p.name} is blocked. You can't see each other any more, and they aren't told.`, () => { S.chat = null; }); S.blocked.add(p.id); S.chat = null; S.open = null; draw(true); say(`${p.name} is blocked. You can't see each other any more, and they aren't told.`); } }, "Block"))), last && reportBox(key, "message", L ? last.id : r.id, p.id, last.text));
   }
 
   // ---------- moderators ----------
   function reports() {
-    const act = (r, how) => { if (r.kind === "post") how === "dismiss" ? S.hidden.delete(r.target) : S.hidden.add(r.target); if (how === "suspend") who(r.about).suspended = true; S.reports = S.reports.filter((x) => x !== r); draw(true); say({ dismiss: "Closed. Nothing was wrong.", hide: "Post hidden.", suspend: `${who(r.about).name} is suspended. Their posts and chats are closed.` }[how]); };
-    return el("div", {}, el("div", { class: "headrow" }, heading("Moderator view")), el("p", { class: "sub" }, "On the real site only a few chosen students would see this. It's open in the demo so you can see how reports are handled."),
-      S.reports.length ? S.reports.map((r) => el("article", { class: "item" }, el("p", { class: "by" }, `Reported ${r.kind}, by ${r.people} ${r.people === 1 ? "person" : "people"}`), el("h3", {}, who(r.about).name), el("p", {}, `“${r.copy}”`), el("p", {}, `Reason: ${r.reason}`), el("div", { class: "btns" }, r.kind === "post" && btn("Hide post", () => act(r, "hide")), btn("Suspend person", () => act(r, "suspend")), btn("Nothing wrong", () => act(r, "dismiss"))))) : el("p", {}, "No open reports."));
+    const name = (r) => (who(r.about) || { name: "Someone who has left" }).name, act = (r, how) => { if (L) return live(() => L.moderate(r.id, how), { dismiss: "Closed. Nothing was wrong.", hide: "Post hidden.", suspend: `${name(r)} is suspended.` }[how]); if (r.kind === "post") how === "dismiss" ? S.hidden.delete(r.target) : S.hidden.add(r.target); if (how === "suspend") who(r.about).suspended = true; S.reports = S.reports.filter((x) => x !== r); draw(true); say({ dismiss: "Closed. Nothing was wrong.", hide: "Post hidden.", suspend: `${who(r.about).name} is suspended. Their posts and chats are closed.` }[how]); };
+    return el("div", {}, el("div", { class: "headrow" }, heading("Moderator view")), el("p", { class: "sub" }, L ? "Only moderators see this. You see the reported words, not the rest of the chat." : "On the real site only a few chosen students would see this. It's open in the demo so you can see how reports are handled."),
+      S.reports.length ? S.reports.map((r) => el("article", { class: "item" }, el("p", { class: "by" }, `Reported ${r.kind}, by ${r.people} ${r.people === 1 ? "person" : "people"}`), el("h3", {}, name(r)), el("p", {}, `“${r.copy}”`), el("p", {}, `Reason: ${r.reason}`), el("div", { class: "btns" }, r.kind === "post" && btn("Hide post", () => act(r, "hide")), btn("Suspend person", () => act(r, "suspend")), btn("Nothing wrong", () => act(r, "dismiss"))))) : el("p", {}, "No open reports."));
   }
 
   // ---------- drawing ----------
-  const TABS = { posts: ["Posts", posts], people: ["People", people], messages: ["Messages", messages], me: ["My profile", () => profileForm(S.me, (p) => { S.me = { id: 0, ...p }; draw(true); say("Profile saved."); })], reports: ["Moderator view", reports] };
+  const TABS = { posts: ["Posts", posts], people: ["People", people], messages: ["Messages", messages], me: ["My profile", () => profileForm(S.me, (p) => { if (L) return live(() => L.save(p), "Profile saved."); S.me = { id: 0, ...p }; draw(true); say("Profile saved."); })], reports: ["Moderator view", reports] };
   function draw(focus) {
     say(""); $("intro").hidden = !!S.me;
     if (!S.me) app.replaceChildren(signIn());
     else {
       const n = S.requests.filter((r) => r.to === 0 && r.status === "pending" && !gone(r.from)).length + (S.fresh && S.tab !== "messages" ? 1 : 0);
-      app.replaceChildren(el("nav", { class: "cc-nav", "aria-label": "Campus Connect" }, Object.entries(TABS).map(([k, [t]]) => el("a", { href: "#" + k, "aria-current": S.tab === k ? "page" : null }, t, k === "messages" && n > 0 && el("i", {}, ` (${n} new)`)))), TABS[S.tab][1]());
+      app.replaceChildren(el("nav", { class: "cc-nav", "aria-label": "Campus Connect" }, Object.entries(TABS).filter(([k]) => !L || k !== "reports" || S.mod).map(([k, [t]]) => el("a", { href: "#" + k, "aria-current": S.tab === k ? "page" : null }, t, k === "messages" && n > 0 && el("i", {}, ` (${n} new)`)))), TABS[S.tab][1]());
     }
     if (focus) { const h = app.querySelector("h2"); if (h) h.focus({ preventScroll: true }); if (app.getBoundingClientRect().top < 0) app.scrollIntoView(); }
   }
@@ -196,6 +212,14 @@
   }
   const tab = (t) => { if (location.hash === "#" + t) { S.tab = t; S.open = null; draw(true); } else location.hash = t; };
   const go = () => { if (location.hash.slice(1) !== S.tab) history.replaceState(null, "", "#" + S.tab); draw(true); };
-  addEventListener("hashchange", () => { const t = location.hash.slice(1); if (S.me && TABS[t]) { S.tab = t; S.open = null; draw(true); } });
+  addEventListener("hashchange", () => { const t = location.hash.slice(1); if (S.me && TABS[t] && (!L || t !== "reports" || S.mod)) { S.tab = t; S.open = null; draw(true); } });
   draw();
+  if (!L) return;
+  // Real version: stay signed in after a refresh, and look for new messages every few seconds while the page is open
+  const latest = () => JSON.stringify([S.posts, S.people, S.requests, S.messages, S.reports]);
+  (async () => { try { if (!(await L.back())) return; await L.sync(S); if (S.me) { const t = location.hash.slice(1); S.tab = TABS[t] && (t !== "reports" || S.mod) ? t : "posts"; go(); } else { S.email = L.mail(); S.uni = await university(S.email); S.step = "profile"; draw(true); } } catch (e) { say(e.message); } })();
+  setInterval(async () => {
+    if (!S.me || busy || document.hidden) return; const run = S, was = latest(), n = S.messages.length; busy = true;
+    try { await L.sync(S); if (S === run && latest() !== was) { const m = S.messages[S.messages.length - 1]; if (S.messages.length > n && m.from !== 0 && S.tab !== "messages") S.fresh = m.r; quietly(); } } catch (e) { if (e.out) { S = empty(); draw(true); say(e.message); } } finally { busy = false; }
+  }, 8000);
 })();
