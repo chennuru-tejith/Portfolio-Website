@@ -20,12 +20,12 @@
   // The checks, worded as jobs to do
   const TODO = { A1: "Let AI search crawlers in", A2: "Put your key content in the HTML", B1: "Describe yourself the same way everywhere", C1: "Answer the questions people ask", C2: "Say what it is in the first sentence", C3: "State your key figures plainly", C4: "Show a recent update date", C5: "Add quotations, statistics and sources", indexable: "Let search engines list the page", https: "Turn on HTTPS", sitemap: "Add a sitemap", canonical: "Set the main address", title: "Improve the page title", description: "Improve the description", h1: "Use one clear main heading", headings: "Add section headings", mobile: "Set the page up for phones", alt: "Describe the images", internal: "Link to more of your own pages", share: "Add a share title and image", lang: "State the language" };
 
-  async function ask(address) {
+  async function ask(address, html) {
     let r;
-    try { r = await fetch("/api/geo-check?url=" + encodeURIComponent(address)); } catch { throw new Error("The checker couldn't be reached. Check your connection and try again."); }
+    try { r = await (html ? fetch("/api/geo-check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: address, html }) }) : fetch("/api/geo-check?url=" + encodeURIComponent(address))); } catch { throw new Error("The checker couldn't be reached. Check your connection and try again."); }
     const data = await r.json().catch(() => null);
     if (!data) throw new Error("The checker isn't answering right now. Try again in a moment.");
-    if (!r.ok) throw new Error(data.error);
+    if (!r.ok) throw Object.assign(new Error(data.error), { code: data.code });
     return data;
   }
 
@@ -112,9 +112,9 @@
     fields.forEach((f) => f.removeAttribute("aria-invalid"));
     if (!main) { fields[0].setAttribute("aria-invalid", "true"); fields[0].focus(); return say("Enter a website address, such as example.com.", true); }
     busy = true; button.disabled = true; report.hidden = true; say(rivals.length ? `Reading ${rivals.length + 1} websites. This can take a few seconds.` : `Reading ${main}. This can take a few seconds.`);
-    const [mine, ...others] = await Promise.allSettled([main, ...rivals].map(ask));
+    const [mine, ...others] = await Promise.allSettled([ask(main, $("html").value.trim()), ...rivals.map((x) => ask(x))]);
     busy = false; button.disabled = false;
-    if (mine.status === "rejected") { fields[0].setAttribute("aria-invalid", "true"); return say(mine.reason.message, true); }
+    if (mine.status === "rejected") { if (mine.reason.code === "refused") $("paste").open = true; fields[0].setAttribute("aria-invalid", "true"); return say(mine.reason.message, true); }
     const missed = others.map((o, i) => (o.status === "rejected" ? `${rivals[i]} was left out. ${o.reason.message}` : "")).filter(Boolean);
     say(missed.join(" "), missed.length > 0);
     draw([mine.value, ...others.filter((o) => o.status === "fulfilled").map((o) => o.value)]);

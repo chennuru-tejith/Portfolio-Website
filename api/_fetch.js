@@ -79,7 +79,7 @@ function requestOnce(u, { signal, maxBytes, allowPrivate, accept }) {
   });
 }
 
-async function safeFetch(address, { timeout = 8000, maxBytes = 1500000, allowPrivate = false, accept = "text/html,application/xhtml+xml,*/*;q=0.5" } = {}) {
+async function safeFetch(address, { timeout = 8000, maxBytes = 3000000, allowPrivate = false, accept = "text/html,application/xhtml+xml,*/*;q=0.5" } = {}) {
   const signal = AbortSignal.timeout(timeout);
   let u = new URL(address);
   for (let hop = 0; hop <= 5; hop++) {
