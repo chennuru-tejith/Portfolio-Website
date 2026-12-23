@@ -43,7 +43,7 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - [Free tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/tools.html): everything here that anyone can use
 - [What does the internet say about me?](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html): a self-check of your own pages and of what AI tools say about you
 - [Student tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html): CGPA calculator, internship offer calculator, internship messages, application tracker
-- [Campus Konnect](https://campus-konnect-app.vercel.app/): an app where students with a university email find someone who has already done what they want to do next, such as an exchange, a master's, a startup or an internship, and ask them about it. It starts at O.P. Jindal Global University
+- [Campus Konnect](https://campus-konnect-app.vercel.app/): an app where students with a university email find someone who has already done what they want to do next, such as an exchange, a master's, a startup or an internship, and ask them about it. It is open to students at more than 13,000 universities
 - [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 
 ## Change log

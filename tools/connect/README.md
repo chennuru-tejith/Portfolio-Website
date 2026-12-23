@@ -2,7 +2,7 @@
 
 The idea: what you want to do next, someone has already done, so talk to them. People add what they want to do (`profiles.goals`) and what they've done (`experiences`, one row each, with a `kind`), and `app.js` matches the two by the words they share.
 
-A student network, live at https://campus-konnect-app.vercel.app/ and starting with JGU addresses. (It was called Campus Connect; the old links redirect.)
+A student network, live at https://campus-konnect-app.vercel.app/ and open to anyone with an email address at a listed university. (It was called Campus Connect; the old links redirect.)
 The app lives in `campus/` and has its own Vercel project, `campus-connect`. It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both.
 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
@@ -14,8 +14,8 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 ## Tests
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
 
-## To open another university
-Add it to the `universities` table AND to `OPEN` in `campus/js/api.js`.
+## To add a missing university
+Add it to `universities.csv`, `campus/data/universities.json` and the live `universities` table. The page uses the JSON to give a helpful answer; the database makes the real decision.
 
 ## To switch on the human check
 1. Make a free Cloudflare Turnstile widget for the site's address. It gives a site key (public) and a secret key.

@@ -1,4 +1,4 @@
-"""Builds the list of university email domains, for Supabase (universities.csv).
+"""Builds the list of university email domains, for Supabase (universities.csv) and the app (campus/data/universities.json).
 
     git clone --depth 1 https://github.com/Hipo/university-domains-list
     git clone --depth 1 https://github.com/JetBrains/swot
@@ -41,6 +41,7 @@ for path, _, files in os.walk(root):
 out = {d: v for d, v in out.items() if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", d) and not re.fullmatch(r"(ac|edu|com|org|net|co|sch|gov)\.[a-z]{2}", d)}
 lands = sorted({v[1] for v in out.values()}); tree = defaultdict(lambda: defaultdict(list))
 for d, (n, l) in sorted(out.items()): tree[l][n].append(d)
+json.dump({l: {n: " ".join(ds) for n, ds in sorted(tree[l].items())} for l in lands}, open(os.path.join(here, "..", "..", "campus", "data", "universities.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 with open(os.path.join(here, "universities.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["domain", "name", "country"]); w.writerows([d, *v] for d, v in sorted(out.items()))
 print(len(out), "domains,", sum(len(v) for v in tree.values()), "universities,", len(lands), "countries;", len(out) - base, "added from swot;", len(dropped), "dropped")

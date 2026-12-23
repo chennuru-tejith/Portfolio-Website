@@ -2,8 +2,9 @@
 // What each person can read or change is decided by the rules in tools/connect/schema.sql and social.sql, not here.
 (function () {
   const BASE = "https://ykvkrnykllnjumqtkksq.supabase.co", KEY = "sb_publishable_snjdqwSbLcRcaTs2j-5xkQ_FsM0bqhV", STORE = "campus-konnect-session";
-  // Universities that are open. To open another, add it here AND to the universities table.
-  const OPEN = { "jgu.edu.in": "O.P. Jindal Global University" };
+  // Which university an address belongs to. The database checks this again with its own copy of the list.
+  let list; const load = () => (list = list || fetch("/data/universities.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const m = new Map(); for (const unis of Object.values(d)) for (const [name, domains] of Object.entries(unis)) for (const x of domains.split(" ")) m.set(x, name); return m; }).catch(() => { list = null; throw new Error("The university list didn't load. Check your connection and try again."); }));
+  async function university(mail) { const m = await load(); for (let d = mail.split("@")[1] || ""; d.includes("."); d = d.slice(d.indexOf(".") + 1)) if (m.has(d)) return m.get(d); return null; }
   // The "are you human?" check (Cloudflare Turnstile). Empty means off. To turn it on, paste the public site key here
   // AND put the secret key in Supabase > Authentication > Attack Protection. Both, or nobody can sign in.
   const HUMAN = "";
@@ -65,7 +66,7 @@
 
   window.KONNECT = {
     human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
-    university: (mail) => { const d = mail.split("@")[1] || ""; for (const k in OPEN) if (d === k || d.endsWith("." + k)) return OPEN[k]; return null; }, open: Object.values(OPEN),
+    university,
     async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); },
     verify: async (mail, code) => signed(await call("/auth/v1/verify", "POST", { type: "email", email: mail, token: code })),
     async back() { try { me = JSON.parse(localStorage.getItem(STORE)); } catch {} if (!me || !me.refresh) { me = null; return false; } await token(); return true; },

@@ -1,7 +1,7 @@
 {
   "name": "Campus Konnect",
   "short_name": "Konnect",
-  "description": "What you want to do next, someone has already done. Find them at your university and ask how it really went.",
+  "description": "What you want to do next, someone has already done. Find them and ask how it really went.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
