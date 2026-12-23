@@ -184,7 +184,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [India AI-Readiness Index](${abs("ai-index.html")}): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
 - [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
-- [Student tools](${abs("students.html")}): CGPA calculator, internship messages, application tracker
+- [Student tools](${abs("students.html")}): CGPA calculator, internship offer calculator, internship messages, application tracker
 - [Campus Connect](${abs("connect.html")}): a demo of a student network for anyone with a university email. Every person and post in it is made up
 - [CV (PDF)](${abs(P.cv)})
 

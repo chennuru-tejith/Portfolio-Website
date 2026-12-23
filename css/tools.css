@@ -31,3 +31,8 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; } .two-up .big { margin-top: 6px; } .two-up p { margin: 0; color: var(--ink-2); } .two-up .big { color: var(--ink); }
 @media (max-width: 760px) { .four, .two-up { grid-template-columns: 1fr 1fr; } .two-up { gap: 20px; } .q { align-items: flex-start; } }
 @media (max-width: 480px) { .two-up { grid-template-columns: 1fr; } }
+
+/* Is this internship worth it? */
+.offers.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } .offers:not(.duo) { max-width: 620px; } .offers fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .offers legend { padding: 0; margin-bottom: 12px; font-size: 20px; } .offers .pair { align-items: end; } .offers label.own input { height: 20px; width: 20px; } .offers .own { color: var(--ink-2); } .cur { width: 120px; } #worthOut { margin: 24px 0; }
+.worth p { color: var(--ink-2); margin: 0 0 8px; } .worth .big { color: var(--ink); margin: 6px 0 4px; } .worth .err { color: var(--bad); } .worth ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); } .worth li { margin-bottom: 4px; }
+@media (max-width: 760px) { .offers.duo { grid-template-columns: minmax(0, 1fr); gap: 36px 0; } }

@@ -2,7 +2,7 @@
 
 > Chennuru Tejith is an Indian business student pursuing an integrated BBA (Hons.) + MBA at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), from Hyderabad, with experience as Operations Intern at Round Table India, Project Management Intern at Dr. Reddy's Laboratories Ltd. and Finance Intern at Ion Exchange India Ltd.
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Short bio (about 25 words)
 Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University with internships in operations, project management and finance, now writing a research paper on GEO.
@@ -42,7 +42,7 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - [India AI-Readiness Index](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
 - [Free tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/tools.html): everything here that anyone can use
 - [What does the internet say about me?](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html): a self-check of your own pages and of what AI tools say about you
-- [Student tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html): CGPA calculator, internship messages, application tracker
+- [Student tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html): CGPA calculator, internship offer calculator, internship messages, application tracker
 - [Campus Connect](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/connect.html): a demo of a student network for anyone with a university email. Every person and post in it is made up
 - [CV (PDF)](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/Chennuru_Tejith_CV.pdf)
 
