@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -111,3 +111,11 @@ test("three reports hide a comment, and a moderator decides", async () => {
   const r = (await as(9, "select id from reports where kind='comment' limit 1"))[0].id; await as(9, "select moderate($1,'dismiss')", [r]); assert.equal(await seen(), 1); await as(9, "select moderate($1,'hide')", [r]); assert.equal(await seen(), 0); await no(as(50, "update comments set hidden=false"), /permission/);
 });
 test("deleting an account takes likes, comments, history and alerts with it", async () => { await as(55, "select delete_me()"); for (const [t, c] of [["experiences", "member"], ["comments", "author"], ["notices", "actor"], ["reactions", "member"]]) assert.equal((await db.query(`select 1 from ${t} where ${c}=$1`, [id(55)])).rows.length, 0, t); });
+
+// ---------- part 3: paths.sql ----------
+test("what people have done and want to do", async () => {
+  await as(56, "insert into experiences (kind,org,role,note) values ('exchange','Sciences Po','One semester',$1)", ["x".repeat(600)]); await no(as(56, "insert into experiences (kind,org,role) values ('bragging','Acme','Boss')"), /check/); await no(as(56, "insert into experiences (kind,org,role,note) values ('exam','CFA','Level 1',$1)", ["x".repeat(601)]), /check/);
+  await as(56, "update profiles set goals='Study in Paris' where id=$1", [id(56)]); await no(as(56, "update profiles set goals=$1 where id=$2", ["x".repeat(201), id(56)]), /check/); await as(54, "update profiles set goals='Hacked' where id=$1", [id(56)]);
+  assert.equal((await as(54, "select goals from profiles where id=$1", [id(56)]))[0].goals, "Study in Paris"); await as(54, "insert into posts (kind,title,body) values ('story','How I did it','Some body text')"); await no(as(54, "insert into posts (kind,title,body) values ('advert','Buy my course','Some body text')"), /check/);
+  await as(54, "select report('profile',$1,'made it up')", [id(56)]); assert.match((await as(9, "select copy from reports where kind='profile' and about=$1", [id(56)]))[0].copy, /Study in Paris\nOne semester, Sciences Po/);
+});

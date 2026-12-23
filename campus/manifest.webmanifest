@@ -1,7 +1,7 @@
 {
   "name": "Campus Konnect",
   "short_name": "Konnect",
-  "description": "Find someone at your university who has already interned there, and ask. Share internships, projects and study groups.",
+  "description": "What you want to do next, someone has already done. Find them at your university and ask how it really went.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

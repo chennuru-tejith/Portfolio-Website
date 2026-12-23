@@ -1,12 +1,14 @@
 # Campus Konnect
 
+The idea: what you want to do next, someone has already done, so talk to them. People add what they want to do (`profiles.goals`) and what they've done (`experiences`, one row each, with a `kind`), and `app.js` matches the two by the words they share.
+
 A student network, live at https://campus-konnect-app.vercel.app/ and starting with JGU addresses. (It was called Campus Connect; the old links redirect.)
 The app lives in `campus/` and has its own Vercel project, `campus-connect`. It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both.
 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`: every rule, enforced in the database. Both are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`: every rule, enforced in the database. All three are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Tests
