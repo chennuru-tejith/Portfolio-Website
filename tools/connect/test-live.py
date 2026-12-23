@@ -1,7 +1,7 @@
-# Three people use connect-beta.html against fake-server.mjs. Start tools/dev-server.js and fake-server.mjs first. Needs Playwright and Chrome.
+# Three people use beta.html against fake-server.mjs. Start tools/connect/serve.mjs and fake-server.mjs first. Needs Playwright and Chrome.
 import asyncio, urllib.request, json
 from playwright.async_api import async_playwright as P
-U="http://localhost:5173/connect-beta.html"; F="http://localhost:5199"
+U="http://localhost:5173/beta.html"; F="http://localhost:5199"
 def sql(q): return json.loads(urllib.request.urlopen(urllib.request.Request(F+"/sql",json.dumps({"q":q}).encode())).read() or "[]")
 async def main():
   async with P() as p:

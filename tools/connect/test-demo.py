@@ -1,7 +1,7 @@
-# Walks through the demo, connect.html, on desktop and phone. Start tools/dev-server.js first.
+# Walks through the demo, index.html, on desktop and phone. Start tools/connect/serve.mjs first.
 import asyncio
 from playwright.async_api import async_playwright as P
-U="http://localhost:5173/connect.html"
+U="http://localhost:5173/index.html"
 async def main():
   async with P() as p:
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")

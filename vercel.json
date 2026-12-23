@@ -2,6 +2,38 @@
   "buildCommand": "node build.js",
   "outputDirectory": ".",
   "framework": null,
+  "redirects": [
+    {
+      "source": "/connect",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/connect.html",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/connect-beta",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/beta.html",
+      "permanent": false
+    },
+    {
+      "source": "/connect-beta.html",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/beta.html",
+      "permanent": false
+    },
+    {
+      "source": "/campus",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/campus/(.*)",
+      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -33,24 +65,11 @@
       ]
     },
     {
-      "source": "/((?!admin|connect-beta).*)",
+      "source": "/((?!admin).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
-        }
-      ]
-    },
-    {
-      "source": "/connect-beta(.*)",
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ykvkrnykllnjumqtkksq.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
         }
       ]
     },

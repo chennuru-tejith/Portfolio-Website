@@ -18,7 +18,7 @@ for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D
 const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|ai-index|about-me|connect|connect-live)\.js|css\/(?:admin|tools|connect)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|ai-index|about-me)\.js|css\/(?:admin|tools)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -185,7 +185,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
 - [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
 - [Student tools](${abs("students.html")}): CGPA calculator, internship offer calculator, internship messages, application tracker
-- [Campus Connect](${abs("connect.html")}): a demo of a student network for anyone with a university email. Every person and post in it is made up
+- [Campus Connect](https://campus-connect-xi-ivory.vercel.app/): a demo of a student network for anyone with a university email. Every person and post in it is made up
 - [CV (PDF)](${abs(P.cv)})
 
 ## Change log
@@ -363,7 +363,7 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
   fs.writeFileSync("ai-index.html", restamp(page));
 }
-for (const f of ["tools.html", "students.html", "about-me.html", "connect.html", "connect-beta.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+for (const f of ["tools.html", "students.html", "about-me.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
 
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {

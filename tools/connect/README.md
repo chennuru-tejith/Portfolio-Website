@@ -1,15 +1,31 @@
 # Campus Connect
 
-`connect.html` is a demo: made-up people, nothing sent or saved. `schema.sql` holds the real rules, and `test-schema.mjs` tries to break them. `make-universities.py` builds the list of university addresses.
+The site lives in `campus/` and has its own Vercel project, `campus-connect`: https://campus-connect-xi-ivory.vercel.app/
+It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both. The portfolio's old `connect.html` and `connect-beta.html` links redirect to the new site.
 
-`connect-beta.html` is the private test page. It uses the same screens with the real Supabase project (`js/connect-live.js`), and only JGU addresses are open.
+- `campus/index.html` is the demo: made-up people, nothing sent or saved.
+- `campus/beta.html` is the private test page. It uses the same screens with the real Supabase project (`campus/js/connect-live.js`), and only JGU addresses are open.
+- `campus/rules.html` and `campus/privacy.html` are drafts. If the site starts keeping something new about people, change the privacy page too.
+- `campus/vercel.json` holds the security rules for the pages.
 
-## Before real sign-in opens
-1. Get advice on privacy law. Members in India, the EU, the UK and elsewhere each have rights over their data. Start with one or two universities, ask each whether students may run this, and agree on two or three moderators at each.
-2. Create a Supabase project. Run `schema.sql` in the SQL Editor, then import `universities.csv` into `universities`.
-3. Authentication > Hooks > Before User Created: choose `public.only_universities`.
-4. Connect an email sender on a domain you own, and put the code (`{{ .Token }}`) in both the **Confirm signup** and **Magic Link** email templates.
-5. Connect `js/connect.js` to the project and test it with real inboxes at two universities. Only the public (anon) key goes in the page, never the service key.
-6. Host it on its own address. The admin page keeps a GitHub key in the browser, so an app where strangers type should not share its address.
-7. Publish a privacy notice: what is kept, who can see it, how to delete it, and whom to contact.
-8. Invite about 30 people first.
+## Tests
+`schema.sql` holds the real rules, and `test-schema.mjs` tries to break them. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-demo.py`, `test-live.py` and `test-human.py`. `make-universities.py` builds the list of university addresses.
+
+## To open another university
+Add it to the `universities` table AND to the `open` list in `campus/js/connect-live.js`.
+
+## To switch on the human check
+1. Make a free Cloudflare Turnstile widget for the site's address. It gives a site key (public) and a secret key.
+2. Paste the site key into `HUMAN` in `campus/js/connect-live.js` and push.
+3. Put the secret key in Supabase > Authentication > Attack Protection. Never put it in the code.
+
+Do steps 2 and 3 together: with only one of them, nobody can sign in. Then add Cloudflare to the privacy page.
+
+## Before other students join
+1. Supabase > Authentication > Hooks > Before User Created: choose `public.only_universities`.
+2. Put the code (`{{ .Token }}`) in both the **Confirm signup** and **Magic Link** email templates, and connect an email sender on a domain you own.
+3. Switch on the human check.
+4. Get JGU's permission, and two or three moderators.
+5. Have the rules and privacy pages checked, and name a grievance officer.
+6. Move to Supabase Pro before a public launch: the free plan has no backups.
+7. Invite about 30 people first.
