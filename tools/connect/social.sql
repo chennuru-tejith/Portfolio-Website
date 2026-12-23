@@ -1,4 +1,4 @@
--- Campus Konnect, part 2: photos, internship history, likes, comments, saved posts and alerts.
+-- Campazz, part 2: photos, internship history, likes, comments, saved posts and alerts.
 -- Run once, after schema.sql. Same idea: every rule is enforced here, not in the web page.
 
 -- ---------- new columns ----------

@@ -1,15 +1,23 @@
-# Campus Konnect
+# Campazz
+
+Campus + compass. Always write it as Campazz, and never with a "u".
 
 The idea: what you want to do next, someone has already done, so talk to them. People add what they want to do (`profiles.goals`) and what they've done (`experiences`, one row each, with a `kind`), and `app.js` matches the two by the words they share.
 
-A student network, live at https://campus-konnect-app.vercel.app/ and open to anyone with an email address at a listed university. (It was called Campus Connect; the old links redirect.)
+A student network, live at https://campazz.vercel.app/ and open to anyone with an email address at a listed university. (It was called Campus Connect, then Campus Konnect; the old links redirect.)
 The app lives in `campus/` and has its own Vercel project, `campus-connect`. It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both.
 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`: every rule, enforced in the database. All three are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`: every rule, enforced in the database. All four are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
+
+## Is it real?
+- `confirmations`: someone can confirm another person's work, startup, club or research only if they list the same place (`app.place` ignores "Pvt Ltd" and anything after a comma; `place` in `app.js` must match it) for a time that overlaps. If they remove their own entry, their confirmation stops counting.
+- This can still be cheated by two friends who invent the same company. That's why the app shows who confirmed, and never says "verified" or "fake".
+- `reviews` are the reality checks. Nobody reads that table directly: `reality()` hands them out and leaves out the name, role and exact date of unnamed ones. Never add anything there that could give a writer away.
+- Not built yet: a "company email checked" label. It needs the email sender first.
 
 ## Tests
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.

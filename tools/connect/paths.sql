@@ -1,4 +1,4 @@
--- Campus Konnect, part 3: what people have done, and what they want to do. Run once, after social.sql.
+-- Campazz, part 3: what people have done, and what they want to do. Run once, after social.sql.
 -- "experiences" now holds any path someone has been down, not only jobs.
 alter table public.experiences add column kind text not null default 'work' check (kind in ('work', 'study', 'exchange', 'startup', 'exam', 'competition', 'research', 'club', 'other')),
   drop constraint experiences_note_check, add constraint experiences_note_check check (char_length(note) <= 600);

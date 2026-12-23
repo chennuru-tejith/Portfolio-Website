@@ -12,7 +12,18 @@
           "value": "campus-connect-xi-ivory.vercel.app"
         }
       ],
-      "destination": "https://campus-konnect-app.vercel.app/$1",
+      "destination": "https://campazz.vercel.app/$1",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "campus-konnect-app.vercel.app"
+        }
+      ],
+      "destination": "https://campazz.vercel.app/$1",
       "permanent": false
     },
     {

@@ -1,7 +1,7 @@
-// Campus Konnect: talks to the Supabase project. The key below is the public one, made to sit in web pages.
-// What each person can read or change is decided by the rules in tools/connect/schema.sql and social.sql, not here.
+// Campazz: talks to the Supabase project. The key below is the public one, made to sit in web pages.
+// What each person can read or change is decided by the rules in tools/connect/the .sql files, not here.
 (function () {
-  const BASE = "https://ykvkrnykllnjumqtkksq.supabase.co", KEY = "sb_publishable_snjdqwSbLcRcaTs2j-5xkQ_FsM0bqhV", STORE = "campus-konnect-session";
+  const BASE = "https://ykvkrnykllnjumqtkksq.supabase.co", KEY = "sb_publishable_snjdqwSbLcRcaTs2j-5xkQ_FsM0bqhV", STORE = "campazz-session";
   // Which university an address belongs to. The database checks this again with its own copy of the list.
   let list; const load = () => (list = list || fetch("/data/universities.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const m = new Map(); for (const unis of Object.values(d)) for (const [name, domains] of Object.entries(unis)) for (const x of domains.split(" ")) m.set(x, name); return m; }).catch(() => { list = null; throw new Error("The university list didn't load. Check your connection and try again."); }));
   async function university(mail) { const m = await load(); for (let d = mail.split("@")[1] || ""; d.includes("."); d = d.slice(d.indexOf(".") + 1)) if (m.has(d)) return m.get(d); return null; }
@@ -64,7 +64,7 @@
   async function upload(blob) { const path = `${me.id}/${crypto.randomUUID()}.jpg`; await authed("/storage/v1/object/photos/" + path, "POST", blob, "image/jpeg"); return path; }
   const erase = (paths) => (paths.length ? authed("/storage/v1/object/photos", "DELETE", { prefixes: paths }) : null);
 
-  window.KONNECT = {
+  window.CAMPAZZ = {
     human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
     university,
     async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); },
@@ -74,6 +74,8 @@
 
     join: (p) => db("profiles", "POST", { id: me.id, adult: true, ...p }), save: (p) => db("profiles?id=eq." + me.id, "PATCH", p),
     addWork: (x) => db("experiences", "POST", x), dropWork: (n) => db("experiences?id=eq." + n, "DELETE"),
+    confirm: (n) => db("confirmations", "POST", { experience: n }), unconfirm: (n) => db(`confirmations?experience=eq.${n}&member=eq.${me.id}`, "DELETE"), askConfirm: (n, who) => rpc("ask_confirm", { exp: n, who }),
+    review: (x) => db("reviews", "POST", x), unreview: (n) => db("reviews?id=eq." + n, "DELETE"),
     post: (p) => db("posts", "POST", { ...p, closes: p.closes || null }), unpost: (n) => db("posts?id=eq." + n, "DELETE"),
     like: (n, on) => (on ? db("reactions", "POST", { post: n }) : db(`reactions?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
     keep: (n, on) => (on ? db("saves", "POST", { post: n }) : db(`saves?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
@@ -88,9 +90,9 @@
 
     // Everything the signed-in person can see
     async load() {
-      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100)]);
+      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality")]);
       if (!me) throw ended(); const mine = people.find((p) => p.id === me.id); if (mine && mine.suspended) throw ended("This account is suspended. To appeal, use the contact link on the Rules page.");
-      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices };
+      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality };
     },
     // Every few seconds: only what's new
     async peek(D) {

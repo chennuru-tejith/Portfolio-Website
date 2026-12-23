@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -119,3 +119,42 @@ test("what people have done and want to do", async () => {
   assert.equal((await as(54, "select goals from profiles where id=$1", [id(56)]))[0].goals, "Study in Paris"); await as(54, "insert into posts (kind,title,body) values ('story','How I did it','Some body text')"); await no(as(54, "insert into posts (kind,title,body) values ('advert','Buy my course','Some body text')"), /check/);
   await as(54, "select report('profile',$1,'made it up')", [id(56)]); assert.match((await as(9, "select copy from reports where kind='profile' and about=$1", [id(56)]))[0].copy, /Study in Paris\nOne semester, Sciences Po/);
 });
+
+// ---------- part 4: proof.sql. Persons 70 to 75 at JGU, 76 in Manchester. ----------
+for (const n of [70, 71, 72, 73, 74, 75]) { await user(n, `v${n}@jgu.edu.in`); await join(n); } await user(76, "v76@manchester.ac.uk"); await join(76);
+const job = async (n, org, from, to, kind = "work", role = "Finance intern") => { await as(n, "insert into experiences (kind,org,role,started,ended) values ($1,$2,$3,$4,$5)", [kind, org, role, from, to]); return (await db.query("select max(id)::int id from experiences")).rows[0].id; };
+const vouch = (n, e) => as(n, "insert into confirmations (experience) values ($1)", [e]), proofOf = async (n, e) => (await as(n, "select * from proofs()")).find((x) => Number(x.experience) === e);
+let mineJob;
+test("only someone who was there at the same time can confirm it", async () => {
+  mineJob = await job(70, "Acme Bank Pvt. Ltd., Gurugram", "2026-05-01", "2026-07-01"); await job(71, "acme bank", "2026-07-01", null); await job(72, "Acme Bank", "2025-01-01", "2025-03-01"); await job(73, "Other Bank", "2026-05-01", "2026-07-01"); await job(75, "Acme Bank", null, null);
+  for (const n of [70, 72, 73, 74, 75]) await no(vouch(n, mineJob), /row-level/); await no(as(71, "insert into confirmations (experience,member) values ($1,$2)", [mineJob, id(72)]), /permission/);
+  assert.equal((await proofOf(74, mineJob)).n, 0); assert.deepEqual((await proofOf(70, mineJob)).could, [id(71)]); assert.deepEqual((await proofOf(74, mineJob)).could, [], "only the owner sees who could confirm"); assert.equal((await proofOf(71, mineJob)).can, true); assert.equal((await proofOf(72, mineJob)).can, false);
+  await vouch(71, mineJob); await no(vouch(71, mineJob), /unique/); const p = await proofOf(74, mineJob); assert.equal(p.n, 1); assert.deepEqual(p.who, [id(71)]); assert.equal(p.mine, false); assert.deepEqual((await proofOf(70, mineJob)).could, []);
+  await no(as(70, "update experiences set role='CEO'"), /permission/); await no(job(70, "Acme", "2026-05-02", null), /check/); await no(job(70, "Acme", "2026-05-01", "2026-04-01"), /check/);
+});
+test("asking for a confirmation alerts the right person once", async () => {
+  const e = await job(70, "Fest Club", "2026-01-01", null, "club"); await job(74, "Fest Club", "2026-02-01", null, "club"); await no(as(70, "select ask_confirm($1,$2)", [e, id(73)]), /Not allowed/); await no(as(74, "select ask_confirm($1,$2)", [e, id(74)]), /Not allowed/);
+  await as(70, "select ask_confirm($1,$2)", [e, id(74)]); await as(70, "select ask_confirm($1,$2)", [e, id(74)]); assert.equal(await count(74, "select 1 from notices where kind='vouch'"), 1); assert.equal(await count(70, "select 1 from notices where kind='proof'"), 1);
+  await as(74, "insert into blocks (blocked) values ($1)", [id(70)]); await no(vouch(74, e), /row-level/); await no(as(70, "select ask_confirm($1,$2)", [e, id(74)]), /Not allowed/); await as(74, "delete from blocks");
+});
+test("a confirmation stops counting when the person removes the job, or is suspended, and hidden people aren't named", async () => {
+  await as(71, "update profiles set audience='campus' where id=$1", [id(71)]); const p = await proofOf(76, mineJob); assert.equal(p.n, 1); assert.deepEqual(p.who, []); await as(71, "update profiles set audience='world' where id=$1", [id(71)]);
+  await db.query("update profiles set suspended=true where id=$1", [id(71)]); assert.equal((await proofOf(74, mineJob)).n, 0); await db.query("update profiles set suspended=false where id=$1", [id(71)]); assert.equal((await proofOf(74, mineJob)).n, 1);
+  await as(71, "delete from experiences"); assert.equal((await proofOf(74, mineJob)).n, 0); await job(71, "Acme Bank", "2026-06-01", null); assert.equal((await proofOf(74, mineJob)).n, 1); await as(71, "delete from confirmations"); assert.equal((await proofOf(74, mineJob)).n, 0);
+});
+const review = (n, e, anon = true, did = "Mostly data entry, and one good project.") => as(n, "insert into reviews (experience,paid,matched,again,did,anon) values ($1,'unpaid','partly',false,$2,$3)", [e, did, anon]);
+test("reality checks: only your own job, and an unnamed one stays unnamed", async () => {
+  await no(review(71, mineJob), /row-level/); await no(review(70, mineJob, true, "bad"), /check/); const later = await job(70, "Future Co", "2999-01-01", null); await no(review(70, later), /row-level/); const club = (await as(70, "select id from experiences where kind='club'"))[0].id; await no(review(70, club), /row-level/);
+  await review(70, mineJob); await no(review(70, mineJob), /unique/); const seen = async (n) => (await as(n, "select * from reality()")).find((x) => x.place === "acmebank"); const r = await seen(74);
+  assert.equal(r.author, null); assert.equal(r.role, ""); assert.equal(r.experience, null); assert.equal(r.mine, false); assert.equal(r.org, "Acme Bank Pvt. Ltd."); assert.equal((await seen(70)).mine, true); assert.equal(await count(74, "select 1 from reviews"), 0); assert.equal(await count(9, "select 1 from reviews"), 0);
+  await as(70, "insert into blocks (blocked) values ($1)", [id(74)]); assert.ok(await seen(74), "vanishing would give the writer away"); await as(70, "delete from blocks");
+  const e = await job(76, "Globex", "2026-05-01", null); await review(76, e, false); const g = async (n) => (await as(n, "select * from reality()")).find((x) => x.place === "globex"); assert.equal((await g(74)).author, id(76)); assert.equal((await g(74)).role, "Finance intern");
+  await as(76, "update profiles set audience='campus' where id=$1", [id(76)]); assert.equal((await g(74)).author, null); assert.equal((await g(74)).role, ""); await as(76, "insert into blocks (blocked) values ($1)", [id(74)]); assert.equal(await g(74), undefined);
+  await no(as(null, "select * from reality()", [], "anon"), /permission/); await no(as(20, "select * from proofs()").then((x) => { if (!x.length) throw new Error("nothing"); }), /nothing/); assert.equal(await count(20, "select * from reality()"), 0);
+});
+test("reported reality checks hide after three, and the writer isn't told apart", async () => {
+  const r = String((await as(74, "select id from reality() where place='acmebank'"))[0].id); await no(as(70, "select report('review',$1,'my own one')", [r]), /Not allowed/); for (const n of [72, 73, 74]) await as(n, "select report('review',$1,'not true')", [r]); assert.equal(await count(75, "select 1 from reality() where place='acmebank'"), 0);
+  const m = (await as(9, "select id, copy from reports where kind='review' limit 1"))[0]; assert.match(m.copy, /data entry/); await as(9, "select moderate($1,'dismiss')", [m.id]); assert.equal(await count(75, "select 1 from reality() where place='acmebank'"), 1);
+});
+test("company names match however they're typed", async () => { for (const [a, b] of [["Tata Consultancy Services Ltd", "tata consultancy services"], ["J.P. Morgan, Mumbai", "JP Morgan"], ["The Company", "the"]]) assert.equal((await db.query("select app.place($1) = app.place($2) same", [a, b])).rows[0].same, true, a); assert.equal((await db.query("select app.place('Cocoon Labs') p")).rows[0].p, "cocoonlabs"); });
+test("deleting an account takes confirmations and reality checks with it", async () => { await vouch(71, mineJob); await as(70, "select delete_me()"); for (const t of ["reviews", "experiences"]) assert.equal((await db.query(`select 1 from ${t} where member=$1`, [id(70)])).rows.length, 0, t); assert.equal((await db.query("select 1 from confirmations where experience=$1", [mineJob])).rows.length, 0); });
