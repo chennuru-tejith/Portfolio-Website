@@ -1,22 +1,23 @@
-# Campus Connect
+# Campus Konnect
 
-The site lives in `campus/` and has its own Vercel project, `campus-connect`: https://campus-connect-xi-ivory.vercel.app/
-It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both. The portfolio's old `connect.html` and `connect-beta.html` links redirect to the new site.
+A student network, live at https://campus-konnect-app.vercel.app/ and starting with JGU addresses. (It was called Campus Connect; the old links redirect.)
+The app lives in `campus/` and has its own Vercel project, `campus-connect`. It shares this repository with the portfolio but not its address, because the portfolio's admin page can keep a GitHub key in the browser. Pushing to `main` publishes both.
 
-- `campus/index.html` is the demo: made-up people, nothing sent or saved.
-- `campus/beta.html` is the private test page. It uses the same screens with the real Supabase project (`campus/js/connect-live.js`), and only JGU addresses are open.
-- `campus/rules.html` and `campus/privacy.html` are drafts. If the site starts keeping something new about people, change the privacy page too.
-- `campus/vercel.json` holds the security rules for the pages.
+- `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
+- `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
+- `campus/vercel.json`: security rules and redirects.
+- `schema.sql`, then `social.sql`: every rule, enforced in the database. Both are already applied to the live project.
+- There are no made-up people or posts in the app. Don't add any.
 
 ## Tests
-`schema.sql` holds the real rules, and `test-schema.mjs` tries to break them. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-demo.py`, `test-live.py` and `test-human.py`. `make-universities.py` builds the list of university addresses.
+`test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
 
 ## To open another university
-Add it to the `universities` table AND to the `open` list in `campus/js/connect-live.js`.
+Add it to the `universities` table AND to `OPEN` in `campus/js/api.js`.
 
 ## To switch on the human check
 1. Make a free Cloudflare Turnstile widget for the site's address. It gives a site key (public) and a secret key.
-2. Paste the site key into `HUMAN` in `campus/js/connect-live.js` and push.
+2. Paste the site key into `HUMAN` in `campus/js/api.js` and push.
 3. Put the secret key in Supabase > Authentication > Attack Protection. Never put it in the code.
 
 Do steps 2 and 3 together: with only one of them, nobody can sign in. Then add Cloudflare to the privacy page.

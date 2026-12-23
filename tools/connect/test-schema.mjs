@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-await db.exec(fs.readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -39,7 +39,7 @@ test("the sign-up hook refuses other addresses", async () => {
   await no(as(1, "select only_universities('{}'::jsonb)"));
 });
 test("a password sign-in gets nothing, only an emailed code does", async () => { await db.query("select set_config('test.amr','password',false)"); try { assert.equal((await as(2, "select * from posts")).length, 0); assert.equal((await as(2, "select * from profiles")).length, 1); await no(ask(2, 6), /row-level/); } finally { await db.query("select set_config('test.amr','',false)"); } });
-test("visitors and non-members see nothing", async () => { for (const t of ["profiles", "posts", "requests", "messages", "reports", "blocks", "moderators"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } });
+test("visitors and non-members see nothing", async () => { for (const t of ["profiles", "posts", "requests", "messages", "reports", "blocks", "moderators", "experiences", "reactions", "saves", "comments", "notices"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } });
 test("nobody can promote, unsuspend or impersonate", async () => {
   await no(as(1, "update profiles set suspended=false"), /permission/); await no(as(1, "insert into moderators values ($1)", [id(1)]), /permission/); await no(as(1, "insert into posts (author,kind,title,body) values ($1,'question','Hello there','Some body text')", [id(2)]), /permission/);
   await as(1, "update profiles set name='Hacked' where id=$1", [id(2)]); assert.equal((await as(2, "select name from profiles where id=$1", [id(2)]))[0].name, "Person 2");
@@ -75,3 +75,39 @@ test("a suspended person is out and can't rejoin", async () => {
 });
 test("daily limits hold", async () => { for (let i = 0; i < 5; i++) await as(6, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')"); await no(as(6, "insert into posts (kind,title,body) values ('question','Hello there','Some body text')"), /limit/); });
 test("deleting an account removes everything", async () => { await as(1, "select delete_me()"); const c = async (s) => (await db.query(s, [id(1)])).rows.length; assert.equal(await c("select 1 from auth.users where id=$1"), 0); assert.equal(await c("select 1 from profiles where id=$1"), 0); assert.equal(await c("select 1 from messages where sender=$1"), 0); assert.equal(await c("select 1 from posts where author=$1"), 0); });
+// ---------- part 2: social.sql. Persons 50 to 56 are at JGU, 60 is in Manchester, 9 moderates. ----------
+for (const n of [50, 51, 52, 53, 54, 55, 56]) { await user(n, `s${n}@jgu.edu.in`); await join(n); } await user(60, "s60@manchester.ac.uk"); await join(60);
+const write = (n, audience = "world") => as(n, "insert into posts (kind,title,body,audience) values ('question','A social post','Some body text',$1)", [audience]).then(() => db.query("select max(id)::int id from posts")).then((r) => r.rows[0].id);
+const pic = (n, k = 1) => `${id(n)}/00000000-0000-0000-0000-${String(k).padStart(12, "0")}.jpg`, count = async (n, sql, a = []) => (await as(n, sql, a)).length;
+test("likes, saves and comments only on posts you can see, and only as yourself", async () => {
+  const p = await write(50, "campus"); for (const t of ["reactions", "saves"]) { await as(51, `insert into ${t} (post) values ($1)`, [p]); await no(as(51, `insert into ${t} (post) values ($1)`, [p]), /unique/); await no(as(60, `insert into ${t} (post) values ($1)`, [p]), /row-level/); await no(as(51, `insert into ${t} (post,member) values ($1,$2)`, [p, id(52)]), /permission/); }
+  await as(51, "insert into comments (post,body) values ($1,'Useful, thanks')", [p]); await no(as(60, "insert into comments (post,body) values ($1,'me too')", [p]), /row-level/); assert.equal(await count(60, "select 1 from comments"), 0); assert.equal(await count(52, "select 1 from comments"), 1);
+  await as(52, "delete from comments"); assert.equal(await count(52, "select 1 from comments"), 1); assert.equal(await count(52, "select 1 from saves"), 0, "saves are private");
+  const st = async (n) => (await as(n, "select * from post_stats()")).find((x) => Number(x.post) === p); assert.deepEqual({ ...(await st(51)), post: 0 }, { post: 0, likes: 1, comments: 1, liked: true, saved: true }); assert.equal((await st(52)).liked, false); assert.equal(await st(60), undefined);
+});
+test("alerts reach the right person once, and nobody can write one", async () => {
+  const kinds = async (n) => (await as(n, "select kind from notices order by id")).map((x) => x.kind); assert.deepEqual(await kinds(50), ["like", "comment"]); assert.deepEqual(await kinds(51), []);
+  await as(51, "delete from reactions"); await as(51, "insert into reactions (post) select max(id) from posts"); assert.deepEqual(await kinds(50), ["like", "comment"]);
+  await no(as(51, "insert into notices (member,actor,kind) values ($1,$2,'yes')", [id(50), id(51)]), /permission/); await no(as(50, "update notices set seen=true"), /permission/); await as(51, "select seen_notices()"); assert.equal(await count(50, "select 1 from notices where seen"), 0); await as(50, "select seen_notices()"); assert.equal(await count(50, "select 1 from notices where seen"), 2);
+  const r = await ask(52, 53); await as(53, "select answer_request($1,true)", [r]); assert.deepEqual(await kinds(53), ["ask"]); assert.deepEqual(await kinds(52), ["yes"]); const d = await ask(52, 54); await as(54, "select answer_request($1,false)", [d]); assert.deepEqual(await kinds(52), ["yes"], "a no isn't announced");
+});
+test("a block hides comments and alerts too", async () => { await as(50, "insert into blocks (blocked) values ($1)", [id(51)]); assert.equal(await count(50, "select 1 from comments"), 0); assert.equal(await count(50, "select 1 from notices"), 0); assert.equal(await count(51, "select 1 from posts where author=$1", [id(50)]), 0); await as(50, "delete from blocks"); });
+test("internship history follows the profile", async () => {
+  await as(55, "insert into experiences (org,role,period) values ('Acme','Finance intern','Summer 2026')"); await no(as(55, "insert into experiences (org,role,member) values ('Acme','X intern',$1)", [id(56)]), /permission/); assert.equal(await count(60, "select 1 from experiences"), 1);
+  await as(55, "update profiles set audience='campus' where id=$1", [id(55)]); assert.equal(await count(60, "select 1 from experiences"), 0); assert.equal(await count(56, "select 1 from experiences"), 1); await as(56, "delete from experiences"); assert.equal(await count(56, "select 1 from experiences"), 1);
+  const w = await write(56); await as(55, "insert into comments (post,body) values ($1,'Hello from campus')", [w]); assert.equal(await count(60, "select 1 from profiles where id=$1", [id(55)]), 1, "commenting in public shows who wrote it");
+});
+test("photos open only for people who can see the post or profile", async () => {
+  const add = (n, name) => as(n, "insert into storage.objects (bucket_id,name) values ('photos',$1)", [name]), sees = (n, name) => count(n, "select 1 from storage.objects where name=$1", [name]);
+  await add(50, pic(50)); await no(add(51, pic(50, 2)), /row-level/); await no(add(20, pic(20)), /row-level/); assert.equal(await sees(51, pic(50)), 0, "not posted yet");
+  await as(50, "insert into posts (kind,title,body,audience,photo) values ('club','With a picture','Some body text','campus',$1)", [pic(50)]); assert.equal(await sees(51, pic(50)), 1); assert.equal(await sees(60, pic(50)), 0);
+  await no(as(51, "insert into posts (kind,title,body,photo) values ('club','Stolen picture','Some body text',$1)", [pic(50)]), /check/); await no(as(51, "update profiles set photo=$1 where id=$2", [pic(50), id(51)]), /check/);
+  await as(51, "delete from storage.objects"); assert.equal(await sees(51, pic(50)), 1); await add(52, pic(52)); await as(52, "update profiles set photo=$1 where id=$2", [pic(52), id(52)]); assert.equal(await sees(60, pic(52)), 1);
+});
+test("LinkedIn links go to LinkedIn", async () => { for (const u of ["javascript:alert(1)", "https://evil.com/linkedin.com/in/x", "https://linkedin.com.evil.com/in/x", "http://linkedin.com/in/x"]) await no(as(52, "update profiles set linkedin=$1 where id=$2", [u, id(52)]), /check/); await as(52, "update profiles set linkedin='https://www.linkedin.com/in/someone' where id=$1", [id(52)]); });
+test("three reports hide a comment, and a moderator decides", async () => {
+  const w = await write(53); await as(54, "insert into comments (post,body) values ($1,'Pay me first')", [w]); const c = String((await as(53, "select id from comments where post=$1", [w]))[0].id), seen = () => count(56, "select 1 from comments where id=$1", [c]);
+  await no(as(54, "select report('comment',$1,'my own')", [c]), /Not allowed/); for (const n of [50, 51]) await as(n, "select report('comment',$1,'asks for money')", [c]); assert.equal(await seen(), 1); await as(52, "select report('comment',$1,'asks for money')", [c]); assert.equal(await seen(), 0);
+  const r = (await as(9, "select id from reports where kind='comment' limit 1"))[0].id; await as(9, "select moderate($1,'dismiss')", [r]); assert.equal(await seen(), 1); await as(9, "select moderate($1,'hide')", [r]); assert.equal(await seen(), 0); await no(as(50, "update comments set hidden=false"), /permission/);
+});
+test("deleting an account takes likes, comments, history and alerts with it", async () => { await as(55, "select delete_me()"); for (const [t, c] of [["experiences", "member"], ["comments", "author"], ["notices", "actor"], ["reactions", "member"]]) assert.equal((await db.query(`select 1 from ${t} where ${c}=$1`, [id(55)])).rows.length, 0, t); });

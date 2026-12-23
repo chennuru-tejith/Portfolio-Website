@@ -185,7 +185,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
 - [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
 - [Student tools](${abs("students.html")}): CGPA calculator, internship offer calculator, internship messages, application tracker
-- [Campus Connect](https://campus-connect-xi-ivory.vercel.app/): a demo of a student network for anyone with a university email. Every person and post in it is made up
+- [Campus Konnect](https://campus-konnect-app.vercel.app/): an app where students with a university email find people who have interned somewhere, share internships and find project partners. It starts at O.P. Jindal Global University
 - [CV (PDF)](${abs(P.cv)})
 
 ## Change log

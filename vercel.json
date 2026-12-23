@@ -5,32 +5,32 @@
   "redirects": [
     {
       "source": "/connect",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     },
     {
       "source": "/connect.html",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     },
     {
       "source": "/connect-beta",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/beta.html",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     },
     {
       "source": "/connect-beta.html",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/beta.html",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     },
     {
       "source": "/campus",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     },
     {
       "source": "/campus/(.*)",
-      "destination": "https://campus-connect-xi-ivory.vercel.app/",
+      "destination": "https://campus-konnect-app.vercel.app/",
       "permanent": false
     }
   ],

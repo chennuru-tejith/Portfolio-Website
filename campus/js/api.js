@@ -1,0 +1,101 @@
+// Campus Konnect: talks to the Supabase project. The key below is the public one, made to sit in web pages.
+// What each person can read or change is decided by the rules in tools/connect/schema.sql and social.sql, not here.
+(function () {
+  const BASE = "https://ykvkrnykllnjumqtkksq.supabase.co", KEY = "sb_publishable_snjdqwSbLcRcaTs2j-5xkQ_FsM0bqhV", STORE = "campus-konnect-session";
+  // Universities that are open. To open another, add it here AND to the universities table.
+  const OPEN = { "jgu.edu.in": "O.P. Jindal Global University" };
+  // The "are you human?" check (Cloudflare Turnstile). Empty means off. To turn it on, paste the public site key here
+  // AND put the secret key in Supabase > Authentication > Attack Protection. Both, or nobody can sign in.
+  const HUMAN = "";
+
+  // ---------- human check ----------
+  let box = null, widget = null, proof = "";
+  function human() {
+    if (!HUMAN) return null;
+    proof = ""; widget = null; box = document.createElement("div"); const mine = box;
+    const show = () => { if (box === mine) widget = window.turnstile.render(mine, { sitekey: HUMAN, callback: (t) => { proof = t; }, "expired-callback": () => { proof = ""; }, "error-callback": () => { proof = ""; } }); };
+    if (window.turnstile) requestAnimationFrame(show);
+    else { const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.onload = show; document.head.append(s); }
+    return box;
+  }
+  const recheck = () => { proof = ""; if (widget !== null) window.turnstile.reset(widget); };
+
+  // ---------- requests ----------
+  const WORDS = {
+    over_email_send_rate_limit: "Too many codes were sent in the last hour. Try again later.",
+    email_address_not_authorized: "Sign-ups aren't open to everyone yet. For now, codes go only to the launch team.",
+    otp_expired: "That code is wrong or too old. Check it, or ask for a new one.",
+    captcha_failed: "The human check didn't pass. Try it again.",
+    over_request_rate_limit: "Too many tries. Wait a few minutes.",
+    23505: "You've already done that, or they've already asked you.", 42501: "You can't do that.", 23514: "Something is too short, too long or missing.",
+  };
+  const fail = (d, status) => { const e = new Error(WORDS[d.error_code] || WORDS[d.code] || (d.code === "P0001" && d.message) || d.msg || "That didn't work. Try again."); e.status = status; return e; };
+  async function call(path, method, body, token, raw) {
+    const headers = { apikey: KEY, ...(raw ? { "Content-Type": raw } : { "Content-Type": "application/json", Prefer: "return=minimal" }), ...(token ? { Authorization: "Bearer " + token } : {}) };
+    let r; try { r = await fetch(BASE + path, { method, headers, body: raw ? body : body ? JSON.stringify(body) : undefined }); } catch { throw new Error("No connection. Check your internet and try again."); }
+    const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch {}
+    if (!r.ok) throw fail(d || {}, r.status); return d;
+  }
+
+  // ---------- session ----------
+  let me = null; // { id, mail, access, refresh, until }
+  const keep = () => { try { me ? localStorage.setItem(STORE, JSON.stringify(me)) : localStorage.removeItem(STORE); } catch {} };
+  const signed = (d) => { me = { id: d.user.id, mail: d.user.email, access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000 }; keep(); };
+  const ended = (text) => { me = null; urls.clear(); keep(); const e = new Error(text || "You've been signed out. Sign in again."); e.out = true; return e; };
+  let renewing;
+  async function token() {
+    if (!me) throw ended(); if (me.until - Date.now() > 60000) return me.access;
+    renewing = renewing || call("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: me.refresh }).then(signed).finally(() => { renewing = null; });
+    try { await renewing; } catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) throw ended(); throw e; }
+    return me.access;
+  }
+  const authed = async (path, method, body, raw) => { try { return await call(path, method, body, await token(), raw); } catch (e) { if (e.status === 401) throw ended(); throw e; } };
+  const db = (path, method = "GET", body) => authed("/rest/v1/" + path, method, body), rpc = (name, body = {}) => db("rpc/" + name, "POST", body);
+  const all = (table, order, n = 1000, where = "") => db(`${table}?select=*&order=${order}&limit=${n}${where}`);
+
+  // ---------- photos: private, so each needs a short-lived link ----------
+  const urls = new Map();
+  async function links(paths) {
+    const want = [...new Set(paths)].filter((p) => !(urls.get(p) && urls.get(p).until > Date.now()));
+    if (want.length) for (const x of (await authed("/storage/v1/object/sign/photos", "POST", { expiresIn: 3600, paths: want })) || []) if (x.signedURL) urls.set(x.path, { url: BASE + "/storage/v1" + x.signedURL, until: Date.now() + 3000000 });
+    return (p) => (urls.get(p) || {}).url;
+  }
+  async function upload(blob) { const path = `${me.id}/${crypto.randomUUID()}.jpg`; await authed("/storage/v1/object/photos/" + path, "POST", blob, "image/jpeg"); return path; }
+  const erase = (paths) => (paths.length ? authed("/storage/v1/object/photos", "DELETE", { prefixes: paths }) : null);
+
+  window.KONNECT = {
+    human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
+    university: (mail) => { const d = mail.split("@")[1] || ""; for (const k in OPEN) if (d === k || d.endsWith("." + k)) return OPEN[k]; return null; }, open: Object.values(OPEN),
+    async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); },
+    verify: async (mail, code) => signed(await call("/auth/v1/verify", "POST", { type: "email", email: mail, token: code })),
+    async back() { try { me = JSON.parse(localStorage.getItem(STORE)); } catch {} if (!me || !me.refresh) { me = null; return false; } await token(); return true; },
+    out() { const t = me && me.access; me = null; urls.clear(); keep(); if (t) call("/auth/v1/logout?scope=local", "POST", null, t).catch(() => {}); },
+
+    join: (p) => db("profiles", "POST", { id: me.id, adult: true, ...p }), save: (p) => db("profiles?id=eq." + me.id, "PATCH", p),
+    addWork: (x) => db("experiences", "POST", x), dropWork: (n) => db("experiences?id=eq." + n, "DELETE"),
+    post: (p) => db("posts", "POST", { ...p, closes: p.closes || null }), unpost: (n) => db("posts?id=eq." + n, "DELETE"),
+    like: (n, on) => (on ? db("reactions", "POST", { post: n }) : db(`reactions?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
+    keep: (n, on) => (on ? db("saves", "POST", { post: n }) : db(`saves?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
+    comments: (n) => all("comments", "id", 300, "&post=eq." + n), comment: (n, body) => db("comments", "POST", { post: n, body }), uncomment: (n) => db("comments?id=eq." + n, "DELETE"),
+    ask: (to, note) => db("requests", "POST", { receiver: to, note }), answer: (n, yes) => rpc("answer_request", { request_id: n, yes }), message: (r, body) => db("messages", "POST", { request: r, body }),
+    block: (who) => db("blocks", "POST", { blocked: who }), unblock: () => db("blocks?blocker=eq." + me.id, "DELETE"), seen: () => rpc("seen_notices"),
+    report: (what, target, reason) => rpc("report", { what, target: String(target), reason }), moderate: (n, action) => rpc("moderate", { report_id: n, action }),
+    async leave() {
+      const own = await authed("/storage/v1/object/list/photos", "POST", { prefix: me.id, limit: 1000 }); await erase((own || []).map((o) => `${me.id}/${o.name}`));
+      await rpc("delete_me"); me = null; urls.clear(); keep();
+    },
+
+    // Everything the signed-in person can see
+    async load() {
+      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100)]);
+      if (!me) throw ended(); const mine = people.find((p) => p.id === me.id); if (mine && mine.suspended) throw ended("This account is suspended. To appeal, use the contact link on the Rules page.");
+      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices };
+    },
+    // Every few seconds: only what's new
+    async peek(D) {
+      const last = D.messages.reduce((n, m) => Math.max(n, m.id), 0), top = D.posts.reduce((n, p) => Math.max(n, p.id), 0);
+      const [asks, messages, notices, fresh] = await Promise.all([all("requests", "id.desc"), all("messages", "id", 1000, "&id=gt." + last), all("notices", "id.desc", 100), db(`posts?select=id,author&order=id.desc&limit=50&id=gt.${top}`)]);
+      if (!me) throw ended(); return { asks, messages, notices, fresh: fresh.length };
+    },
+  };
+})();

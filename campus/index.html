@@ -1,46 +1,31 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="robots" content="noindex, follow" />
-<meta name="theme-color" content="#03071e" />
-<title>Campus Connect (demo): meet students at any university</title>
-<meta name="description" content="A demo of a place where anyone with a university email can find internships, project partners, study groups and help with exchange. All people in it are made up." />
-<meta name="author" content="Chennuru Tejith" />
-<meta property="og:title" content="Campus Connect (demo): meet students at any university" />
-<meta property="og:description" content="A demo of a place where anyone with a university email can find internships, project partners, study groups and help with exchange. All people in it are made up." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Campus Konnect</title>
+<meta name="description" content="Find someone at your university who has already interned there, and ask. Share internships, projects and study groups." />
+<meta name="theme-color" content="#0b5d4b" />
+<link rel="canonical" href="https://campus-konnect-app.vercel.app/" />
+<meta property="og:title" content="Campus Konnect" />
+<meta property="og:description" content="Find someone at your university who has already interned there, and ask. Share internships, projects and study groups." />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
-<link rel="icon" type="image/svg+xml" href="icon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/geo-check.css" />
-<link rel="stylesheet" href="css/tools.css" />
-<link rel="stylesheet" href="css/connect.css" />
+<meta property="og:url" content="https://campus-konnect-app.vercel.app/" />
+<meta property="og:image" content="https://campus-konnect-app.vercel.app/img/share.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Konnect" />
+<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg" />
+<link rel="apple-touch-icon" href="/img/icon-180.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-<header class="bar"><a class="logo" href="./">Campus Connect</a><nav aria-label="Site"><a href="rules.html">Rules</a><a href="privacy.html">Privacy</a></nav></header>
-<main>
-<p class="note demo"><b>This is a demo.</b> Every person, company and post here is made up. Nothing you type leaves this page, and it's gone when you refresh.</p>
-<section class="top" id="intro"><h1>Campus Connect</h1><p class="lead">Meet students from any university in the world. Find internships, project partners, study groups, and someone who's already done what you're about to do.</p></section>
-<noscript><p class="note">The demo needs JavaScript.</p></noscript>
-<div id="app" tabindex="-1"></div>
-<p class="msg" id="say" role="status"></p>
-<section class="method about"><h2>How it keeps people safe</h2>
-<ul>
-<li><b>University inboxes only.</b> A one-time code proves you can open the inbox. It doesn't prove you're a student today, because some universities let staff and graduates keep an address.</li>
-<li><b>Your university comes from your email.</b> Nobody can type in a different one.</li>
-<li><b>You choose who sees you.</b> Share a post or profile with everyone, or only with your own university.</li>
-<li><b>You ask before you chat.</b> A chat opens only if the other person says yes. Email addresses are never shown.</li>
-<li><b>Internships carry the facts.</b> Each one names the company, the pay, and how the person posting knows about it.</li>
-<li><b>Block and report.</b> A post reported by three people is hidden until a student moderator looks at it. Moderators see the reported words, not the whole chat.</li>
-<li><b>You can leave.</b> Deleting your account deletes your profile, posts and messages.</li>
-</ul>
-<p>Read <a href="rules.html">the rules</a> and <a href="privacy.html">what is kept about you</a>.</p>
-<h2>Is this open yet?</h2><p>No. The database rules behind it are written and tested, but real sign-in isn't switched on. A student project by <a href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/">Chennuru Tejith</a>. It isn't run or endorsed by any university.</p>
-<p>The list covers more than 13,000 universities and colleges. It joins two open lists, <a href="https://github.com/Hipo/university-domains-list">Hipo's</a> and <a href="https://github.com/JetBrains/swot">JetBrains'</a>, and some are still missing.</p>
-<p>Would you use it? <a href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#contact">Tell me what's missing</a>.</p></section>
-</main>
-<script src="js/connect.js"></script>
+<noscript><p class="page">Campus Konnect needs JavaScript. Turn it on in your browser and reload.</p></noscript>
+<div id="app"><div class="wait"><img src="/img/icon.svg" alt="Loading Campus Konnect" width="64" height="64" /></div></div>
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>
