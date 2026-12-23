@@ -39,6 +39,8 @@ for path, _, files in os.walk(root):
         if land: out[d] = (name, land)
 # "edu.gy" is a whole country's schools, not one university
 out = {d: v for d, v in out.items() if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", d) and not re.fullmatch(r"(ac|edu|com|org|net|co|sch|gov)\.[a-z]{2}", d)}
+# Indian institutions the filter above misses, checked by hand (schools for under-18s are left out)
+out.update({d: (n, "India") for d, n in json.load(open(os.path.join(here, "india-extra.json"), encoding="utf-8")).items() if d not in out})
 lands = sorted({v[1] for v in out.values()}); tree = defaultdict(lambda: defaultdict(list))
 for d, (n, l) in sorted(out.items()): tree[l][n].append(d)
 json.dump({l: {n: " ".join(ds) for n, ds in sorted(tree[l].items())} for l in lands}, open(os.path.join(here, "..", "..", "campus", "data", "universities.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

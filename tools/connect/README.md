@@ -15,7 +15,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
 
 ## To add a missing university
-Add it to `universities.csv`, `campus/data/universities.json` and the live `universities` table. The page uses the JSON to give a helpful answer; the database makes the real decision.
+Check the domain on the institution's own site first, and never add a school for under-18s. Add it to `universities.csv`, `campus/data/universities.json`, `india-extra.json` (if it's Indian) and the live `universities` table. The page uses the JSON to give a helpful answer; the database makes the real decision.
 
 ## To switch on the human check
 1. Make a free Cloudflare Turnstile widget for the site's address. It gives a site key (public) and a secret key.
