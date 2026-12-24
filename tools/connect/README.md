@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, then `company.sql`: every rule, enforced in the database. All six are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. All seven, and `remind-cron.sql`, are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -31,6 +31,11 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 4. Set `COMPANY = true` in `campus/js/api.js`.
 5. Update three texts that say we don't check with companies: the FAQ in `app.js`, "What confirmed means" on the Rules page, and the Privacy page (what is kept about a check, and Resend as a company involved).
 6. Send one to an address of your own first.
+
+## Sprints and the daily reminder
+- A sprint (`sprints`) is a group working on the same thing from the same day. Being in one is a journey with `sprint` set, so daily lines, "Well done" and reports work as usual. Lines count only on the sprint's own days. Joining closes three days after the start.
+- The reminder: every 15 minutes `remind-cron.sql` looks for people who are due (`app.due()`) and, only if there are any, calls the `remind` function. It sends a push with no words in it; the words are in `campus/sw.js`. It goes quiet after a week without a line.
+- The push keys are made by the function on its first run and kept in `app.push`. Don't delete that row, or every device has to turn reminders on again. Moving the site to a new address also means turning them on again.
 
 ## Circles, teams and Today
 - A circle is a label on a post (`posts.circle`). The `campus` circle is one row for everybody: posts in it are forced to `audience = 'campus'`, so each university sees only its own.

@@ -54,6 +54,7 @@
   }
   const authed = async (path, method, body, raw) => { try { return await call(path, method, body, await token(), raw); } catch (e) { if (e.status === 401) throw ended(); throw e; } };
   const db = (path, method = "GET", body) => authed("/rest/v1/" + path, method, body), rpc = (name, body = {}) => db("rpc/" + name, "POST", body);
+  const day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const all = (table, order, n = 1000, where = "") => db(`${table}?select=*&order=${order}&limit=${n}${where}`);
 
   // ---------- photos: private, so each needs a short-lived link ----------
@@ -77,6 +78,8 @@
     join: (p) => db("profiles", "POST", { id: me.id, adult: true, ...p }), save: (p) => db("profiles?id=eq." + me.id, "PATCH", p),
     addWork: (x) => db("experiences", "POST", x), dropWork: (n) => db("experiences?id=eq." + n, "DELETE"),
     confirm: (n) => db("confirmations", "POST", { experience: n }), unconfirm: (n) => db(`confirmations?experience=eq.${n}&member=eq.${me.id}`, "DELETE"), askConfirm: (n, who) => rpc("ask_confirm", { exp: n, who }),
+    // sprints and the daily reminder
+    reportSprint: (n, reason) => rpc("report_sprint", { target: n, reason }), startSprint: (x) => rpc("start_sprint", x), joinSprint: (n) => rpc("join_sprint", { target: n }), hideSprint: (n, hide) => rpc("moderate_sprint", { report_id: n, hide }), pushKey: () => rpc("push_key"), setReminder: (minute, zone, endpoint) => rpc("set_reminder", { minute, zone, endpoint }), stopReminder: () => rpc("stop_reminder"),
     askCompany: (experience, email) => authed("/functions/v1/ask-company", "POST", { experience, email }), question: (link) => call("/rest/v1/rpc/company_question", "POST", { link }), reply: (link, answer) => call("/rest/v1/rpc/company_answer", "POST", { link, answer }),
     review: (x) => db("reviews", "POST", x), unreview: (n) => db("reviews?id=eq." + n, "DELETE"),
     post: (p) => db("posts", "POST", { ...p, closes: p.closes || null }), unpost: (n) => db("posts?id=eq." + n, "DELETE"),
@@ -99,9 +102,10 @@
 
     // Everything the signed-in person can see
     async load() {
-      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality, circles, joined, teams, joins, working, days, counts, companies] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality"), all("circles", "created_at"), all("circle_members", "circle"), rpc("teams"), all("joins", "id.desc"), rpc("working"), all("days", "day.desc", 500, "&member=eq." + me.id), rpc("circle_stats"), rpc("companies")]);
+      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality, circles, joined, teams, joins, working, days, counts, companies, sprints, sprintCounts, sprintWork, mineAll, reminder] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality"), all("circles", "created_at"), all("circle_members", "circle"), rpc("teams"), all("joins", "id.desc"), rpc("working"), all("days", "day.desc", 500, "&member=eq." + me.id), rpc("circle_stats"), rpc("companies"), all("sprints", "starts.desc", 200), rpc("sprint_stats", { d: day() }), rpc("sprint_work"), all("journeys", "id.desc", 300, "&member=eq." + me.id), rpc("my_reminder")]);
       if (!me) throw ended(); const mine = people.find((p) => p.id === me.id); if (mine && mine.suspended) throw ended("This account is suspended. To appeal, use the contact link on the Rules page.");
-      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality, circles, joined: new Set(joined.map((x) => x.circle)), teams: new Map(teams.map((x) => [x.post, x.taken])), joins, working, days, company: new Map(companies.map((x) => [x.experience, x])), counts: new Map(counts.map((x) => [x.circle, x])) };
+      const inSprint = new Map(sprintWork.map((x) => [x.id, sprints.find((y) => y.id === x.sprint)])); for (const w of working) if (!w.circle) w.circle = (inSprint.get(w.id) || {}).circle || null;
+      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality, circles, joined: new Set(joined.map((x) => x.circle)), teams: new Map(teams.map((x) => [x.post, x.taken])), joins, working, days, sprints: sprints.map((x) => ({ ...x, ...(sprintCounts.find((y) => y.sprint === x.id) || {}) })), sprintOf: new Map([...sprintWork, ...mineAll.filter((x) => x.sprint)].map((x) => [x.id, x.sprint])), mySprints: new Set(mineAll.map((x) => x.sprint).filter(Boolean)), reminder: reminder[0] || null, company: new Map(companies.map((x) => [x.experience, x])), counts: new Map(counts.map((x) => [x.circle, x])) };
     },
     // Every few seconds: only what's new
     async peek(D) {
