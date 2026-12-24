@@ -41,6 +41,7 @@
   }
 
   // ---------- session ----------
+  const ASKED = STORE + "-asked";
   let me = null; // { id, mail, access, refresh, until }
   const keep = () => { try { me ? localStorage.setItem(STORE, JSON.stringify(me)) : localStorage.removeItem(STORE); } catch {} };
   const signed = (d) => { me = { id: d.user.id, mail: d.user.email, access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000 }; keep(); };
@@ -70,7 +71,18 @@
   window.CAMPAZZ = {
     COMPANY, human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
     university,
-    async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); },
+    async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); try { localStorage.setItem(ASKED, JSON.stringify({ mail: mail.toLowerCase(), at: Date.now() })); } catch {} },
+    // The email may hold a link instead of a code. It comes back here with the sign-in after the #, which is taken out of the address bar at once.
+    async fromLink() {
+      const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), access = h.get("access_token"), bad = h.get("error_code") || h.get("error") || q.get("error_code") || q.get("error");
+      if (!access && !bad) return null; history.replaceState(null, "", location.pathname);
+      if (!access) return { error: "That link has been used already or is too old. Type your email and we'll send a new one." };
+      let u; try { u = await call("/auth/v1/user", "GET", null, access); } catch (e) { return { error: e.status ? "That link has been used already or is too old. Type your email and we'll send a new one." : e.message }; }
+      let asked = null; try { asked = JSON.parse(localStorage.getItem(ASKED)); } catch {}
+      // asked for on this device in the last hour? If not, the person has to say yes, so nobody can be signed in to someone else's account by a link they were sent
+      return { mail: u.email, sure: !!asked && asked.mail === String(u.email).toLowerCase() && Date.now() - asked.at < 3600000, accept: () => signed({ user: u, access_token: access, refresh_token: h.get("refresh_token"), expires_in: Number(h.get("expires_in")) || 3600 }) };
+    },
+    onSignIn: (go) => addEventListener("storage", (e) => { if (e.key === STORE && e.newValue && !me) go(); }),
     verify: async (mail, code) => signed(await call("/auth/v1/verify", "POST", { type: "email", email: mail, token: code })),
     async back() { try { me = JSON.parse(localStorage.getItem(STORE)); } catch {} if (!me || !me.refresh) { me = null; return false; } await token(); return true; },
     out() { const t = me && me.access; me = null; urls.clear(); keep(); if (t) call("/auth/v1/logout?scope=local", "POST", null, t).catch(() => {}); },

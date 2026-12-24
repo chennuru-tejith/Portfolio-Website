@@ -415,11 +415,11 @@
   // ---------- before signing in ----------
   const brand = (href = "#home") => el("a", { class: "brand", href }, el("img", { src: "/img/icon.svg", alt: "" }), "Campazz"), foot = () => el("footer", { class: "frontfoot" }, "Made by a student, ", el("a", { href: CONTACT.replace("#contact", "") }, "Chennuru Tejith"), ". Not run or endorsed by any university. ", el("a", { href: "rules.html" }, "Rules"), ", ", el("a", { href: "privacy.html" }, "privacy"), " and ", el("a", { href: CONTACT }, "contact"), ".");
   function gate() {
-    if (stage.step === "code") return form(async (f) => { const c = get(f, "code").replace(/\s/g, ""); if (!/^\d{6,10}$/.test(c)) return wrong(f, "code", "Type the code from the email, numbers only."); try { await K.verify(stage.mail, c); await enter(); } catch (e) { if (!document.getElementById("code")) return say(e.message); wrong(f, "code", e.message); } }, { class: "gate" }, el("h2", { tabindex: -1 }, "Enter your code"), el("p", { class: "muted" }, `We emailed it to ${stage.mail}. It can take a minute, so check your junk folder too.`), field("code", "Code from the email", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 12 }), el("div", { class: "row" }, send("Continue"), btn("Use another address", () => { stage.step = "mail"; draw(); }, "text")));
+    if (stage.step === "code") return form(async (f) => { const c = get(f, "code").replace(/\s/g, ""); if (!/^\d{6,10}$/.test(c)) return wrong(f, "code", "Type the code from the email, numbers only."); try { await K.verify(stage.mail, c); await enter(); } catch (e) { if (!document.getElementById("code")) return say(e.message); wrong(f, "code", e.message); } }, { class: "gate" }, el("h2", { tabindex: -1 }, "Check your email"), el("p", { class: "muted" }, `We wrote to ${stage.mail}. If the email has a link, press it and you're in. If it has a code, type it here. It can take a minute, so look in junk too.`), field("code", "Code, if there is one", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 12 }), el("div", { class: "row" }, send("Continue"), btn("Use another address", () => { stage.step = "mail"; draw(); }, "text")));
     return form(async (f) => {
       const v = get(f, "mail").toLowerCase(); if (v.includes("+")) return wrong(f, "mail", "Leave out the + part. Each inbox gets one account."); if (!/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)) return wrong(f, "mail", "Type your full university email address.");
       try { if (!(await K.university(v))) return wrong(f, "mail", `${v.split("@")[1]} isn't on our list of universities. If it's yours, use the contact link below and we'll add it.`); await K.send(v); stage = { step: "code", mail: v }; draw(); document.getElementById("code").focus(); } catch (e) { K.recheck(); wrong(f, "mail", e.message); }
-    }, { class: "gate" }, field("mail", "University email", { type: "email", autocomplete: "email", value: stage.mail, placeholder: "you@university.edu", hint: "We email you a code. There's no password to remember." }), K.human(), el("div", { class: "row" }, send("Join or sign in")));
+    }, { class: "gate" }, stage.note && el("p", { class: "err", role: "alert" }, stage.note), field("mail", "University email", { type: "email", autocomplete: "email", value: stage.mail, placeholder: "you@university.edu", hint: "We email you a link or a code. There's no password to remember." }), K.human(), el("div", { class: "row" }, send("Join or sign in")));
   }
   // A line that lights up word by word as you scroll to it
   function tagline(text) {
@@ -488,5 +488,13 @@
     } catch (e) { if (e.out) { leave(); say(e.message); } }
   }
   setInterval(tick, 7000); document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-  (async () => { try { if (await K.back()) return await enter(); } catch (e) { if (!e.out && K.me()) { root.replaceChildren(el("div", { class: "wait" }, el("div", { class: "none" }, el("h2", {}, "Can't load Campazz"), el("p", {}, e.message), btn("Try again", () => location.reload())))); return; } leave(); say(e.message); return; } draw(); })();
+  K.onSignIn(() => location.reload()); // the link was opened in another tab
+  (async () => { try {
+    const l = await K.fromLink();
+    if (l && l.accept) {
+      if (l.sure) { l.accept(); return await enter(); }
+      root.replaceChildren(el("div", { class: "wait" }, el("div", { class: "none" }, el("h2", {}, "Sign in to Campazz?"), el("p", {}, `This link signs you in as ${l.mail}. Only continue if that's you and you asked for it.`), el("div", { class: "row" }, btn("Yes, sign me in", async () => { l.accept(); try { await enter(); } catch (e) { say(e.message); } }), btn("No", () => location.replace("/"), "btn alt"))))); return;
+    }
+    if (l && l.error) stage.note = l.error;
+    if (await K.back()) return await enter(); } catch (e) { if (!e.out && K.me()) { root.replaceChildren(el("div", { class: "wait" }, el("div", { class: "none" }, el("h2", {}, "Can't load Campazz"), el("p", {}, e.message), btn("Try again", () => location.reload())))); return; } leave(); say(e.message); return; } draw(); })();
 })();
