@@ -42,3 +42,4 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 .rec textarea[aria-invalid="true"] { border-color: var(--bad); } .rec h2 { margin-top: 20px; } .trap { position: absolute; left: -9999px; }
 .seen { margin: 14px 0 30px; padding: 30px 32px; background: var(--bg-1); border: 1px solid var(--line-3); } .seen blockquote { margin: 0; font-size: 22px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; } .seen figcaption { margin-top: 20px; } .seen figcaption b, .seen figcaption span { display: block; overflow-wrap: anywhere; } .seen figcaption span { color: var(--ink-3); }
 .rec .own { align-items: flex-start; padding: 10px 0; } .rec .own input { flex: none; margin: 3px 0 0; height: 20px; }
+.rec a.btn { display: inline-flex; align-items: center; text-decoration: none; }
