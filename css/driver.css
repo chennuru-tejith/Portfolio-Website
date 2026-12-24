@@ -1,0 +1,30 @@
+/* The driver in the hero and the timeline, in the site's own colours (css/style.css holds the variables). */
+:root{--e:cubic-bezier(.22,1,.36,1);--road-1:#13235c;--road-2:#0a1640}[data-theme="light"]{--road-1:#e4d8c3;--road-2:#d3c5ab}
+.portrait.has-photo,.portrait{max-width:520px;align-self:center!important}.portrait .frame{position:relative;aspect-ratio:1200/1130!important;overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important}
+.portrait .frame::before,.portrait .frame::after,.portrait .frame-empty{display:none!important}
+.portrait .frame>#gl,.portrait .frame>.flat{position:absolute;z-index:2;left:-33.5%;top:-7%;width:172%;max-width:none;height:auto;aspect-ratio:1800/1130;touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%);animation:none!important}
+.off{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin-top:14px;font-size:15px;color:var(--ink-3)}
+#ghost{position:absolute;z-index:6;width:28px;left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:opacity .4s}
+.portrait.has-photo .portrait-tag{top:0;white-space:nowrap}
+.years{overflow:hidden;padding-top:70px!important}.years .sec-head{margin-bottom:0}.years .drag{transition:opacity .4s}.years.moved .drag{opacity:.35}
+.road{--floor:clamp(104px,10vw,150px);position:relative;height:calc(var(--floor) + 218px);margin-top:clamp(14px,2.4svh,30px);background:linear-gradient(transparent 0,transparent calc(var(--floor) - 44px),var(--road-1) calc(var(--floor) - 43px),var(--road-2) calc(var(--floor) + 40px),var(--road-2) calc(var(--floor) + 47px),transparent calc(var(--floor) + 47px));overflow:hidden;touch-action:pan-y}
+.world{position:absolute;inset:0;will-change:transform}
+.world .yr{position:absolute;top:calc(var(--floor) - .98em);font:400 clamp(4.5rem,7.4vw,7.5rem)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif;letter-spacing:-.05em;color:var(--ink);opacity:.09;pointer-events:none}
+.world .line{position:absolute;top:calc(var(--floor) + 44px);height:6px;background:var(--ink)}.world .rest{background:repeating-linear-gradient(90deg,var(--ink-4) 0 9px,transparent 9px 17px)}
+.world .work{position:absolute;top:calc(var(--floor) + 40px);height:14px;background:var(--acc)}.world .open{background:var(--bg);box-shadow:inset 0 0 0 3px var(--acc)}
+.world .dot{position:absolute;top:calc(var(--floor) + 25px);width:28px;height:44px;translate:-50% 0;background:none;border:0;padding:0}.world .dot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;translate:-50% -50%;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--ink);transition:scale .3s var(--e),background .3s}.world .dot:hover::before{scale:1.35}.world .dot[aria-current]::before{background:var(--acc);scale:1.6}
+.world .m{position:absolute;top:calc(var(--floor) + 66px);translate:-50% 0;font-size:.875rem;color:var(--ink-3);white-space:nowrap}
+.world .lane{position:absolute;height:26px;border:0;padding:0 8px;text-align:left;font:600 .875rem/26px "Times New Roman", Tinos, Times, serif;white-space:nowrap;background:var(--bg-2);color:var(--ink-2);transition:background .3s,color .3s}.world .lane:hover{background:var(--line-3)}.world .lane.on{background:var(--btn);color:var(--btn-ink)}
+.world .lane.go{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+#f1{position:absolute;top:calc(var(--floor) + 40px);left:0;width:var(--cw,clamp(300px,30vw,440px));aspect-ratio:1800/566;border:0;background:none;padding:0;cursor:grab;touch-action:none;will-change:transform;user-select:none;-webkit-user-select:none;margin-top:calc(var(--cw,clamp(300px,30vw,440px)) * -.3045)}
+#f1:active{cursor:grabbing}#f1 canvas{width:100%;height:100%;display:block;pointer-events:none;transform-origin:50% 88%}#f1:focus-visible{outline-offset:-6px}
+
+.stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,6vw,90px);margin-top:24px;align-items:start;min-height:320px}
+.stop time{color:var(--acc);font-size:18px}.stop h3{font:400 clamp(30px,3.2vw,44px)/1.06 "Bell MT", "Libre Caslon Display", "Times New Roman", serif;margin:8px 0 16px;color:var(--ink);text-wrap:balance}.stop p{margin:0;max-width:48ch;font-size:18px;line-height:1.6;color:var(--ink-2)}.stop p+p{margin-top:12px}.stop p:has(a){margin-top:22px}.stop .words{transition:opacity .25s,translate .5s var(--e)}
+.pic{position:relative;height:clamp(230px,32svh,360px);overflow:hidden;border:1px solid var(--line-2);border-radius:18px;transition:opacity .25s,translate .5s var(--e)}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.fig{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:clamp(20px,2.6vw,36px);background:linear-gradient(160deg,var(--bg-2),var(--bg-1))}.fig b{font:400 clamp(80px,10vw,150px)/.8 "Bell MT", "Libre Caslon Display", "Times New Roman", serif;letter-spacing:-.03em;color:var(--acc-hi)}.fig.long b{font-size:clamp(44px,5vw,72px);line-height:.95}.fig span{font-size:18px;color:var(--ink-2);max-width:34ch}
+.turning .words,.turning .pic{opacity:0;translate:var(--d,16px) 0}
+.stops{list-style:none;padding:0;display:grid;gap:28px}
+@media (max-width:1100px){.portrait.has-photo,.portrait{max-width:min(440px,72vw)!important}}
+@media (max-width:820px){.stop{grid-template-columns:minmax(0,1fr);gap:18px;min-height:540px;align-content:start}.stop .pic{order:-1;height:210px}.road{--floor:104px}#f1{--cw:270px}}
+@media (max-width:1100px){.portrait.has-photo .portrait-tag{display:none}}

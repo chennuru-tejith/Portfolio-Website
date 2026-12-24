@@ -33,8 +33,7 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 4. Measure and manage (next): Track how often each tool cites this site, with confidence intervals, check what it says for accuracy, and feed the result into the next audit.
 
 ## Pages
-- [Interactive portfolio](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/): the main site, with a timeline from April 2024 to June 2027
-- [Work, research and contact](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/pages.html): internships, the ₹4 Cr school project, honours, research and how to get in touch
+- [Interactive portfolio](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/): the main site
 - [Text profile](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/profile.html): every fact on one plain page
 - [Press kit](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/press.html): bios, crest and citation
 - [GEO Check](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-check.html): free tool that scores a page with the GEO-CER rubric from the paper and shows what to fix

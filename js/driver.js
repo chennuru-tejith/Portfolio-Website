@@ -1,17 +1,17 @@
-// The home page: helmet and face, the timeline car, and the search demo.
-const IMG='assets/home1/',lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2)),PAINT={a:lin('#0f2a86'),g:['#02040c','#1e4fe0','#dbe7ff'].map(lin)};
-(()=>{const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// The driver in the hero (helmet over face, wiped away by a small fluid simulation) and the timeline car.
+(()=>{const IMG='assets/driver/',lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2)),PAINT={a:lin('#102a80'),g:['#05060f','#a5682a','#f3dfb8'].map(lin)};
+(()=>{const $=s=>document.querySelector(s),still=document.documentElement.classList.contains('still');
 const img=s=>{const m=new Image();m.src=s;return m},ready=m=>m.decode?m.decode().catch(()=>{}):Promise.resolve(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 /* ---------- helmet over face, wiped away by a real fluid ---------- */
-const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
+const hero=$('#top'),box=$('#portrait'),cv=$('#gl'),btn=$('#off');
 {let W,H,busy=0;const size=()=>{const w=clamp(Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)),700,2200);if(w!==W){W=w;H=Math.round(W*1130/1800);cv.width=W;cv.height=H}busy=performance.now()};size();addEventListener('resize',size);   // only as many pixels as the screen shows
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false}),ok=gl&&gl.getExtension('EXT_color_buffer_float')&&(gl.getExtension('OES_texture_float_linear')||1);
- let want=0,open=0,on=true,touched=false,px=null,py=null,mx=0,my=0,sx=0,sy=0,started=0;const splats=[],coarse=matchMedia('(pointer:coarse)').matches;
+ let want=0,open=0,on=false,touched=false,px=null,py=null,mx=0,my=0,sx=0,sy=0,started=0;const splats=[],coarse=matchMedia('(pointer:coarse)').matches;
  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
  const move=(x,y)=>{busy=performance.now();if(px!==null){const dx=x-px,dy=y-py,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.018));for(let i=1;i<=n;i++)splats.push([px+dx*i/n,py+dy*i/n,dx/n,dy/n])}px=x;py=y};
  hero.addEventListener('pointermove',e=>{touched=true;busy=performance.now();$('#ghost').style.opacity=0;const p=at(e);mx=clamp(p[0]*2-1,-1,1);my=clamp(p[1]*2-1,-1,1);if(!still)move(...p)});hero.addEventListener('pointerleave',()=>px=null);hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){[px,py]=at(e);splats.push([px,py,0,0]);busy=performance.now()}});
- const set=v=>{busy=performance.now();want=v?1:0;hero.classList.toggle('bare',!!v);btn.setAttribute('aria-pressed',!!v);btn.textContent=v?'Helmet back on':'Take the helmet off';$('#hint').textContent=v?'':'or wipe it off with your '+(coarse?'finger':'cursor')};btn.onclick=()=>{touched=true;$('#ghost').style.opacity=0;set(!want)};set(0);
- if(!ok){cv.hidden=true;const f=$('#flat');f.hidden=false;hero.classList.add('lit','said');btn.addEventListener('click',()=>{f.src=want?IMG+'face.webp':IMG+'helmet.webp';hero.style.setProperty('--r',want)})}
+ const set=v=>{busy=performance.now();want=v?1:0;btn.setAttribute('aria-pressed',!!v);btn.textContent=v?'Helmet back on':'Take the helmet off';$('#hint').textContent=v?'':'or wipe it off with your '+(coarse?'finger':'cursor')};btn.onclick=()=>{touched=true;$('#ghost').style.opacity=0;set(!want)};set(0);
+ if(!ok){cv.hidden=true;const f=new Image();f.className='flat';f.alt=cv.getAttribute('aria-label');f.src=IMG+'helmet.webp';cv.after(f);btn.addEventListener('click',()=>{f.src=want?IMG+'face.webp':IMG+'helmet.webp'})}
  else{
  const VS=`#version 300 es
  in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`,HD=`#version 300 es
@@ -49,9 +49,9 @@ const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
  const SW=200,SH=126,vel=two(SW,SH),pr=two(SW,SH),dye=two(560,352),dv=fbo(SW,SH),cu=fbo(SW,SH),E=[1/SW,1/SH];
  const run=(p,dst,tx,un)=>{gl.useProgram(p.pr);let k=0;for(const n in tx){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,tx[n]);gl.uniform1i(p.u[n],k++)}for(const n in un){const x=un[n],u=p.u[n];if(!u)continue;Array.isArray(x)?(x.length===2?gl.uniform2f(u,...x):gl.uniform3f(u,...x)):gl.uniform1f(u,x)}gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:W,dst?dst.h:H);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  const tex=m=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);for(const[k,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.generateMipmap(gl.TEXTURE_2D);return t};
- let T,Y=[],K=[];const YN=15,yf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}y${String(i).padStart(2,'0')}.webp`));const kf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}n${String(i).padStart(2,'0')}.webp`));const files=['l','r','t','face','z','m'].map(n=>img(`${IMG}${n==='face'?'face':'h-'+n}.webp`));
- Promise.all([...files,...yf,...kf].map(ready)).then(()=>{T=files.map(tex);Y=yf.filter(m=>m.naturalWidth).map(tex);K=kf.filter(m=>m.naturalWidth).map(tex);started=performance.now();if(still)started-=9e3;requestAnimationFrame(loop);setTimeout(()=>hero.classList.add('lit'),still?0:650);setTimeout(()=>hero.classList.add('said'),still?0:2100);ghost()});
- new IntersectionObserver(e=>{const w=on;on=e[0].isIntersecting;if(on)size();if(on&&!w&&T)requestAnimationFrame(loop)}).observe(hero);
+ let T,Y=[],K=[];const YN=15,load=()=>{const yf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}y${String(i).padStart(2,'0')}.webp`));const kf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}n${String(i).padStart(2,'0')}.webp`));const files=['l','r','t','face','z','m'].map(n=>img(`${IMG}${n==='face'?'face':'h-'+n}.webp`));
+ Promise.all([...files,...yf,...kf].map(ready)).then(()=>{T=files.map(tex);Y=yf.filter(m=>m.naturalWidth).map(tex);K=kf.filter(m=>m.naturalWidth).map(tex);started=performance.now();if(still)started-=9e3;size();if(on)requestAnimationFrame(loop);box.classList.add('ready');ghost()})};let begun=false;
+ new IntersectionObserver(e=>{const w=on;on=e[e.length-1].isIntersecting;if(on){size();if(!begun){begun=true;load()}}if(on&&!w&&T)requestAnimationFrame(loop)}).observe(hero);
  let lt=0,shown=0;const probe=new Float32Array(4),flick=(t,a)=>t<a?0:t<a+.05?.8:t<a+.12?.15:t<a+.17?.9:t<a+.24?.35:1;
  function loop(n){if(!on)return;if(n-busy>7000&&n-started>9000&&!still&&open===want&&(want?shown>.62:shown<.05)){lt=n;requestAnimationFrame(loop);return}   // nothing is moving: rest
   const dt=Math.min(.033,(n-lt)/1000||.016);lt=n;
@@ -64,9 +64,9 @@ const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);const yt=clamp((s-.45)/1.75),ye=1-Math.pow(1-yt,3.2),yi=ye*(YN-1),k0=Math.min(YN-2,Math.floor(yi)),yo=Y.length===YN&&K.length===YN?1-clamp((s-2.1)/.35):0;
   const H0=PAINT;run(P.show,null,{na:K[k0]||T[5],nb:K[k0+1]||T[5],hm:T[5],ya:Y[k0]||T[2],yb:Y[k0+1]||T[2],hl:T[0],hr:T[1],ht:T[2],fc:T[3],zz:T[4],dy:dye.a.t,vl:vel.a.t},{m:still?[0,0]:[sx,sy],w,yw:[yi-k0,yo,flick(s,.15)],t:n/1000%100,op:open,cA:H0.a,g0:H0.g[0],g1:H0.g[1],g2:H0.g[2]});
   if((loop.k=(loop.k||0)+1)%6===0){gl.bindFramebuffer(gl.FRAMEBUFFER,dye.a.f);let a=0;for(const[x,y]of[[230,230],[270,230],[310,230],[250,190],[290,190]]){gl.readPixels(x,y,1,1,gl.RGBA,gl.FLOAT,probe);a+=clamp(probe[0]/.35)}loop.f=a/5}
-  shown+=(Math.max(open>.5?1:0,loop.f||0)-shown)*(1-Math.exp(-dt*4));if(shown>.62)hero.style.setProperty('--r',1);else if(shown<.3)hero.style.setProperty('--r',0);requestAnimationFrame(loop)}
+  shown+=(Math.max(open>.5?1:0,loop.f||0)-shown)*(1-Math.exp(-dt*4));requestAnimationFrame(loop)}
  // if nobody moves, a cursor comes in, wipes across the visor and presses the button
- async function ghost(){if(still)return;const G=$('#ghost'),wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(3600);if(touched)return;G.style.opacity=1;const c=cv.getBoundingClientRect(),h=hero.getBoundingClientRect(),b=btn.getBoundingClientRect(),X=u=>c.left-h.left+c.width*u,Y=u=>c.top-h.top+c.height*u;
+ async function ghost(){if(still)return;const G=$('#ghost'),wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(3600);if(touched)return;G.style.opacity=1;const c=cv.getBoundingClientRect(),h=box.getBoundingClientRect(),b=btn.getBoundingClientRect(),X=u=>c.left-h.left+c.width*u,Y=u=>c.top-h.top+c.height*u;
   const pts=[[.74,.10],[.36,.26],[.62,.33],[.37,.46],[.60,.56]].map(q=>[X(q[0]),Y(q[1])]).concat([[b.left-h.left+b.width*.55,b.top-h.top+b.height*.5]]);
   for(let i=0;i<pts.length-1;i++){const a=pts[i],q=pts[i+1],D=i===4?950:640,t0=performance.now();for(;;){if(touched)return;const u=clamp((performance.now()-t0)/D),k=u*u*(3-2*u),x=a[0]+(q[0]-a[0])*k,y=a[1]+(q[1]-a[1])*k;G.style.transform=`translate(${x}px,${y}px)`;const cx=(x-X(0))/c.width,cy=(y-Y(0))/c.height;mx=clamp(cx*2-1,-1,1);my=clamp(cy*2-1,-1,1);if(i<4)move(cx,cy);if(u===1)break;await new Promise(requestAnimationFrame)}}
   await wait(250);if(!touched){set(1);await wait(700)}G.style.opacity=0;px=null}
@@ -74,7 +74,7 @@ const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
 }
 })();
 
-(()=>{const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+(()=>{const $=s=>document.querySelector(s),still=document.documentElement.classList.contains('still'),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const link=(t,h,c)=>{const a=document.createElement('a');a.textContent=t;a.href=h;a.className=c;return a};
 /* ---------- the years ----------
    Everything sits at its real date. m counts months from April 2024.
@@ -87,8 +87,8 @@ const link=(t,h,c)=>{const a=document.createElement('a');a.textContent=t;a.href=
  let base,spin=[],cur=-1,lit=-1,pos=S[HERE].m,goal=pos,v=0,a=0,tilt=0,roll=0,held=false,raf=0,last=0,drawn=null,grab=0,G;
  const el=(c,t,tag='div')=>{const e=document.createElement(tag);e.className=c;if(t)e.textContent=t;world.append(e);return e},dots=[],lanes={};
  // beside the words: his photo when there is one, otherwise the figure that matters at that stop
- const FIG={school:['88.4%','in Class XII'],jgu:['7.9','out of 8, so far'],letters:['2','letters in the first year'],ion:['1','form, in place of files that didn’t match'],election:['JGBS','the school whose student elections we run'],reddys:['5','years of employee costs, 2021 to 2025'],uday25:['2nd','in the IBM batch'],cogsash:['COGSASH','the university’s gender sensitisation committee'],clubs:['200+','members in the Entrepreneurship Club'],roundtable:['23','site visits in seven weeks'],grievance:['Food','and mess committee, for students'],uday26:['3rd','in my batch'],now:['No page one','the paper I’m writing'],open:['June 2027','your company here']},PH=JSON.parse($('#placed')?.textContent||'[]');
- function fill(box,s){box.replaceChildren();const p=PH.find(x=>x.stop===s.title);if(p){const m=new Image();m.src=p.src;m.alt=p.alt;box.append(m);return}const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');d.className='fig'+(FIG[s.k][0].length>5?' long':'');b.textContent=FIG[s.k][0];t.textContent=FIG[s.k][1];d.append(b,t);box.append(d)}
+ const FIG={school:['88.4%','in Class XII'],jgu:['7.9','out of 8, so far'],letters:['2','letters in the first year'],ion:['1','form, in place of files that didn’t match'],election:['JGBS','the school whose student elections we run'],reddys:['5','years of employee costs, 2021 to 2025'],uday25:['2nd','in the IBM batch'],cogsash:['COGSASH','the university’s gender sensitisation committee'],clubs:['200+','members in the Entrepreneurship Club'],roundtable:['23','site visits in seven weeks'],grievance:['Food','and mess committee, for students'],uday26:['3rd','in my batch'],now:['No page one','the paper I’m writing'],open:['June 2027','your company here']},PH=((window.PORTFOLIO||{}).gallery||[]).filter(p=>p.stop);
+ function fill(box,s){box.replaceChildren();const p=PH.find(x=>x.stop===s.title);if(p){const m=new Image();m.src=p.src;m.alt=p.alt||p.caption;box.append(m);return}const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');d.className='fig'+(FIG[s.k][0].length>5?' long':'');b.textContent=FIG[s.k][0];t.textContent=FIG[s.k][1];d.append(b,t);box.append(d)}
  const parts=[[el('line'),0,NOW],[el('line rest'),NOW,END],...WORK.map(([f,t,i])=>{const e=el(i===N-1?'work open':'work');return[e,f,t]})],marks=[];
  for(const[y,m]of[['2024',-.4],['2025',9],['2026',21],['2027',33]])marks.push([el('yr',y),m]);
  S.forEach((s,i)=>{const b=el('dot','','button');b.setAttribute('aria-label',s.date+', '+s.title);b.onclick=()=>go(i);dots.push(b);marks.push([b,s.m]);if(s.l)marks.push([el('m',s.l),s.m])});
@@ -104,7 +104,7 @@ const link=(t,h,c)=>{const a=document.createElement('a');a.textContent=t;a.href=
  function light(i){if(i===lit)return;lit=i;const s=S[i];car.setAttribute('aria-valuenow',i);car.setAttribute('aria-valuetext',s.date+', '+s.title);dots.forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));const on=s.on;for(const k in lanes)lanes[k].classList.toggle('on',on.includes(k))}
  function show(i){light(i);if(i===cur)return;const back=i<cur,s=S[i];cur=i;
   stop.style.setProperty('--d',back?'-22px':'22px');stop.classList.add('turning');clearTimeout(show.t);show.t=setTimeout(()=>{stop.querySelector('time').textContent=s.date;stop.querySelector('h3').textContent=s.title;const w=stop.querySelector('.words');w.querySelectorAll('p,a').forEach(e=>e.remove());s.words.forEach(t=>{const p=document.createElement('p');p.textContent=t;w.append(p)});
-   if(i===N-1){const p=document.createElement('p');p.append(link('Ask me about it','mailto:ch.tejith@gmail.com?subject=June%202027','btn'));w.append(p)}
+   if(i===N-1){const p=document.createElement('p');p.append(link('Ask me about it','mailto:ch.tejith@gmail.com?subject=June%202027','btn btn-primary'));w.append(p)}
    fill(stop.querySelector('.pic'),s,i);
    stop.style.setProperty('--d','0px');stop.classList.remove('turning')},still?0:190)}
  function go(i){goal=S[clamp(i,0,N-1)].m;sec.classList.add('moved');wake()}
@@ -125,10 +125,8 @@ const link=(t,h,c)=>{const a=document.createElement('a');a.textContent=t;a.href=
  car.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();go(near(goal)+d)}else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(N-1)}});
  let seen=false;const wheels=()=>{spin=Array.from({length:8},(_,i)=>I(`${IMG}s${i}.webp`));return Promise.all(spin.map(m=>m.decode?m.decode().catch(()=>{}):0))};
  const dress=()=>{const b=I(`${IMG}car.webp`);b.onload=()=>{base=b;if(!raf)paint(base)};if(seen)wheels()};dress();
- addEventListener('resize',lay);show(HERE);lay();
+ new ResizeObserver(()=>road.clientWidth&&lay()).observe(road);show(HERE);lay();
  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();seen=true;if(!still){pos=0;place()}wheels().then(()=>{if(!still&&!sec.classList.contains('moved')){goal=S[HERE].m;wake()}})},{threshold:.4}).observe(road);
 }
-/* ---------- no page one ---------- */
-{const r=$('#results'),b=$('#flip');r.querySelectorAll('li').forEach((l,i)=>l.style.setProperty('--i',9-i));b.onclick=()=>{const on=r.classList.toggle('ai');b.setAttribute('aria-pressed',on);b.textContent=on?'Go back to search':'Ask a chatbot instead';$('#after').textContent=on?'Now two get named, and eight never find out they were left out. My paper asks what those eight should be measuring.':'Ten places get a chance to be found.'}}
 })();
-
+})();

@@ -3,8 +3,7 @@
 //  AI crawlers (GPTBot, ClaudeBot, PerplexityBot…) usually don't run
 //  JavaScript, so this writes the facts into plain HTML they can read:
 //    • profile.html : a static, question-led profile page (no JS)
-//    • index.html   : structured data, news, photos and recommendations
-//    • pages.html   : a static résumé inside #resume
+//    • index.html   : structured data + a static résumé inside #resume
 //    • llms.txt     : a plain-text summary for AI tools
 //    • sitemap.xml  : only when data.siteUrl is set
 // ============================================================
@@ -19,7 +18,7 @@ for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D
 const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b((?:js|css)\/[\w.-]+\.(?:js|css))(\?v=\w*)?(?=\")/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver)\.js|css\/(?:admin|tools|driver)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,26 +87,25 @@ const profile = `<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Profile | BBA + MBA, O.P. Jindal Global University</title>
 <meta name="description" content="${esc(entity)}" />
 <meta name="author" content="${esc(P.name)}" />
 ${base ? `<link rel="canonical" href="${esc(abs("profile.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 ${jsonld}
 ${crumbs("Text profile", "profile.html")}
 <style>
-@font-face { font-family: Saira; src: url(/fonts/saira.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap; }
-@font-face { font-family: Hanken; src: url(/fonts/hanken.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root { color-scheme: dark; }
-body { margin: 0; background: #0a1a47; color: #ffffff; font: 17px/1.7 Hanken, sans-serif; }
+body { margin: 0; background: #03071e; color: #eadcc5; font: 17px/1.7 "Times New Roman", Tinos, Times, serif; }
 main { max-width: 760px; margin: 0 auto; padding: 64px 24px 80px; }
-h1 { font: 600 56px/1 Saira, sans-serif; margin: 0 0 18px; }
-h2 { font: 600 28px/1.15 Saira, sans-serif; margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255,.16); }
+h1 { font: 400 56px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin: 0 0 18px; }
+h2 { font: 400 28px/1.15 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid rgba(234, 220, 197,.16); }
 h3 { font-size: 18px; margin: 18px 0 4px; }
-p, li { color: #d3dcf3; } a { color: #a9c2ff; }
-.meta { font-size: 13px; color: #a9b8e0; }
-@media (prefers-color-scheme: light) { body { background: #f4f6fa; color: #0a1a47; } p, li { color: #2c3654; } a { color: #1a3da8; } .meta { color: #4f5a78; } h2 { border-color: rgba(10, 26, 71,.15); } }
+p, li { color: #c9bea9; } a { color: #b58a57; }
+.meta { font-size: 13px; color: #9c9384; }
+@media (prefers-color-scheme: light) { body { background: #f4ede1; color: #03071e; } p, li { color: #1f2a4d; } a { color: #7a5530; } .meta { color: #4a5373; } h2 { border-color: rgba(3, 7, 30,.15); } }
 </style>
 </head>
 <body>
@@ -177,8 +175,7 @@ ${D.writing.map((w) => `- ${w.title} (${w.kind}, ${w.status || w.date}): ${w.sum
 ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail}`).join("\n")}
 
 ## Pages
-- [Interactive portfolio](${abs("./") || "./"}): the main site, with a timeline from April 2024 to June 2027
-- [Work, research and contact](${abs("pages.html")}): internships, the ₹4 Cr school project, honours, research and how to get in touch
+- [Interactive portfolio](${abs("./") || "./"}): the main site
 - [Text profile](${abs("profile.html")}): every fact on one plain page
 - [Press kit](${abs("press.html")}): bios, crest and citation
 - [GEO Check](${abs("geo-check.html")}): free tool that scores a page with the GEO-CER rubric from the paper and shows what to fix
@@ -212,15 +209,16 @@ const press = `<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Press kit</title>
 <meta name="description" content="${esc(bios.short || entity)}" />
 ${base ? `<link rel="canonical" href="${esc(abs("press.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 ${crumbs("Press kit", "press.html")}
 ${pageStyle(profile).replace("</style>", `.kit { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center; }
-.kit img { width: 160px; height: 160px; border: 1px solid rgba(255, 255, 255,.2); }
-blockquote, pre { margin: 0; padding: 16px 18px; border-left: 2px solid #c9d8ff; background: rgba(255, 255, 255,.04); white-space: pre-wrap; font: inherit; }
+.kit img { width: 160px; height: 160px; border: 1px solid rgba(234, 220, 197,.2); }
+blockquote, pre { margin: 0; padding: 16px 18px; border-left: 2px solid #d8c3a0; background: rgba(234, 220, 197,.04); white-space: pre-wrap; font: inherit; }
 @media (max-width: 560px) { .kit { grid-template-columns: 1fr; } }
 </style>`)}
 </head>
@@ -235,7 +233,7 @@ ${q("Short bio (about 25 words)", `<blockquote>${esc(bios.short || "")}</blockqu
 
 ${q("Long bio (about 100 words)", `<blockquote>${esc(bios.long || "")}</blockquote>`)}
 
-${q("Crest and photo", `<div class="kit">${(D.photoReal || D.photo) ? `<img src="${esc(D.photoReal || D.photo)}" alt="Portrait of ${esc(P.name)}" width="160" height="188" style="object-fit:cover;background:#132a6b" />` : ""}<img src="assets/crest-512.png" alt="CT crest" width="160" height="160" /><div><p><a href="assets/crest-512.png" download>Download the CT crest (PNG, 512 px)</a></p>${D.photo ? `<p><a href="${esc(D.photo)}" download>Download the portrait (WebP, transparent background)</a></p>` : "<p>Portrait photo: coming soon.</p>"}</div></div>`)}
+${q("Crest and photo", `<div class="kit">${(D.photoReal || D.photo) ? `<img src="${esc(D.photoReal || D.photo)}" alt="Portrait of ${esc(P.name)}" width="160" height="188" style="object-fit:cover;background:#07133b" />` : ""}<img src="assets/crest-512.png" alt="CT crest" width="160" height="160" /><div><p><a href="assets/crest-512.png" download>Download the CT crest (PNG, 512 px)</a></p>${D.photo ? `<p><a href="${esc(D.photo)}" download>Download the portrait (WebP, transparent background)</a></p>` : "<p>Portrait photo: coming soon.</p>"}</div></div>`)}
 
 ${q("Quick facts", `<ul><li>Integrated BBA (Hons.) + MBA, O.P. Jindal Global University, 2024 to 2029, CGPA 7.9 / 8</li>${D.experience.map((e) => `<li>${esc(e.role)}, ${esc(firstOrg(e.org))} (${esc(e.when.split(" · ")[0])})</li>`).join("")}<li>Based in Hyderabad and Sonipat · ${esc(P.languages.map((l) => l.split(" (")[0]).join(", "))}</li></ul>`)}
 
@@ -256,7 +254,7 @@ const SHARE = {
   about: ["About", "Where the work happened, a slider through the years, honours and documents."],
   contact: ["Contact", "Internships, projects, or a conversation. Replies within 48 hours."],
 };
-const stubCss = `body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a1a47;color:#ffffff;font:17px/1.6 Hanken, sans-serif}a{color:#a9c2ff}`;
+const stubCss = `body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03071e;color:#eadcc5;font:17px/1.6 Georgia,"Times New Roman",serif}a{color:#b58a57}`;
 for (const [slug, [name, desc]] of Object.entries(SHARE)) {
   const title = `${name} | ${P.name}`;
   fs.writeFileSync(`${slug}.html`, `<!doctype html>
@@ -265,7 +263,7 @@ for (const [slug, [name, desc]] of Object.entries(SHARE)) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'self'; form-action 'none'" />
-<meta http-equiv="refresh" content="0; url=pages.html#${slug}" />
+<meta http-equiv="refresh" content="0; url=./#${slug}" />
 <meta name="robots" content="noindex, follow" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
@@ -280,7 +278,7 @@ ${base ? `<meta property="og:url" content="${esc(abs(`${slug}.html`))}" />\n` : 
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
 <style>${stubCss}</style>
 </head>
-<body><p><a href="pages.html#${slug}">Continue to ${esc(name)} →</a></p></body>
+<body><p><a href="./#${slug}">Continue to ${esc(name)} →</a></p></body>
 </html>
 `);
 }
@@ -291,25 +289,24 @@ fs.writeFileSync("404.html", `<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'self'; form-action 'none'" />
 <meta name="robots" content="noindex" />
 <title>Page not found | ${esc(P.name)}</title>
 <link rel="icon" type="image/png" href="/assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 <style>
-@font-face { font-family: Saira; src: url(/fonts/saira.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap; }
-@font-face { font-family: Hanken; src: url(/fonts/hanken.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --bg: #0a1a47; --ink: #ffffff; --ink2: #d3dcf3; --ink4: #9fafd9; --acc: #a9c2ff; --clay: #c9d8ff; --line: rgba(255, 255, 255,.17); color-scheme: dark; }
-@media (prefers-color-scheme: light) { :root { --bg: #f4f6fa; --ink: #0a1a47; --ink2: #2c3654; --ink4: #56607e; --acc: #1a3da8; --clay: #1a3da8; --line: rgba(10, 26, 71,.18); color-scheme: light; } }
+:root { --bg: #03071e; --ink: #eadcc5; --ink2: #c9bea9; --ink4: #8f877a; --acc: #b58a57; --clay: #d8c3a0; --line: rgba(234, 220, 197,.17); color-scheme: dark; }
+@media (prefers-color-scheme: light) { :root { --bg: #f4ede1; --ink: #03071e; --ink2: #1f2a4d; --ink4: #545c7c; --acc: #7a5530; --clay: #8a5a2b; --line: rgba(3, 7, 30,.18); color-scheme: light; } }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; background: var(--bg); color: var(--ink); font: 17px/1.65 Hanken, sans-serif; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; background: var(--bg); color: var(--ink); font: 17px/1.65 "Times New Roman", Tinos, Times, serif; }
 main { width: min(760px, 100%); }
-.crest { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink4); font: 24px Saira, sans-serif; text-decoration: none; color: var(--ink); }
-.k { margin: 40px 0 14px; font: 11px Hanken, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--clay); }
-h1 { margin: 0 0 18px; font: 600 clamp(56px, 10vw, 120px)/.95 Saira, sans-serif; letter-spacing: -.02em; }
+.crest { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink4); font: 24px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; text-decoration: none; color: var(--ink); }
+.k { margin: 40px 0 14px; font: 11px "Times New Roman", Tinos, Times, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--clay); }
+h1 { margin: 0 0 18px; font: 400 clamp(56px, 10vw, 120px)/.95 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -.02em; }
 h1 span { color: var(--clay); }
 p { color: var(--ink2); margin: 0 0 34px; }
 nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 1px solid var(--line); }
-nav a { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 600 22px Saira, sans-serif; }
+nav a { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 400 22px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 nav a:hover { color: var(--acc); }
 </style>
 </head>
@@ -319,7 +316,7 @@ nav a:hover { color: var(--acc); }
 <p class="k">Error 404</p>
 <h1>This page took a wrong turn<span>.</span></h1>
 <p>The link may be old, or the address mistyped. Everything is still here:</p>
-<nav aria-label="Pages">${["Home", ...Object.values(SHARE).map((x) => x[0])].map((n) => `<a href="/${n === "Home" ? "" : "pages.html#" + n.toLowerCase()}">${n}</a>`).join("")}</nav>
+<nav aria-label="Pages">${["Home", ...Object.values(SHARE).map((x) => x[0])].map((n) => `<a href="/${n === "Home" ? "" : "#" + n.toLowerCase()}">${n}</a>`).join("")}</nav>
 </main>
 </body>
 </html>
@@ -335,31 +332,18 @@ const css = fs.readFileSync("css/style.css", "utf8")
 fs.writeFileSync("css/style.min.css", css);
 
 // ---------- index.html: structured data + static résumé + updated date ----------
+let idx = fs.readFileSync("index.html", "utf8");
 const swap = (html, tag, content) => {
   const re = new RegExp(`<!-- BUILD:${tag} -->[\\s\\S]*?<!-- /BUILD:${tag} -->`);
-  if (!re.test(html)) throw new Error(`missing the BUILD:${tag} markers`);
-  return html.replace(re, () => `<!-- BUILD:${tag} -->${content}<!-- /BUILD:${tag} -->`);
+  if (!re.test(html)) throw new Error(`index.html is missing the BUILD:${tag} markers`);
+  return html.replace(re, `<!-- BUILD:${tag} -->${content}<!-- /BUILD:${tag} -->`);
 };
-const where = (link) => (/^#/.test(link) ? "pages.html" + link : link); // sections live on pages.html
-const pic = (p) => `src="${esc(p.src)}" alt="${esc(p.alt || p.caption)}"`;
-// photos added on the admin page: with a place on the timeline they show there, otherwise in the photo grid
-const photos = (D.gallery || []).filter((p) => p.src), placed = photos.filter((p) => p.stop), loose = photos.filter((p) => !p.stop);
-const news = (D.updates || [])[0], said = (D.recommendations || []).slice(0, 3);
-let idx = fs.readFileSync("index.html", "utf8");
 idx = swap(idx, "JSONLD", jsonld);
 idx = swap(idx, "META", base ? `<link rel="canonical" href="${esc(base)}/" /><meta property="og:url" content="${esc(base)}/" />` : "");
-idx = swap(idx, "NEWS", news ? `<p class="news"><span class="wrap"><b>${esc(news.date)}</b> ${news.link ? `<a href="${esc(where(news.link))}">${esc(news.text)}</a>` : esc(news.text)}</span></p>` : "");
-idx = swap(idx, "GALLERY", loose.length ? `<section class="photos" id="photos"><div class="wrap"><h2>Photos</h2><ul>${loose.map((p) => `<li><figure><img ${pic(p)} loading="lazy" /><figcaption>${esc(p.caption)}</figcaption></figure></li>`).join("")}</ul></div></section>` : "");
-idx = swap(idx, "RECS", said.map((r) => `<blockquote><p>${esc(r.quote)}</p><footer>${esc([r.name, r.role, r.org].filter(Boolean).join(", "))}</footer></blockquote>`).join(""));
-idx = swap(idx, "PHOTOS", `<script type="application/json" id="placed">${JSON.stringify(placed.map((p) => ({ stop: p.stop, src: p.src, alt: p.alt || p.caption }))).replace(/</g, "\\u003c")}</script>`);
+idx = swap(idx, "RESUME", staticResume);
 idx = swap(idx, "UPDATED", `<time datetime="${iso}">Updated ${esc(human)}</time>`);
 if (base) idx = idx.replace(/content="assets\/og\.png"/g, `content="${esc(base)}/assets/og.png"`);
 fs.writeFileSync("index.html", restamp(idx));
-let inner = fs.readFileSync("pages.html", "utf8");
-inner = swap(inner, "META", base ? `<link rel="canonical" href="${esc(base)}/pages.html" /><meta property="og:url" content="${esc(base)}/pages.html" />` : "");
-inner = swap(inner, "RESUME", staticResume);
-inner = swap(inner, "UPDATED", `<time datetime="${iso}">Updated ${esc(human)}</time>`);
-fs.writeFileSync("pages.html", restamp(inner));
 fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
 
 // ---------- India AI-Readiness Index (data/ai-index.json) ----------
@@ -379,14 +363,13 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
   fs.writeFileSync("ai-index.html", restamp(page));
 }
-for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html", "geo-check.html", "geo-track.html", "geo-tests.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
 
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {
   fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${base}/</loc><lastmod>${iso}</lastmod></url>
-  <url><loc>${base}/pages.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/profile.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/press.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/geo-check.html</loc><lastmod>${iso}</lastmod></url>
