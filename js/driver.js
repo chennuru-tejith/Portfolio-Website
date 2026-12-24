@@ -4,7 +4,7 @@
 const img=s=>{const m=new Image();m.src=s;return m},ready=m=>m.decode?m.decode().catch(()=>{}):Promise.resolve(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 /* ---------- helmet over face, wiped away by a real fluid ---------- */
 const hero=$('#top'),box=$('#portrait'),cv=$('#gl'),btn=$('#off');
-{let W,H,busy=0;const size=()=>{const w=clamp(Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)),700,2200);if(w!==W){W=w;H=Math.round(W*1130/1800);cv.width=W;cv.height=H}busy=performance.now()};size();addEventListener('resize',size);   // only as many pixels as the screen shows
+{let W,H,busy=0;const size=()=>{const cw=cv.clientWidth;if(!cw&&W)return;const w=clamp(Math.round(cw*Math.min(devicePixelRatio||1,2)),700,2200);if(w!==W){W=w;H=Math.round(W*1130/1800);cv.width=W;cv.height=H}busy=performance.now()};size();new ResizeObserver(size).observe(cv);   // only as many pixels as the screen shows
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false}),ok=gl&&gl.getExtension('EXT_color_buffer_float')&&(gl.getExtension('OES_texture_float_linear')||1);
  let want=0,open=0,on=false,touched=false,px=null,py=null,mx=0,my=0,sx=0,sy=0,started=0;const splats=[],coarse=matchMedia('(pointer:coarse)').matches;
  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
@@ -52,10 +52,10 @@ const hero=$('#top'),box=$('#portrait'),cv=$('#gl'),btn=$('#off');
  let T,Y=[],K=[];const YN=15,load=()=>{const yf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}y${String(i).padStart(2,'0')}.webp`));const kf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}n${String(i).padStart(2,'0')}.webp`));const files=['l','r','t','face','z','m'].map(n=>img(`${IMG}${n==='face'?'face':'h-'+n}.webp`));
  Promise.all([...files,...yf,...kf].map(ready)).then(()=>{T=files.map(tex);Y=yf.filter(m=>m.naturalWidth).map(tex);K=kf.filter(m=>m.naturalWidth).map(tex);started=performance.now();if(still)started-=9e3;size();if(on)requestAnimationFrame(loop);box.classList.add('ready');ghost()})};let begun=false;
  new IntersectionObserver(e=>{const w=on;on=e[e.length-1].isIntersecting;if(on){size();if(!begun){begun=true;load()}}if(on&&!w&&T)requestAnimationFrame(loop)}).observe(hero);
- let lt=0,shown=0;const probe=new Float32Array(4),flick=(t,a)=>t<a?0:t<a+.05?.8:t<a+.12?.15:t<a+.17?.9:t<a+.24?.35:1;
- function loop(n){if(!on)return;if(n-busy>7000&&n-started>9000&&!still&&open===want&&(want?shown>.62:shown<.05)){lt=n;requestAnimationFrame(loop);return}   // nothing is moving: rest
+ let lt=0;const flick=(t,a)=>t<a?0:t<a+.05?.8:t<a+.12?.15:t<a+.17?.9:t<a+.24?.35:1;
+ function loop(n){if(!on)return;const real=Math.min(.5,(n-lt)/1000||.016);if(n-busy>7000&&n-started>9000&&!still&&open===want){lt=n;requestAnimationFrame(loop);return}   // nothing is moving: rest
   const dt=Math.min(.033,(n-lt)/1000||.016);lt=n;
-  sx+=(mx-sx)*(1-Math.exp(-dt*5));sy+=(my-sy)*(1-Math.exp(-dt*5));open+=(want-open)*(still?1:1-Math.exp(-dt*(want?1.5:2.4)));if(want&&open>.985)open=1;if(!want&&open<.004)open=0;
+  sx+=(mx-sx)*(1-Math.exp(-dt*5));sy+=(my-sy)*(1-Math.exp(-dt*5));open+=(want-open)*(still?1:1-Math.exp(-real*(want?1.5:2.4)));if(want&&open>.985)open=1;if(!want&&open<.004)open=0;
   for(const q of splats.splice(0,40)){const c=[q[0],1-q[1]];run(P.splat,vel.b,{a:vel.a.t},{c,k:[q[2]*42,-q[3]*42,0],r:.0032,cap:0});vel.swap();run(P.splat,dye.b,{a:dye.a.t},{c,k:[.42,0,0],r:.0050,cap:1.1});dye.swap()}
   run(P.curl,cu,{u:vel.a.t},{e:E});run(P.vort,vel.b,{u:vel.a.t,w:cu.t},{e:E,dt});vel.swap();run(P.div,dv,{u:vel.a.t},{e:E});
   run(P.adv,pr.b,{a:pr.a.t,u:vel.a.t},{dt:0,f:.8});pr.swap();for(let i=0;i<12;i++){run(P.pres,pr.b,{a:pr.a.t,d:dv.t},{e:E});pr.swap()}
@@ -63,8 +63,7 @@ const hero=$('#top'),box=$('#portrait'),cv=$('#gl'),btn=$('#off');
   const s=(n-started)/1000,w=[flick(s,.55)*(1.05-sx*.75),flick(s,.15)*(.95+sx*.75),flick(s,1)*(1-sy*.25)];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);const yt=clamp((s-.45)/1.75),ye=1-Math.pow(1-yt,3.2),yi=ye*(YN-1),k0=Math.min(YN-2,Math.floor(yi)),yo=Y.length===YN&&K.length===YN?1-clamp((s-2.1)/.35):0;
   const H0=PAINT;run(P.show,null,{na:K[k0]||T[5],nb:K[k0+1]||T[5],hm:T[5],ya:Y[k0]||T[2],yb:Y[k0+1]||T[2],hl:T[0],hr:T[1],ht:T[2],fc:T[3],zz:T[4],dy:dye.a.t,vl:vel.a.t},{m:still?[0,0]:[sx,sy],w,yw:[yi-k0,yo,flick(s,.15)],t:n/1000%100,op:open,cA:H0.a,g0:H0.g[0],g1:H0.g[1],g2:H0.g[2]});
-  if((loop.k=(loop.k||0)+1)%6===0){gl.bindFramebuffer(gl.FRAMEBUFFER,dye.a.f);let a=0;for(const[x,y]of[[230,230],[270,230],[310,230],[250,190],[290,190]]){gl.readPixels(x,y,1,1,gl.RGBA,gl.FLOAT,probe);a+=clamp(probe[0]/.35)}loop.f=a/5}
-  shown+=(Math.max(open>.5?1:0,loop.f||0)-shown)*(1-Math.exp(-dt*4));requestAnimationFrame(loop)}
+  requestAnimationFrame(loop)}
  // if nobody moves, a cursor comes in, wipes across the visor and presses the button
  async function ghost(){if(still)return;const G=$('#ghost'),wait=ms=>new Promise(r=>setTimeout(r,ms));await wait(3600);if(touched)return;G.style.opacity=1;const c=cv.getBoundingClientRect(),h=box.getBoundingClientRect(),b=btn.getBoundingClientRect(),X=u=>c.left-h.left+c.width*u,Y=u=>c.top-h.top+c.height*u;
   const pts=[[.74,.10],[.36,.26],[.62,.33],[.37,.46],[.60,.56]].map(q=>[X(q[0]),Y(q[1])]).concat([[b.left-h.left+b.width*.55,b.top-h.top+b.height*.5]]);
@@ -109,10 +108,11 @@ const link=(t,h,c)=>{const a=document.createElement('a');a.textContent=t;a.href=
    stop.style.setProperty('--d','0px');stop.classList.remove('turning')},still?0:190)}
  function go(i){goal=S[clamp(i,0,N-1)].m;sec.classList.add('moved');wake()}
  const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
- function step(n){const dt=Math.min(.033,(n-last)/1000)||.016;last=n;const u=G.s-G.c*.74/END,old=v;   // u: pixels the car moves for one month
+ function step(n){let left=Math.min(.6,(n-last)/1000)||.016;const dt=Math.min(.033,(n-last)/1000)||.016;last=n;const u=G.s-G.c*.74/END,old=v;   // u: pixels the car moves for one month
   if(still){pos=goal;v=0}else if(held){const p=pos+(goal-pos)*(1-Math.exp(-dt*16));v=(p-pos)/dt;pos=p}
   else{ // power, then brakes: it has to slow down in time for the stop
-   const d=goal-pos,s=Math.sign(d),A=26,B=40,want=s*Math.min(21,Math.sqrt(2*B*Math.abs(d))*.94),brake=Math.abs(want)<Math.abs(v)||want*v<0,dv=(brake?B*1.5:A)*dt;v+=clamp(want-v,-dv,dv);const p=pos+v*dt;if((goal-p)*s<=0||(Math.abs(goal-p)<.012&&Math.abs(v)<.8)){pos=goal;v=0}else pos=p}
+   for(;left>0&&pos!==goal;left-=.033){const dt=Math.min(.033,left);   // small steps, so a slow screen still arrives on time
+   const d=goal-pos,s=Math.sign(d),A=26,B=40,want=s*Math.min(21,Math.sqrt(2*B*Math.abs(d))*.94),brake=Math.abs(want)<Math.abs(v)||want*v<0,dv=(brake?B*1.5:A)*dt;v+=clamp(want-v,-dv,dv);const p=pos+v*dt;if((goal-p)*s<=0||(Math.abs(goal-p)<.012&&Math.abs(v)<.8)){pos=goal;v=0}else pos=p}}
   a+=((v-old)/dt-a)*.18;tilt+=(clamp(-a*.020,-.75,.75)-tilt)*.2;                         // nose down under braking, squat on power
   roll+=v*dt*G.s/(G.c*.0595*2*Math.PI)*8;                                                // eight pictures to one turn of the wheel
   const fast=Math.abs(v)*u>26;paint(fast&&spin.length?spin[((Math.floor(roll)%8)+8)%8]:base);const sh=still?0:Math.min(1,Math.abs(v)/20);cv.style.transform=`translateY(${(Math.sin(n*.09)*sh*.7).toFixed(2)}px) rotate(${tilt.toFixed(3)}deg)`;
