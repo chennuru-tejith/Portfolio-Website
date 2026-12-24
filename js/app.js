@@ -14,7 +14,6 @@
   // "?motion=1" forces full motion (used for testing; real visitors follow their system setting)
   // decided in boot.js: html.still turns decorative motion off; html.motion-off turns all motion off
   const still = document.documentElement.classList.contains("still");
-  const heroMotion = !document.documentElement.classList.contains("motion-off");
 
   // ---------- saved preferences ----------
   const KEY = "tejith-pro-v1";
@@ -32,7 +31,7 @@
     document.documentElement.dataset.theme = t;
     $("#themeBtn").innerHTML = I(t === "dark" ? "sun" : "moon", 17);
     $("#themeBtn").setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
-    const tc = $('meta[name="theme-color"]'); if (tc) tc.content = t === "dark" ? "#03071e" : "#f4ede1";
+    const tc = $('meta[name="theme-color"]'); if (tc) tc.content = t === "dark" ? "#0a1a47" : "#f4f6fa";
   }
 
   // ---------- views ----------
@@ -64,7 +63,7 @@
     return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
         <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6fc"/><stop offset=".45" stop-color="#b9c2dc"/><stop offset=".7" stop-color="#eef1fa"/><stop offset="1" stop-color="#7f89a8"/></linearGradient>
-        <linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.color}"/><stop offset="1" style="stop-color:color-mix(in srgb, ${g.color} 50%, #03071e)"/></linearGradient>
+        <linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.color}"/><stop offset="1" style="stop-color:color-mix(in srgb, ${g.color} 50%, #0a1a47)"/></linearGradient>
         <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
       </defs>
       <polygon points="${hex(47)}" fill="url(#${id}m)"/>
@@ -139,15 +138,12 @@
   const pointsFor = (role) => { for (const g of G) for (const b of g.battles) if (b.role === role && b.points) return b.points; return []; };
 
   function renderSections() {
-    $("#cvHero").href = D.profile.cv;
     const SRC = { cv: ["CV (PDF)", D.profile.cv], linkedin: ["LinkedIn: Experience", D.profile.linkedin.replace(/\/$/, "") + "/details/experience/"] };
     $("#stats").innerHTML = D.profile.stats.map((s, i) => `<div class="metric" tabindex="0"><b data-v="${esc(s.value)}">${esc(s.value)}</b><span>${esc(s.label)}</span>
       ${s.sources ? `<button class="src-btn" aria-expanded="false" aria-controls="src${i}" title="Where this number comes from">Source</button><div class="src-pop" id="src${i}" hidden>${s.story ? `<p class="src-story">${esc(s.story)}</p>` : ""}<p class="mono">Where this comes from</p><ul>${s.sources.map((k) => SRC[k] ? `<li><a href="${esc(SRC[k][1])}" target="_blank" rel="noopener noreferrer">${esc(SRC[k][0])} ↗</a></li>` : "").join("")}</ul>${s.note ? `<p>${esc(s.note)}</p>` : ""}</div>` : ""}</div>`).join("");
     $("#principleList").innerHTML = D.principles.map((p, i) => `
       <article class="principle rv"><span class="pr-no">${pad(i + 1)}</span><h3>${esc(p.title)}</h3><p class="pr-text">${esc(p.text)}</p>
       <span class="pr-where">${esc(p.where)}</span></article>`).join("");
-    const q = D.profile.quote;
-    if (q) { $("#quoteText").innerHTML = esc(q.text).replace(/\*([^*]+)\*/g, "<em>$1</em>"); $("#quoteBy").textContent = q.by; } else $(".pq").hidden = true;
 
     const items = [...D.experience.map((e) => ({ ...e, tag: "Internship" })), ...D.leadership.map((l) => ({ ...l, points: pointsFor(l.role), tag: "Leadership", lead: true }))].sort((a, b) => (a.lead ? 1 : 0) - (b.lead ? 1 : 0) || startOf(b.when) - startOf(a.when)); // internships first, then leadership
     $("#journeyList").innerHTML = items.map((s) => `
@@ -317,8 +313,6 @@
 
   // ---------- motion: hero card tilt, paused off-screen ----------
   function motion() {
-    const hero = $(".hero");
-    new IntersectionObserver(([e]) => hero.classList.toggle("off", !e.isIntersecting)).observe(hero);
     if (still || !matchMedia("(pointer: fine)").matches) return;
     const vis = $("#heroVisual"); if (!vis) return;
     const file = $(".file", vis);
@@ -371,20 +365,21 @@
   }
 
   // ---------- pages: one room at a time (all content stays in the HTML for crawlers) ----------
-  const PAGES = ["home", "about", "work", "research", "contact"];
+  const PAGES = ["about", "work", "research", "contact"];
   const ALIAS = { arenas: "disciplines", ask: "contact", book: "slots", changelog: "about" }; // old links still land somewhere sensible
-  const PAGE_NAME = { home: "Home", about: "About", work: "Work", research: "Research", contact: "Contact" };
+  const PAGE_NAME = { about: "About", work: "Work", research: "Research", contact: "Contact" };
   let page = "";
   function pageFor(id) {
-    if (!id || id === "top") return "home";
+    if (!id) return "about";
     if (PAGES.includes(id)) return id;
     const el = document.getElementById(id), sec = el && el.closest("[data-page]");
-    return sec ? sec.dataset.page : "home";
+    return sec ? sec.dataset.page : "about";
   }
   function route(animate = true, force = false) {
     const h = location.hash.slice(1);
     let raw = h;
     try { raw = decodeURIComponent(h); } catch (e) {} // a malformed link like #100% must not stop the page
+    if (/^(home|top|start|chapters)$/.test(raw)) { location.replace("./"); return; }
     const id = ALIAS[raw] || raw, next = pageFor(id);
     if (view !== "story") setView("story", true);
     const changed = next !== page || force;
@@ -394,12 +389,11 @@
       $("#story").dataset.page = page;
       document.body.dataset.page = page; // lets the background pause its lap off the home page
       $$(".nav-links a").forEach((a) => { const on = a.getAttribute("href") === "#" + page; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-      document.title = page === "home" ? HOME_TITLE : `${PAGE_NAME[page]} | ${D.profile.name}`;
+      document.title = `${PAGE_NAME[page]} | ${D.profile.name}`;
       const i = PAGES.indexOf(page), nx = PAGES[(i + 1) % PAGES.length];
-      $("#nextPage").innerHTML = page === "home" ? "" : `<a href="#${nx}"><span class="mono">Next</span><b>${esc(PAGE_NAME[nx])}</b><span aria-hidden="true">→</span></a>`;
+      $("#nextPage").innerHTML = `<a href="#${nx}"><span class="mono">Next</span><b>${esc(PAGE_NAME[nx])}</b><span aria-hidden="true">→</span></a>`;
       if (animate && !still) { const m = $("#story"); m.classList.remove("page-in"); void m.offsetWidth; m.classList.add("page-in"); }
       if (animate) wipe();
-      if (animate && page === "home") launch();
       reveal();
     }
     const target = id && !PAGES.includes(id) && id !== "top" ? document.getElementById(id) : null;
@@ -407,7 +401,6 @@
     else if (changed) { if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true }); else window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
     onScroll();
   }
-  const HOME_TITLE = document.title;
 
 
   // ---------- "currently" line ----------
@@ -478,36 +471,6 @@
     if ($("#reader").hidden) return;
     $("#reader").hidden = true; document.body.style.overflow = "";
     if (caseFocus && caseFocus.focus) caseFocus.focus({ preventScroll: true });
-  }
-
-  // ---------- hero: portrait, what's new, greeting, word-by-word headline ----------
-  function renderHeroExtras() {
-    if (D.photo) {
-      const img = new Image();
-      img.alt = `Portrait of ${D.profile.name}`; img.decoding = "async"; img.src = D.photo;
-      img.addEventListener("load", () => { const e = $(".frame-empty"); if (e) e.remove(); });
-      $("#portrait").classList.add("has-photo");
-      $("#frame").appendChild(img);
-    }
-    const u = (D.updates || [])[0];
-    if (u) { const n = $("#news"); n.href = u.link || "#"; n.innerHTML = `<b>Now</b>${esc(u.text)}<i>· ${esc(u.date)}</i>`; n.hidden = false; }
-    $("#greet").hidden = true; // only used for seasonal greetings
-    if (still) return;
-    const h1 = $(".hero h1"); let i = 0;
-    const walk = (node) => {
-      [...node.childNodes].forEach((c) => {
-        if (c.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          c.textContent.split(/(\s+)/).forEach((t) => {
-            if (!t) return;
-            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
-            const sp = document.createElement("span"); sp.className = "w"; sp.textContent = t; sp.style.animationDelay = (0.15 + i++ * 0.07).toFixed(2) + "s"; frag.appendChild(sp);
-          });
-          c.replaceWith(frag);
-        } else if (c.nodeType === 1) walk(c);
-      });
-    };
-    walk(h1); h1.classList.add("split");
   }
 
   // ---------- numbers count up when they come into view ----------
@@ -681,7 +644,7 @@
   }
 
   // ---------- share card with QR ----------
-  const shareUrl = () => { const base = location.origin + location.pathname.replace(/[^/]*$/, ""); return page && page !== "home" ? `${base}${page}.html` : base; };
+  const shareUrl = () => { const base = location.origin + location.pathname.replace(/[^/]*$/, ""); return page ? `${base}${page}.html` : base; };
   // the QR library is only needed here, so it loads on first use
   let qrLib = null;
   function loadQR() {
@@ -702,17 +665,17 @@
   function saveCard(qr) {
     const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d");
-    x.fillStyle = "#03071e"; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(234, 220, 197,.22)"; x.strokeRect(40, 40, W - 80, H - 80);
-    x.fillStyle = "#d69c77"; x.fillRect(100, 140, 90, 3);
-    x.fillStyle = "#f1ece3"; x.font = "400 110px 'Bell MT', 'Times New Roman', serif"; x.fillText(D.profile.name.split(" ")[0], 96, 330); x.fillText(D.profile.name.split(" ").slice(1).join(" "), 96, 450);
-    x.fillStyle = "#b58a57"; x.font = "italic 400 52px 'Bell MT', 'Times New Roman', serif"; x.fillText("Finance · Operations · Leadership", 100, 560);
-    x.fillStyle = "#9c9384"; x.font = "400 30px 'Times New Roman', serif"; x.fillText("BBA + MBA, O.P. Jindal Global University", 100, 640); x.fillText(D.profile.email, 100, 690);
+    x.fillStyle = "#0a1a47"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255, 255, 255,.22)"; x.strokeRect(40, 40, W - 80, H - 80);
+    x.fillStyle = "#a9c2ff"; x.fillRect(100, 140, 90, 3);
+    x.fillStyle = "#ffffff"; x.font = "600 110px Saira, sans-serif"; x.fillText(D.profile.name.split(" ")[0], 96, 330); x.fillText(D.profile.name.split(" ").slice(1).join(" "), 96, 450);
+    x.fillStyle = "#a9c2ff"; x.font = "600 52px Saira, sans-serif"; x.fillText("Finance, operations and leadership", 100, 560);
+    x.fillStyle = "#a9b8e0"; x.font = "400 30px Hanken, sans-serif"; x.fillText("BBA + MBA, O.P. Jindal Global University", 100, 640); x.fillText(D.profile.email, 100, 690);
     const n = qr.getModuleCount(), size = 380, cell = size / n, ox = W - 100 - size, oy = H - 100 - size;
-    x.fillStyle = "#f1ece3"; x.fillRect(ox - 20, oy - 20, size + 40, size + 40);
-    x.fillStyle = "#03071e";
+    x.fillStyle = "#ffffff"; x.fillRect(ox - 20, oy - 20, size + 40, size + 40);
+    x.fillStyle = "#0a1a47";
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) x.fillRect(ox + k * cell, oy + r * cell, Math.ceil(cell), Math.ceil(cell));
-    x.fillStyle = "#9c9384"; x.font = "400 26px 'Times New Roman', serif"; x.fillText("SCAN TO VIEW PORTFOLIO", 100, H - 110);
+    x.fillStyle = "#a9b8e0"; x.font = "400 26px Hanken, sans-serif"; x.fillText("Scan to view my portfolio", 100, H - 110);
     c.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Chennuru-Tejith-card.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/png");
   }
   function wireShare() {
@@ -751,16 +714,6 @@
     return `<div class="geo" aria-label="Stage: ${esc(D.geoStage)}">${stages.map((st, i) => `<span class="${i < at ? "done" : i === at ? "now" : ""}">${st}</span>`).join("")}</div>`;
   }
 
-  // ---------- voice clip ----------
-  function voice() {
-    if (!D.voice) return;
-    const btn = $("#voice"), audio = new Audio(D.voice);
-    btn.hidden = false;
-    btn.addEventListener("click", () => { if (audio.paused) { audio.currentTime = 0; audio.play().catch(() => {}); } else audio.pause(); });
-    audio.addEventListener("play", () => btn.classList.add("playing"));
-    ["pause", "ended"].forEach((ev) => audio.addEventListener(ev, () => btn.classList.remove("playing")));
-  }
-
   // ---------- signature that writes itself ----------
   function signature() {
     const box = $("#sig"); if (!box) return;
@@ -769,16 +722,6 @@
     if (still) { box.classList.add("go"); return; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { box.classList.add("go"); io.disconnect(); } }, { threshold: 0.6 });
     io.observe(box);
-  }
-
-  // ---------- seasonal greeting ----------
-  function season() {
-    const now = new Date(), md = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const inRange = (a, b) => (a <= b ? md >= a && md <= b : md >= a || md <= b);
-    const s = (D.seasons || []).find((x) => inRange(x.from, x.to));
-    if (!s) return;
-    const g = $("#greet"); g.innerHTML = `<span class="season">${esc(s.greeting)}.</span>`; g.hidden = false;
-    if (s.accent && document.documentElement.dataset.theme === "dark") document.documentElement.style.setProperty("--clay", s.accent);
   }
 
   // ---------- a decision I'd make + notes from the field ----------
@@ -1013,24 +956,6 @@
     $$(".feat, .ch, .proof, .li-card, .proj, .slot, .paper").forEach((c) => c.classList.add("tilt"));
   }
 
-  // ---------- margin notes are written out, then the arrow is drawn ----------
-  function handwrite() {
-    if (still) return;
-    const notes = $$(".hand").filter((n) => !n.closest(".nudge"));
-    notes.forEach((n) => {
-      const len = n.textContent.trim().length;
-      n.style.setProperty("--wt", Math.round(320 + len * 34) + "ms"); // about 30 letters a second, a quick hand
-      const p = $(".hand-arrow path", n);
-      if (p) n.style.setProperty("--pl", Math.ceil(p.getTotalLength() + 2));
-      n.classList.add("ink");
-    });
-    // a note hidden by its own clip never counts as on screen, so watch the block it sits in
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      notes.filter((n) => n.parentNode === e.target).forEach((n) => n.classList.add("wrote")); io.unobserve(e.target);
-    }), { rootMargin: "0px 0px -18% 0px" });
-    new Set(notes.map((n) => n.parentNode)).forEach((p) => io.observe(p));
-  }
 
   // ---------- the page reacts: to the pointer, to scrolling, to idling, to leaving, to keys ----------
   function reactKit() {
@@ -1092,21 +1017,6 @@
     // 6. the top bar slims down once you scroll
     addEventListener("scroll", () => $("#nav").classList.toggle("slim", scrollY > 120), { passive: true });
 
-    // 7. idle on Home for 25 seconds: a handwritten nudge toward the tour, once per visit
-    let idleT;
-    const nudge = $("#nudge");
-    const arm = () => {
-      clearTimeout(idleT);
-      idleT = setTimeout(() => {
-        try { if (sessionStorage.getItem("tejith-nudged")) return; sessionStorage.setItem("tejith-nudged", "1"); } catch (e) {}
-        if (page === "home" && !document.hidden && $("#tour").hidden) nudge.hidden = false;
-      }, 25000);
-    };
-    ["pointermove", "keydown", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, arm, { passive: true }));
-    arm();
-    $("#nudgeGo").addEventListener("click", () => { nudge.hidden = true; $("#tourBtn").click(); });
-    $("#nudgeX").addEventListener("click", () => (nudge.hidden = true));
-
     // 8. leaving the tab
     let title = document.title;
     document.addEventListener("visibilitychange", () => {
@@ -1122,71 +1032,18 @@
     });
 
     // 10. keyboard shortcuts
-    const KEYS = { h: "#home", a: "#about", w: "#work", r: "#research", c: "#contact" };
+    const KEYS = { a: "#about", w: "#work", r: "#research", c: "#contact" };
     const help = $("#keys");
     document.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]"))) return;
       const k = e.key.toLowerCase();
+      if (k === "h") { location.href = "./"; return; }
       if (KEYS[k]) { location.hash = KEYS[k]; return; }
       if (k === "t") { $("#themeBtn").click(); return; }
       if (e.key === "?") { help.hidden = !help.hidden; return; }
       if (e.key === "Escape" && !help.hidden) help.hidden = true;
     });
     $("#keysX").addEventListener("click", () => (help.hidden = true));
-  }
-
-  // ---------- 60-second tour ----------
-  const TOUR = [
-    ["top", "Chennuru Tejith: BBA + MBA at O.P. Jindal Global University, working across finance, operations and leadership."],
-    ["stats", "Three internships, a ₹4 Cr CSR build, a 200+ member club, and a CGPA of 7.9 out of 8."],
-    ["disciplines", "Five arenas: finance, operations, leadership, communication and tech. Each one is backed by real work."],
-    ["story-4cr", "The ₹4 Cr school build: 23 site visits in 7 weeks, every rupee tracked, one discrepancy caught before the sponsor saw it."],
-    ["projects", "Alongside the degree: an outreach platform, AI-chat tools and market analytics, built from scratch."],
-    ["writing", "Research as sole author: There Is No Page One, on what businesses should measure as search moves from SEO to GEO."],
-    ["contact", "Open to internships in December to January and June to July. Thanks for taking the tour."],
-  ];
-  const tour = { i: -1, t: 0, paused: false, left: 0, started: 0 };
-  const STEP = 7500;
-  function tourGo(i) {
-    clearTimeout(tour.t);
-    if (i >= TOUR.length) return tourEnd();
-    tour.i = i; tour.paused = false; $("#tourPause").innerHTML = "❚❚"; $("#tourPause").setAttribute("aria-label", "Pause tour");
-    const [id, text] = TOUR[i];
-    $$(".tour-focus").forEach((e) => e.classList.remove("tour-focus"));
-    location.hash = id === "top" ? "#home" : "#" + id;
-    if (id === "top") window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-    const el = document.getElementById(id); if (el) setTimeout(() => el.classList.add("tour-focus"), 300);
-    $("#tourStep").textContent = `Stop ${i + 1} of ${TOUR.length}`;
-    $("#tourText").textContent = text;
-    const f = $("#tourFill"); f.style.transition = "none"; f.style.width = (i / TOUR.length) * 100 + "%"; void f.offsetWidth;
-    f.style.transition = `width ${STEP}ms linear`; f.style.width = ((i + 1) / TOUR.length) * 100 + "%";
-    tour.left = STEP; tour.started = Date.now();
-    tour.t = setTimeout(() => tourGo(i + 1), STEP);
-  }
-  function tourPause() {
-    const f = $("#tourFill");
-    if (!tour.paused) {
-      clearTimeout(tour.t); tour.left -= Date.now() - tour.started; tour.paused = true;
-      f.style.transition = "none"; f.style.width = getComputedStyle(f).width;
-      $("#tourPause").innerHTML = "▶"; $("#tourPause").setAttribute("aria-label", "Resume tour");
-    } else {
-      tour.paused = false; tour.started = Date.now();
-      f.style.transition = `width ${tour.left}ms linear`; f.style.width = ((tour.i + 1) / TOUR.length) * 100 + "%";
-      tour.t = setTimeout(() => tourGo(tour.i + 1), tour.left);
-      $("#tourPause").innerHTML = "❚❚"; $("#tourPause").setAttribute("aria-label", "Pause tour");
-    }
-  }
-  function tourEnd() {
-    clearTimeout(tour.t); tour.i = -1;
-    $("#tour").hidden = true; document.body.classList.remove("touring");
-    $$(".tour-focus").forEach((e) => e.classList.remove("tour-focus"));
-  }
-  function wireTour() {
-    $("#tourBtn").addEventListener("click", () => { $("#tour").hidden = false; document.body.classList.add("touring"); tourGo(0); $("#tourPause").focus({ preventScroll: true }); });
-    $("#tourPause").addEventListener("click", tourPause);
-    $("#tourNext").addEventListener("click", () => tourGo(tour.i + 1));
-    $("#tourExit").addEventListener("click", tourEnd);
-    document.addEventListener("visibilitychange", () => { if (tour.i >= 0 && document.hidden && !tour.paused) tourPause(); });
   }
 
   // ---------- drag through the years ----------
@@ -1260,12 +1117,6 @@
     applyReading();
   }
 
-  // ---------- launch: the hero arrives ----------
-  function launch() {
-    if (!heroMotion) return;
-    const h = $(".hero"); h.classList.remove("launch"); void h.offsetWidth; h.classList.add("launch");
-  }
-
   // ---------- Lenis: weighted, smooth scrolling on desktop ----------
   function smoothScroll() {
     if (still || !window.Lenis || !matchMedia("(pointer: fine)").matches) return;
@@ -1273,24 +1124,6 @@
     const loop = (t) => { lenis.raf(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     window.__lenis = lenis;
   }
-
-  // ---------- the quote band: words rise in, one after another ----------
-  function creed() {
-    const q = $(".creed-q"); if (!q || still) return;
-    const walk = (node) => [...node.childNodes].forEach((c) => {
-      if (c.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t)); else { const s = document.createElement("span"); s.className = "cw"; s.textContent = t; frag.appendChild(s); } });
-        c.replaceWith(frag);
-      } else if (c.nodeType === 1) walk(c);
-    });
-    walk(q);
-    $$(".cw", q).forEach((w, i) => w.style.setProperty("--i", i));
-    $("#creed").classList.add("rising");
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#creed").classList.add("risen"); io.disconnect(); } }, { threshold: 0.4 });
-    io.observe(q);
-  }
-
 
   // ---------- page change: a fast bronze streak across the screen ----------
   let lastWipe = 0;
@@ -1304,7 +1137,7 @@
   // ---------- boot ----------
   applyTheme(state.theme);
   $("#year").textContent = new Date().getFullYear();
-  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); launch(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
+  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireReading(); smoothScroll(); reactKit(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); signature(); carDraw();
   clock(); motion(); countUps(); scrollStory(); mapReveal(); views(); reveal();
 
   document.addEventListener("click", (e) => {
@@ -1327,8 +1160,7 @@
     if (!$("#share").hidden && e.key === "Escape") return closeShare();
     if (!$("#cite").hidden && e.key === "Escape") { $("#cite").hidden = true; return; }
     if (!$("#lightbox").hidden && e.key === "Escape") { $("#lightbox").hidden = true; return; }
-    if (tour.i >= 0 && e.key === "Escape") return tourEnd();
-    if (tour.i >= 0 && e.key === "ArrowRight" && !e.target.closest("input, textarea")) return tourGo(tour.i + 1);
+    
     if ($("#reader").hidden) return;
     if (e.key === "Escape") return closeCase();
     if (e.key === "Tab") {
@@ -1337,7 +1169,6 @@
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
-  $(".logo").addEventListener("click", (e) => { if (view !== "story") { e.preventDefault(); location.hash = "#home"; setView("story", true, true); } });
   $("#toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }));
   $("#citeCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#citeText").textContent); toast("Citation copied ✓"); } catch (e) {} });
   addEventListener("hashchange", () => route(true));

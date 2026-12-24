@@ -85,3 +85,8 @@ Ctrl+P (or "Print / save" on the résumé) always prints the clean one-page rés
 
 ## Deploy
 Import the GitHub repo in Vercel (recommended, applies the security headers) or drag the folder onto app.netlify.com/drop.
+
+## Pages
+- `index.html`, `css/home.css`, `js/home.js`: the home page (driver, timeline, tools). The timeline stops are the plain list `#stops` in `index.html`.
+- `pages.html`, `css/style.css`, `js/app.js`: About, Work, Research, Contact and the résumé. Old links such as `./#work` are forwarded there by `js/old-links.js`.
+- Photos added on the admin page with a "Place on the timeline" show at that stop.

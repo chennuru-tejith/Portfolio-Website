@@ -1,12 +1,14 @@
+@font-face { font-family: Saira; src: url(../fonts/saira.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 125%; font-display: swap; }
+@font-face { font-family: Hanken; src: url(../fonts/hanken.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Admin page: the site's own colours and type */
-:root { --bg: #03071e; --bg-1: #050c2b; --bg-2: #0a1640; --ink: #eadcc5; --ink-2: #c9bea9; --ink-3: #a59c8c; --acc: #d0a673; --line: rgba(234, 220, 197, .17); --line-3: rgba(234, 220, 197, .42); --ok: #a9c7a0; --bad: #f0a896; color-scheme: dark; }
+:root { --bg: #0a1a47; --bg-1: #0e2057; --bg-2: #132a6b; --ink: #ffffff; --ink-2: #d3dcf3; --ink-3: #a9b8e0; --acc: #a9c2ff; --line: rgba(255, 255, 255, .17); --line-3: rgba(255, 255, 255, .42); --ok: #a9c7a0; --bad: #f0a896; color-scheme: dark; }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Times New Roman", Times, serif; font-variant-numeric: lining-nums; }
-h1, h2, .logo { font-family: "Bell MT", "Libre Caslon Display", "Times New Roman", serif; font-weight: 400; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Hanken, sans-serif; font-variant-numeric: lining-nums; }
+h1, h2, .logo { font-family: Saira, sans-serif; font-weight: 400; }
 a { color: var(--acc); text-underline-offset: 3px; } :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .bar, main { width: min(1120px, 100% - 40px); margin: 0 auto; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 72px; border-bottom: 1px solid var(--line); }
-.logo { font-size: 26px; font-style: italic; color: var(--ink); text-decoration: none; } .who { display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
+.logo { font-size: 26px; color: var(--ink); text-decoration: none; } .who { display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
 h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.02; margin: 0 0 14px; } h2 { font-size: 32px; line-height: 1.1; margin: 0 0 6px; }
 .lead { font-size: 19px; color: var(--ink-2); margin: 0 0 28px; } .hint { color: var(--ink-3); font-size: 15.5px; margin: 5px 0 0; max-width: 66ch; }
 .signin { max-width: 680px; padding: 56px 0 80px; } .signin h2 { margin: 48px 0 10px; font-size: 28px; } .signin li { margin-bottom: 8px; color: var(--ink-2); } .signin li b { color: var(--ink); font-weight: 400; }

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0a1a47" />
+  <title>Work, research and contact | Chennuru Tejith</title>
+  <meta name="description" content="The detail behind Chennuru Tejith's portfolio: internships, the ₹4 Cr school project, honours, research on AI search, and how to get in touch." />
+  <meta name="author" content="Chennuru Tejith" />
+  <meta property="og:title" content="Chennuru Tejith | Finance, Operations & Leadership" />
+  <meta property="og:description" content="Business student who takes ownership of the numbers and the people behind them." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og.png" />
+    <!-- BUILD:META --><link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/pages.html" /><meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/pages.html" /><!-- /BUILD:META -->
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/style.min.css?v=a116920431" />
+  <script src="js/boot.js?v=281874647b"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="weave"></div>
+    <div class="emboss">CT</div>
+  </div>
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="curtain" id="curtain" aria-hidden="true"></div>
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav-in">
+      <a class="logo" href="./" aria-label="Chennuru Tejith, home"><span class="crest" aria-hidden="true"><span>CT</span></span><span class="logo-name">Chennuru Tejith</span></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="./">Home</a>
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#research">Research</a>
+        <a href="tools.html">Free tools</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-right">
+        <button class="icon-btn read-btn" id="readBtn" aria-expanded="false" aria-controls="readPop" aria-label="Reading options" title="Reading options">Aa</button>
+        <div class="read-pop" id="readPop" hidden role="group" aria-label="Reading options">
+          <p class="mono">Text size</p>
+          <div class="seg" id="zoomSeg"><button data-zoom="1" aria-pressed="true">A</button><button data-zoom="1.12" aria-pressed="false">A+</button><button data-zoom="1.25" aria-pressed="false">A++</button></div>
+          <p class="mono">Contrast</p>
+          <div class="seg" id="contrastSeg"><button data-contrast="std" aria-pressed="true">Standard</button><button data-contrast="high" aria-pressed="false">High</button></div>
+          <p class="mono">Motion</p>
+          <div class="seg" id="motionSeg"><button data-motion="auto" aria-pressed="true">Auto</button><button data-motion="full" aria-pressed="false">Full</button><button data-motion="reduced" aria-pressed="false">Off</button></div>
+          <p class="read-note">Auto follows your device. Full plays every animation.</p>
+
+        </div>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch theme"></button>
+        <button class="btn btn-dark btn-sm" data-go="resume" id="resBtn">Résumé</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ STORY ============ -->
+  <main id="story">
+    <section class="sec wrap" id="me" data-page="about">
+      <header class="sec-head"><p class="kicker">About</p><h2>Hi, I'm Tejith.</h2></header>
+      <div class="me">
+        <p class="me-lead">I'm an integrated BBA (Hons.) + MBA student at O.P. Jindal Global University, from Hyderabad. I like work where the numbers have to hold up: tracking a CSR budget on site, analysing five years of employee costs, keeping vendor records audit-ready.</p>
+        <p>On campus I headed outreach for ZAMAC, sit on university committees and directed a 200+ member entrepreneurship club. Alongside the degree I build my own tools, and I'm writing a research paper on how AI search decides what to cite.</p>
+        <p class="me-quote">“Loyalty works both ways. <em>If you ask for it, be ready to give it.</em>”</p>
+      </div>
+    </section>
+
+    <section class="metrics wrap" aria-label="At a glance" data-page="about"><div class="metric-row" id="stats"></div></section>
+
+    <section class="sec wrap" id="scrub" hidden data-page="about">
+      <header class="sec-head">
+        <p class="kicker">Over the years</p>
+        <h2>Drag through the years.</h2>
+        <p class="sub">From Class X in Hyderabad to the BBA + MBA at JGU. Move the slider to see what I was doing at any point.</p>
+      </header>
+      <div class="scrub">
+        <div class="scrub-now"><b id="scrubDate"></b><span id="scrubTag"></span></div>
+        <label class="sr" for="scrubRange">Month</label>
+        <input type="range" id="scrubRange" class="scrub-range" />
+        <div class="scrub-years" id="scrubYears" aria-hidden="true"></div>
+        <ul class="scrub-list" id="scrubList" aria-live="polite"></ul>
+        <div class="prog" id="prog" aria-label="Programme progress"></div>
+
+      </div>
+    </section>
+
+    <section class="sec wrap" id="journey" data-page="about">
+      <header class="sec-head">
+        <p class="kicker">Where I've worked</p>
+        <h2>Where the work happened.</h2>
+        <p class="sub">Select a city to see what I did there.</p>
+      </header>
+      <div class="map-wrap">
+        <div class="map-card"><svg class="map" id="map" viewBox="0 0 600 520" role="img" aria-label="Map showing Sonipat in Haryana and Hyderabad in Telangana"></svg></div>
+        <div class="map-side" id="mapSide"></div>
+      </div>
+    </section>
+
+    <section class="sec wrap cv-auto" id="honours" data-page="about">
+      <header class="sec-head"><p class="kicker">Awards</p><h2>Awards and recognition.</h2><p class="sub">Each honour with its certificate or letter. Originals are available on request.</p></header>
+      <div class="honours"><ul class="honour-list" id="honourList"></ul><aside class="school" id="school"></aside></div>
+    </section>
+
+    <section class="sec wrap" id="gallery" hidden data-page="about">
+      <header class="sec-head"><p class="kicker">Gallery</p><h2>Moments along the way.</h2></header>
+      <ul class="gallery" id="galleryGrid"></ul>
+    </section>
+
+    <section class="sec wrap" id="approach" data-page="about" hidden>
+      <header class="sec-head">
+        <p class="kicker">How I work</p>
+        <h2>Four rules I hold myself to.</h2>
+        <p class="sub">Each one is backed by something I've actually done.</p>
+      </header>
+      <div class="principles" id="principleList"></div>
+    </section>
+
+    <section class="sec wrap" id="decision" data-page="about" hidden>
+      <header class="sec-head"><p class="kicker">How I'd decide</p><h2>A decision I'd make.</h2><p class="sub">One real question, and how I would reason through it.</p></header>
+      <div class="decide" id="decide"></div>
+    </section>
+
+    <section class="offclock wrap" id="offclock" hidden data-page="about">
+      <div class="off-in">
+      <svg class="car" viewBox="0 0 620 150" role="img" aria-label="Line drawing of a Formula 1 car">
+        <path pathLength="1" d="M18 108 L118 104 L196 96 Q222 72 252 70 L304 68 Q322 46 350 46 L368 46 Q380 60 402 64 L480 68 L528 60 L568 58 L574 80 L568 104 L486 108 Z"/>
+        <path pathLength="1" d="M6 116 L82 116 L82 106"/>
+        <path pathLength="1" d="M304 68 Q330 36 368 46"/>
+        <path pathLength="1" d="M554 26 L604 26 L604 42 L554 42 Z M566 42 L566 60 M594 42 L594 58"/>
+        <path pathLength="1" d="M210 92 L470 92"/>
+        <circle pathLength="1" cx="112" cy="114" r="27"/><circle pathLength="1" cx="112" cy="114" r="10"/>
+        <circle pathLength="1" cx="480" cy="112" r="30"/><circle pathLength="1" cx="480" cy="112" r="11"/>
+        <path pathLength="1" class="ground" d="M0 144 L620 144"/>
+      </svg>
+      <p><span class="mono">Off the clock</span><span id="offText"></span></p>
+      </div>
+      <div class="pit" id="pit" hidden>
+        <div class="pit-head"><p class="kicker">Pit wall</p><h3>Your call: stay out, or box?</h3><p>A made-up race, real trade-offs. Pick one, then see how I'd weigh it.</p></div>
+        <dl class="pit-data" id="pitData"></dl>
+        <div class="pit-opts" id="pitOpts" role="group" aria-label="Your decision"></div>
+        <div class="pit-out" id="pitOut" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="sec wrap cv-auto" id="references" hidden data-page="about">
+      <header class="sec-head">
+        <p class="kicker">References</p>
+        <h2>What people I've worked with say.</h2>
+        <p class="sub">Published with permission and linked to each author's profile so you can verify them.</p>
+      </header>
+      <div id="refList"></div>
+      <div class="refreq" id="refreq">
+        <div class="refreq-head"><h3>Ask for a reference</h3><p>Requests come to me first. I'll connect you with the right referee, usually within 48 hours. You can also see my <a href="https://www.linkedin.com/in/chennuru-tejith/details/skills/" target="_blank" rel="noopener noreferrer">skill endorsements on LinkedIn ↗</a></p></div>
+        <div class="refreq-grid">
+          <input id="rqName" aria-label="Your name" placeholder="Your name" autocomplete="name" />
+          <input id="rqOrg" aria-label="Company" placeholder="Company" autocomplete="organization" />
+          <input id="rqRole" aria-label="Role you're hiring for" placeholder="Role you're hiring for" />
+          <select id="rqArena" aria-label="Area the reference should cover"></select>
+        </div>
+        <div class="msg-actions"><button class="btn btn-primary btn-sm" id="rqSend">Request a reference</button></div>
+        <p class="msg-err" id="rqErr" hidden></p>
+      </div>
+    </section>
+
+    <section class="sec wrap" id="endorse" hidden data-page="about">
+      <header class="sec-head"><p class="kicker">From LinkedIn</p><h2>Endorsements and comments.</h2><p class="sub">Quoted with permission, each one linked so you can see it in place.</p></header>
+      <div id="endorseList"></div>
+    </section>
+
+    <section class="sec wrap" id="books" hidden data-page="about">
+      <header class="sec-head"><p class="kicker">Bookshelf</p><h2>Books that changed my thinking.</h2></header>
+      <ul class="books" id="bookList"></ul>
+    </section>
+
+    <section class="sec wrap" id="documents" data-page="about">
+      <header class="sec-head"><p class="kicker">Documents</p><h2>For your records.</h2><p class="sub">Download, print or forward. Everything here is current.</p></header>
+      <ul class="docs" id="docList"></ul>
+      <div class="docs-actions"><button class="btn btn-ghost btn-sm" id="dlAll">Download all</button><button class="btn btn-ghost btn-sm" data-vcard>Save contact (.vcf)</button><button class="btn btn-ghost btn-sm" data-onepager>Print the one-pager</button></div>
+    </section>
+
+    <section class="sec wrap" id="disciplines" data-page="work">
+      <header class="sec-head">
+        <p class="kicker">Arenas</p>
+        <h2>What I can do, and where I've done it.</h2>
+        <p class="sub">Each credential below is backed by real work you can check: the role, the organisation and what I delivered.</p>
+      </header>
+      <div class="disc">
+        <div class="disc-tabs" role="tablist" aria-label="Disciplines" id="discTabs"></div>
+        <div class="disc-panel" role="tabpanel" id="discPanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="sec wrap cv-auto" id="experience" data-page="work" hidden>
+      <header class="sec-head">
+        <p class="kicker">Experience</p>
+        <h2>Internships &amp; leadership.</h2>
+      </header>
+      <div class="timeline" id="journeyList"></div>
+    </section>
+
+    <section class="sec wrap story" id="story-4cr" data-page="work">
+      <header class="sec-head">
+        <p class="kicker">One project, start to finish</p>
+        <h2>How a <em class="grad">₹4 Cr</em> build was kept honest.</h2>
+        <p class="sub">Scroll through what happened at the Round Table India school project, step by step.</p>
+      </header>
+      <div class="st">
+        <div class="st-visual">
+          <div class="st-sticky">
+          <article class="card file">
+            <header class="file-head">
+              <span class="file-ic" aria-hidden="true"></span>
+              <div><p class="mono">PROJECT FILE · 2026</p><h3>Government school build, Phase II</h3></div>
+              <span class="pill ok" id="stPill">In progress</span>
+            </header>
+            <div class="file-grid">
+              <div><span>CSR budget</span><b>₹4 Cr</b></div>
+              <div><span>Site visits</span><b>23</b></div>
+              <div><span>Duration</span><b>7 wks</b></div>
+            </div>
+            <div class="weeks st-weeks" id="stWeeks" aria-label="Monitored across all 7 weeks">
+              <span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span><span>Wk 5</span><span>Wk 6</span><span>Wk 7</span>
+            </div>
+            <p class="file-foot">Round Table India · CSR sponsor: VST Industries Ltd.</p>
+          </article>
+          <article class="card float-a st-flag" id="stFlag">
+            <span class="chk" aria-hidden="true">✓</span>
+            <div><b>Discrepancy caught</b><span>Contractor figures checked against supervisor records before they reached the sponsor.</span></div>
+          </article>
+          </div>
+        </div>
+        <ol class="st-steps" id="stSteps">
+          <li data-step="0"><span class="mono">01 · The brief</span><h3>A ₹4 Cr government school, funded through CSR.</h3><p>MPPS &amp; ZPHS Integrated School, Phase II, built against sanctioned drawings and a sanctioned budget.</p></li>
+          <li data-step="1"><span class="mono">02 · On the ground</span><h3>23 site visits in 7 weeks.</h3><p>Progress tracked against the sanctioned drawings, in person, every week.</p></li>
+          <li data-step="2"><span class="mono">03 · The money</span><h3>Every rupee tracked against the budget.</h3><p>CSR fund utilisation checked against what was sanctioned.</p></li>
+          <li data-step="3"><span class="mono">04 · The check</span><h3>A discrepancy, caught early.</h3><p>Contractor-reported stock and spend didn't match supervisor records. It was traced and resolved.</p></li>
+          <li data-step="4"><span class="mono">05 · The report</span><h3>Clean figures to the sponsor.</h3><p>Progress-and-spend updates co-drafted for VST Industries, presented on a live sponsor call.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec wrap cv-auto" id="projects" data-page="work">
+      <header class="sec-head">
+        <p class="kicker">Projects</p>
+        <h2>Things I've built.</h2>
+        <p class="sub">An outreach platform, AI-chat tools and market analytics, built alongside my degree.</p>
+      </header>
+      <div class="projects" id="workList"></div>
+    </section>
+
+    <section class="sec wrap" id="building" hidden data-page="work">
+      <header class="sec-head"><p class="kicker">Building now</p><h2>What I'm working on next.</h2><p class="sub">The skills in progress, so you can see where the arenas are heading.</p></header>
+      <ol class="build-list" id="buildList"></ol>
+    </section>
+
+    <section class="sec wrap cv-auto" id="writing" data-page="research">
+      <header class="sec-head">
+        <p class="kicker">Research &amp; writing</p>
+        <h2>Research and writing.</h2>
+      </header>
+      <div class="filters" id="writingFilters" role="tablist" aria-label="Filter writing" hidden></div>
+      <div class="writing" id="writingList"></div>
+      <div class="geo-tool" id="geo-tool">
+        <h3>Try the research on your own website</h3>
+        <p>GEO Check scores a page with the rubric from the paper and shows what to fix first. The citation tracker then measures how often AI tools show you.</p>
+        <form id="geoTool" novalidate><label for="geoUrl">Website address</label><div class="geo-ask"><input id="geoUrl" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="example.com" /><button class="btn btn-primary" type="submit">Check it</button></div></form>
+        <p class="geo-more"><a href="ai-index.html">See the India AI-Readiness Index</a> <a href="geo-track.html">Open the citation tracker</a> <a href="geo-tests.html">See how reliable it is</a></p>
+      </div>
+      <div class="baf" id="baf" hidden>
+        <h3 class="baf-h">My research, applied to this website</h3>
+        <p class="sub">The paper's GEO Business Adoption Framework, run on this portfolio so AI assistants can find and describe me accurately.</p>
+        <ol class="baf-list" id="bafList"></ol>
+      </div>
+      <div class="notes" id="noteList"></div>
+      <div class="li-posts" id="liPosts"></div>
+      <p class="press-line">Writing about me? The <a href="press.html">press kit</a> has two bios, the crest and a citation.</p>
+    </section>
+
+    <section class="cta wrap" id="contact" data-page="contact">
+      <div class="cta-card">
+        <div class="cta-bg" aria-hidden="true"></div>
+        <span class="watermark" aria-hidden="true">CT</span>
+        <p class="kicker light">Contact</p>
+        <h2>Let&rsquo;s work together<span class="dot-c">.</span></h2>
+        <div class="sig" id="sig" aria-label="Signature"></div>
+        <div class="flag" id="flag" aria-hidden="true"><i></i></div>
+        <p>Internships, projects, or a conversation about business and the tools behind it.</p>
+        <div class="msg" id="msg">
+          <div class="msg-type" role="radiogroup" aria-label="What is this about?">
+            <button role="radio" aria-checked="true" data-t="internship">Internship</button>
+            <button role="radio" aria-checked="false" data-t="project">Project</button>
+            <button role="radio" aria-checked="false" data-t="hello">Just saying hi</button>
+          </div>
+          <div class="msg-fields">
+            <input id="msgName" aria-label="Your name" placeholder="Your name" autocomplete="name" />
+            <input id="msgOrg" aria-label="Organisation (optional)" placeholder="Organisation (optional)" autocomplete="organization" />
+          </div>
+          <textarea id="msgBody" rows="3" aria-label="Message" placeholder="A line or two about the opportunity"></textarea>
+          <div class="msg-actions">
+            <button class="btn btn-primary" id="msgSend">Open in my email</button>
+            <button class="btn btn-ghost" id="bookCall">Book a 15-min call</button>
+          </div>
+          <p class="msg-err" id="msgErr" hidden></p>
+        </div>
+        <div class="cta-actions" id="contactCta"></div>
+        <div class="copy-row">
+          <button class="copy" id="copyEmail"><span class="copy-text"></span><span class="copy-tag">Copy email</span></button>
+          <button class="copy" data-hr><span>Summary for HR</span><span class="copy-tag">Copy</span></button>
+          <button class="copy" data-vcard><span>Save to contacts</span><span class="copy-tag">.vcf</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec wrap" id="slots" hidden data-page="contact">
+      <header class="sec-head"><p class="kicker">Book a call</p><h2>Pick a time to talk.</h2><p class="sub">Choose a day and a time for a 15-minute call. It's a request, and I'll confirm by email within 48 hours.</p></header>
+      <div class="book">
+        <div class="book-days" id="bookDays" role="group" aria-label="Day"></div>
+        <div class="book-times" id="bookTimes" role="group" aria-label="Time"></div>
+        <div class="msg-fields msg">
+          <input id="bookName" aria-label="Your name" placeholder="Your name" autocomplete="name" maxlength="80" />
+          <input id="bookOrg" aria-label="Company (optional)" placeholder="Company (optional)" autocomplete="organization" maxlength="80" />
+        </div>
+        <p class="book-pick" id="bookPick" aria-live="polite"></p>
+        <div class="msg-actions">
+          <a class="btn btn-primary" id="bookMail" href="#slots">Request by email <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" id="bookGmail" href="#slots" target="_blank" rel="noopener noreferrer">Use Gmail</a>
+          <a class="btn btn-ghost" id="bookCal" href="#slots" target="_blank" rel="noopener noreferrer">Google Calendar invite</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec wrap" id="qa" hidden data-page="contact">
+      <header class="sec-head">
+        <p class="kicker">Questions first?</p>
+        <h2>Ask anything about me.</h2>
+        <p class="sub">Type a question the way you'd ask it in an interview. Answers come straight from this site, and it says so when it doesn't know.</p>
+      </header>
+      <div class="chat" id="chat">
+        <div class="chat-log" id="chatLog" aria-live="polite" data-lenis-prevent></div>
+        <div class="ask-chips" id="askChips"></div>
+        <div class="chat-row">
+          <label class="sr" for="askInput">Your question</label>
+          <input id="askInput" type="text" maxlength="500" autocomplete="off" placeholder="e.g. Has he handled budgets?" />
+          <button class="btn btn-primary btn-sm" id="askBtn">Ask</button>
+        </div>
+        <p class="chat-note" id="chatNote">Answers are drawn from this portfolio. For anything important, confirm with me directly.</p>
+      </div>
+      <div class="elsewhere">
+        <p class="mono">Or ask another assistant</p>
+        <div class="elsewhere-row" id="askElsewhere"></div>
+      </div>
+      <h3 class="faq-h">Questions recruiters ask most</h3>
+      <div class="faq" id="faqList"></div>
+    </section>
+
+    <section class="sec wrap avail" aria-label="Availability" data-page="contact"><div class="avail-card" id="avail"></div></section>
+
+    <section class="sec wrap" id="guestbook" hidden data-page="contact">
+      <header class="sec-head"><p class="kicker">Guestbook</p><h2>Leave a line.</h2><p class="sub">Visited, worked with me, or just passing through? Notes come to me first and appear here once I approve them.</p></header>
+      <div class="gb">
+        <div class="gb-form">
+          <div class="refreq-grid">
+            <input id="gbName" aria-label="Your name" placeholder="Your name" autocomplete="name" />
+            <input id="gbOrg" aria-label="Organisation (optional)" placeholder="Organisation (optional)" autocomplete="organization" />
+          </div>
+          <input id="gbNote" class="gb-note" maxlength="140" aria-label="Your note, up to 140 characters" placeholder="One line, up to 140 characters" />
+          <div class="msg-actions"><button class="btn btn-primary btn-sm" id="gbSend">Send for approval</button><span class="gb-count mono" id="gbCount">0 / 140</span></div>
+          <p class="msg-err" id="gbErr" hidden></p>
+        </div>
+        <ul class="gb-list" id="gbList"></ul>
+      </div>
+    </section>
+
+    <nav class="next-page wrap" id="nextPage" aria-label="Next page"></nav>
+
+    <footer class="foot wrap">
+      <span>© <span id="year"></span> Chennuru Tejith · <!-- BUILD:UPDATED --><time datetime="2026-12-24">Updated December 2026</time><!-- /BUILD:UPDATED --> · <a href="profile.html">Text profile</a> · <a href="press.html">Press kit</a></span>
+      <span class="colophon">Every fact on this site is from my CV and checked by me. Press ? for keyboard shortcuts.</span>
+      <a class="geo-badge" id="geoBadge" href="#baf" hidden></a>
+      <span class="views" id="views" hidden></span>
+      <button class="foot-share" data-share>Share this profile</button>
+      <button class="to-top" id="toTop">Back to top ↑</button>
+    </footer>
+  </main>
+
+  <!-- ============ RÉSUMÉ ============ -->
+  <main id="resume" hidden><!-- BUILD:RESUME --><div class="resume"><div class="r-sheet">
+<header class="r-head"><p class="r-name">Chennuru Tejith</p><p class="r-role">Business Strategist in Training · BBA + MBA, O.P. Jindal Global University</p><p>Chennuru Tejith is an Indian business student pursuing an integrated BBA (Hons.) + MBA at O.P. Jindal Global University (2024 to 2029, CGPA 7.9/8), from Hyderabad, with experience as Operations Intern at Round Table India, Project Management Intern at Dr. Reddy&#39;s Laboratories Ltd. and Finance Intern at Ion Exchange India Ltd.</p></header>
+<section class="r-sec"><h2>Experience</h2><div><div class="r-item"><h3>Operations Intern, Round Table India</h3><p>Jun 2026 to Jul 2026 · Hyderabad</p><ul><li>Monitored on-site execution of a ₹4 Cr CSR-funded government school construction project (MPPS &amp; ZPHS Integrated School, Phase II) across 23 site visits over 7 weeks, tracking progress against sanctioned drawings.</li><li>Tracked CSR fund utilisation against the sanctioned budget and co-drafted progress-and-spend updates for CSR sponsor VST Industries Ltd., including a live sponsor update call.</li><li>Verified contractor-reported material stock and spend figures against supervisor records, catching and resolving a reporting discrepancy before it reached the sponsor.</li></ul></div><div class="r-item"><h3>Project Management Intern, Dr. Reddy&#39;s Laboratories Ltd.</h3><p>Jun 2025 to Jul 2025 · Hyderabad</p><ul><li>Conducted employee cost analysis across FY2021 to FY2025, tracking trends in salaries, share-based payments, and welfare expenses to support cost-optimization discussions.</li><li>Prepared structured management reports from multi-year workforce data, enabling leadership decisions on headcount budgeting and welfare spending.</li><li>Strengthened financial data interpretation, cost analysis, and reporting using MS Office Suite.</li></ul></div><div class="r-item"><h3>Finance Intern, Ion Exchange India Ltd.</h3><p>Dec 2024 to Jan 2025 · Hyderabad</p><ul><li>Sped up the department&#39;s daily transaction processing and brought down the documentation backlog.</li><li>Coordinated business partner communications and order confirmations, improving accuracy across stakeholder interactions.</li><li>Standardised vendor records and lined up internal finance documents, so the figures matched and were ready for audit.</li></ul></div></div></section>
+<section class="r-sec"><h2>Leadership</h2><ul><li>Head of Outreach, ZAMAC, The Marketing Club, JGBS (Feb 2026 to Nov 2026)</li><li>Member, Student Grievance Redressal Committee, Food &amp; Mess Committee, JGBS (Aug 2026 to Present)</li><li>Student Representative, COGSASH, O.P. Jindal Global University (Nov 2025 to Present)</li><li>Member, Election Commission, Jindal Global Business School (Apr 2025 to Present)</li><li>Director, JGU Entrepreneurship Club (200+ members) (Feb 2026 to May 2026)</li></ul></section>
+<section class="r-sec"><h2>Education</h2><ul><li>Integrated BBA (Hons.) + MBA, Business Administration &amp; Management, O.P. Jindal Global University (JGU), Sonipat, Haryana (Aug 2024 to Aug 2029, CGPA 7.9 / 8.00)</li><li>Class XII, Commerce (MEC), Avinash College of Commerce, Hyderabad (Apr 2024, 88.4%)</li><li>Class X, Geetanjali Olympiad High School, Hyderabad (May 2022, 93.1%)</li></ul></section>
+<section class="r-sec"><h2>Honours</h2><ul><li>Batch Rank 3 and Certificate of Appreciation for Peer Support &amp; Voluntary Contribution, JGU University Day. (2026)</li><li>Best Leader, Best All-Rounder and Rank 2 in IBM Batch, JGU University Day. (2025)</li><li>Certificate of Appreciation for volunteer leadership, JGU Alumni Day. (2025)</li><li>Letter of Appreciation for Exemplary Academic Performance. (2024)</li><li>Letter of Appreciation for the inauguration of India&#39;s First Constitution Museum &amp; the National Convention on the Constitution of India. (2024)</li></ul></section>
+<p><a href="profile.html">Full text profile</a></p>
+</div></div><!-- /BUILD:RESUME --></main>
+  <section class="onepager" id="onepager" aria-hidden="true"></section>
+
+  <div class="reader" id="reader" hidden>
+    <div class="reader-scrim" data-close-case></div>
+    <article class="reader-panel" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+      <button class="icon-btn reader-x" data-close-case aria-label="Close case study">✕</button>
+      <div id="caseBody"></div>
+    </article>
+  </div>
+
+
+  <div class="share" id="share" hidden>
+    <div class="share-scrim" data-close-share></div>
+    <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <button class="icon-btn share-x" data-close-share aria-label="Close">✕</button>
+      <div class="sc" id="shareCard"></div>
+      <div class="share-actions">
+        <button class="btn btn-primary btn-sm" id="shareNative">Share</button>
+        <button class="btn btn-ghost btn-sm" id="shareCopy">Copy link</button>
+        <button class="btn btn-ghost btn-sm" id="shareSave">Save image</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="share" id="cite" hidden>
+    <div class="share-scrim" data-close-cite></div>
+    <div class="share-card cite-card" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+      <button class="icon-btn share-x" data-close-cite aria-label="Close">✕</button>
+      <p class="kicker">Cite this paper</p>
+      <h3 id="citeTitle">APA, 7th edition</h3>
+      <p class="cite-text" id="citeText"></p>
+      <div class="share-actions"><button class="btn btn-primary btn-sm" id="citeCopy">Copy citation</button><a class="btn btn-ghost btn-sm" href="press.html">Press kit</a></div>
+    </div>
+  </div>
+
+  <div class="share" id="lightbox" hidden>
+    <div class="share-scrim" data-close-lb></div>
+    <figure class="lb" role="dialog" aria-modal="true" aria-labelledby="lbCap">
+      <button class="icon-btn share-x" data-close-lb aria-label="Close">✕</button>
+      <img id="lbImg" alt="" />
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+  </div>
+
+  <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts" hidden>
+    <button class="icon-btn keys-x" id="keysX" aria-label="Close">✕</button>
+    <p class="mono">Keyboard shortcuts</p>
+    <dl><div><dt>H</dt><dd>Home</dd></div><div><dt>A</dt><dd>About</dd></div><div><dt>W</dt><dd>Work</dd></div><div><dt>R</dt><dd>Research</dd></div><div><dt>C</dt><dd>Contact</dd></div><div><dt>T</dt><dd>Light or dark</dd></div><div><dt>?</dt><dd>Show or hide this list</dd></div></dl>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/data.js?v=d3bff55ae9"></script>
+  <script src="js/content.js?v=363eb908ad"></script>
+  <script src="js/icons.js?v=c843c465e3"></script>
+  <script src="js/india.js?v=d04c847347"></script>
+  <script src="js/vendor/lenis.min.js?v=1113"></script>
+  <script src="js/app.js?v=d574562d40"></script>
+</body>
+</html>
