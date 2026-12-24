@@ -203,19 +203,15 @@
       return w.url ? `<a class="paper" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="paper static">${inner}</div>`;
     }).join("");
   }
-  function requestLink() {
-    const body = ["Hi Tejith,", "", "Here is my recommendation for your portfolio:", "", "", "", "Name:", "Role / title:", "Organisation:", "How I know you (e.g. taught you X / supervised you at Y):", "LinkedIn profile (so recruiters can verify):", "", "I give permission to publish this on your portfolio: Yes / No"].join("\n");
-    return `mailto:${D.profile.email}?subject=${encodeURIComponent("Recommendation for Chennuru Tejith")}&body=${encodeURIComponent(body)}`;
-  }
   const initials = (n) => n.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.)\s*/, "").split(/\s+/).map((x) => x[0]).slice(0, 2).join("");
   function renderRefs() {
     const recs = D.recommendations;
-    const cta = `<div class="ref-cta rv"><div><h3>Worked with me?</h3><p>If I've been your student, intern or teammate, I'd be grateful for a few honest lines. I only publish them with your permission.</p></div>
-      <a class="btn btn-primary btn-sm" href="${esc(requestLink())}">Write a recommendation <span aria-hidden="true">→</span></a></div>`;
+    const cta = `<div class="ref-cta rv"><div><h3>Worked with me?</h3><p>If I've been your student, intern or teammate, I'd be grateful for a few honest lines. You can write them here, without an account.</p></div>
+      <a class="btn btn-primary btn-sm" href="recommend.html">Write a recommendation <span aria-hidden="true">→</span></a></div>`;
     if (!recs.length) {
       $("#references h2").textContent = "References, on request.";
       $("#references .sub").textContent = "Supervisors from each internship and club can speak to my work. Tell me what you're hiring for and I'll put you in touch.";
-      $("#refList").innerHTML = "";
+      $("#refList").innerHTML = cta;
       return;
     }
     $("#references").hidden = false;

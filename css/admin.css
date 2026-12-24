@@ -33,3 +33,5 @@ input[type="file"] { border-style: dashed; cursor: pointer; } input[type="file"]
 .none { padding: 26px 20px; border: 1px dashed var(--line-3); border-radius: 4px; color: var(--ink-2); margin: 0 0 16px; }
 .dock { position: fixed; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px max(20px, calc((100% - 1120px) / 2)); background: var(--bg-2); border-top: 1px solid var(--line-3); } .dock p { margin: 0; } .dock > div { display: flex; gap: 10px; }
 @media (max-width: 760px) { .desk { grid-template-columns: minmax(0, 1fr); gap: 24px; } #menu { position: static; } #menu select { margin-bottom: 0; } .ask { flex-direction: column; } .dock { flex-direction: column; align-items: stretch; gap: 8px; } .dock .btn { flex: 1; padding: 0 12px; } }
+
+.letter { margin: 24px 0; padding: 24px; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); } .letter blockquote { margin: 0 0 16px; font-size: 1.1em; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; } .letter a { overflow-wrap: anywhere; }

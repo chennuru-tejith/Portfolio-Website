@@ -13,6 +13,7 @@
     { group: "Home", id: "gallery", name: "Gallery", one: "photo", sub: "Photos on your home page. The section hides itself when it's empty.", title: (x) => x.caption, pic: "src", fields: [t("src", "Photo", { type: "image", need: 1 }), t("caption", "Caption", { need: 1, hint: "Shown under the photo." }), t("alt", "What the photo shows", { hint: "Read aloud to people who can't see it. If empty, the caption is used." })] },
     { group: "Home", id: "updates", name: "What's new", one: "update", sub: "The line at the top of your home page. Only the first one shows.", title: (x) => x.text, fields: [t("text", "Update", { need: 1 }), t("date", "Date", { need: 1, hint: DATE }), t("link", "Link", { type: "link", hint: "A web address, or #research, #work, #about or #contact." })] },
     { group: "Home", id: "_photo", name: "Portrait and CV", sub: "Your main photo and the CV visitors download.", fields: [t("photo", "Portrait", { type: "image", need: 1 }), t("profile.cv", "CV", { type: "file", need: 1 }), t("currently.working", "Working on now"), t("currently.reading", "Reading now"), t("currently.learning", "Learning now")] },
+    { group: "People", id: "_inbox", name: "New recommendations", custom: 1, fields: [] },
     { group: "People", id: "recommendations", name: "Recommendations", one: "recommendation", sub: "Shown on your About page. Use their exact words, and only add one if they agreed in writing.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role", { need: 1 }), t("org", "Organisation"), t("relation", "How they know you", { hint: "Such as Supervised Tejith at Round Table India, 2026." }), t("link", "Their LinkedIn profile", { type: "link", hint: "Lets recruiters verify it." }), t("permission", "They agreed in writing to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "endorsements", name: "LinkedIn endorsements", one: "endorsement", sub: "Endorsements or comments you have permission to quote. Shown on your About page.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role and organisation"), t("kind", "Kind", { type: "pick", of: ["Endorsement", "Comment"] }), t("link", "Link", { type: "link" }), t("permission", "They agreed to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "guestbook", name: "Guestbook", one: "note", sub: "Notes visitors emailed you. The guestbook shows on your Contact page once it has a note.", title: (x) => x.name, fields: [t("note", "Note", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("org", "Organisation"), t("date", "Date", { hint: DATE })] },
@@ -85,7 +86,7 @@
       $("#who").textContent = me ? me.login : "Signed in";
       was = merged(saved); now = copy(was);
       $("#key").value = ""; $("#signin").hidden = true; $("#desk").hidden = false; $("#out").hidden = false;
-      menu(); panel();
+      menu(); panel(); loadMail();
     } catch (e) { key = ""; if (e.status === 401) store.clear(); say($("#keyMsg"), e.message, "err"); }
   }
   $("#keyForm").addEventListener("submit", (e) => { e.preventDefault(); const k = $("#key").value.trim(); if (!k) return say($("#keyMsg"), "Paste your key first.", "err"); signIn(k, $("#stay").checked, true); });
@@ -95,7 +96,7 @@
   const phone = matchMedia("(max-width: 760px)");
   function menu() {
     const box = $("#menu"); box.replaceChildren(); let g = "";
-    const count = (s) => (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
+    const count = (s) => s.custom ? (mail && mail.length ? String(mail.length) : "") : (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
     if (phone.matches) {
       const sel = el("select", { ariaLabel: "Section" }); let og;
       SECTIONS.forEach((s, i) => { if (s.group !== g) { g = s.group; og = el("optgroup", { label: g }); sel.append(og); } og.append(el("option", { value: i, selected: s === cur, textContent: s.name + (s.one ? ` (${count(s)})` : "") })); });
@@ -172,8 +173,39 @@
     return add(file, "pdf");
   }
 
+  // ---------- recommendations people wrote on recommend.html ----------
+  const LINK = new URL("recommend.html", location.href).href;
+  let mail = null; // null until loaded
+  async function recs(body) {
+    let r; try { r = await fetch("api/recommendations", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", "X-GitHub-Key": key }, body: JSON.stringify(body) }); } catch { throw new Error("The inbox couldn't be reached. Check your connection."); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The inbox couldn't be opened just now."); return j;
+  }
+  const added = (id) => (now.recommendations || []).some((x) => x.rid === id);
+  async function loadMail() { try { mail = (await recs({ action: "list" })).items || []; menu(); if (cur.custom) panel(); } catch (e) { if (cur.custom) inbox(e.message); } }
+  function inbox(problem) {
+    const box = $("#panel"); box.replaceChildren(el("h2", { textContent: "New recommendations" }), el("p", { className: "sub", textContent: "What people wrote on your recommendation page. Nothing here is public until you add it and press Publish." }));
+    const copyIt = el("button", { type: "button", className: "btn quiet", textContent: "Copy the link to send" });
+    copyIt.addEventListener("click", async () => { try { await navigator.clipboard.writeText(LINK); copyIt.textContent = "Copied"; } catch { copyIt.textContent = "Select the link and copy it"; } setTimeout(() => (copyIt.textContent = "Copy the link to send"), 2500); });
+    box.append(el("div", { className: "field" }, el("label", { htmlFor: "recLink", textContent: "Send this link to professors and supervisors" }), el("input", { id: "recLink", type: "text", readOnly: true, value: LINK })), copyIt);
+    if (problem) { const b = el("button", { type: "button", className: "btn", textContent: "Try again" }); b.addEventListener("click", () => { inbox(); loadMail(); }); box.append(el("p", { className: "none", textContent: problem }), b); return dock(); }
+    if (!mail) { box.append(el("p", { className: "none", textContent: "Opening your inbox…" })); return dock(); }
+    if (!mail.length) box.append(el("p", { className: "none", textContent: "Nothing new yet. When someone writes one, it shows up here." }));
+    mail.forEach((x) => {
+      const card = el("article", { className: "letter" }, el("blockquote", { textContent: x.quote }), el("p", {}, el("b", { textContent: x.name }), el("br"), [x.role, x.org].filter(Boolean).join(", "), el("br"), x.relation),
+        el("p", { className: "hint", textContent: `Sent ${new Date(x.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })} from ${x.email}. Check that this really is their address before you publish. It's never shown on your site.` }));
+      if (/^https:\/\//.test(x.link)) card.append(el("p", {}, el("a", { href: x.link, target: "_blank", rel: "noopener noreferrer", textContent: x.link })));
+      const yes = el("button", { type: "button", className: "btn", disabled: added(x.id), textContent: added(x.id) ? "Added. Press Publish below" : "Add to my site" });
+      yes.addEventListener("click", () => { now.recommendations = now.recommendations || []; now.recommendations.unshift({ quote: x.quote, name: x.name, role: x.role, org: x.org, relation: x.relation, link: x.link, permission: true, rid: x.id }); menu(); panel(); });
+      const no = el("button", { type: "button", className: "btn quiet rm", disabled: added(x.id), textContent: "Delete" });
+      no.addEventListener("click", async () => { if (!confirm(`Delete the recommendation from ${x.name}? This can't be undone.`)) return; no.disabled = true; try { await recs({ action: "delete", id: x.id }); mail = mail.filter((m) => m !== x); menu(); panel(); } catch (e) { no.disabled = false; alert(e.message); } });
+      card.append(el("div", { className: "tools" }, yes, no)); box.append(card);
+    });
+    dock();
+  }
+
   // ---------- section panel ----------
   function panel() {
+    if (cur.custom) return inbox();
     const box = $("#panel"), s = cur; box.replaceChildren(el("h2", { textContent: s.name })); box.append(el("p", { className: "sub", textContent: s.sub || "" }));
     if (!s.one) { const d = el("div", { className: "fields" }); s.fields.forEach((f) => d.append(field(f, now, f.k, panel))); box.append(d); dock(); return; }
     const list = (now[s.id] = now[s.id] || []);
@@ -249,7 +281,9 @@
       const keys = changedKeys();
       try { done = await commit(keys); } catch (e) { if (e.status !== 422 && e.status !== 409) throw e; done = await commit(keys); } // someone else saved at the same moment
     } catch (e) { busy = false; $("#desk").inert = false; $("#publish").disabled = $("#undo").disabled = false; return say($("#dockMsg"), `Nothing was published. ${e.message}`, "err"); }
-    saved = done.edits; was = merged(saved); now = copy(was); busy = false; $("#desk").inert = false; menu(); panel(); dock("Saved. Your site is updating, which usually takes under a minute.");
+    saved = done.edits; was = merged(saved); now = copy(was); busy = false; $("#desk").inert = false; 
+    for (const x of (mail || []).filter((m) => added(m.id))) recs({ action: "published", id: x.id }).then(() => { mail = mail.filter((m) => m !== x); menu(); }, () => {});
+    menu(); panel(); dock("Saved. Your site is updating, which usually takes under a minute.");
     for (let i = 0; i < 36; i++) {
       await wait(5000); if (changedSections().length) return;
       try { const r = await fetch(FILE + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.text()) === done.text) { files.clear(); panel(); return dock("Published. Your changes are live.", "good"); } } catch {}

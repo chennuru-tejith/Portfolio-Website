@@ -34,6 +34,12 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/api/recommendations",
+      "destination": "https://ykvkrnykllnjumqtkksq.supabase.co/functions/v1/portfolio-recs"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

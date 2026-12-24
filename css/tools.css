@@ -36,3 +36,9 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 .offers.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } .offers:not(.duo) { max-width: 620px; } .offers fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .offers legend { padding: 0; margin-bottom: 12px; font-size: 20px; } .offers .pair { align-items: end; } .offers label.own input { height: 20px; width: 20px; } .offers .own { color: var(--ink-2); } .cur { width: 120px; } #worthOut { margin: 24px 0; }
 .worth p { color: var(--ink-2); margin: 0 0 8px; } .worth .big { color: var(--ink); margin: 6px 0 4px; } .worth .err { color: var(--bad); } .worth ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); } .worth li { margin-bottom: 4px; }
 @media (max-width: 760px) { .offers.duo { grid-template-columns: minmax(0, 1fr); gap: 36px 0; } }
+
+/* recommendation form */
+.rec .tool { border-top: 0; padding-top: 12px; } .rec .field textarea { min-height: 220px; font-size: 19px; line-height: 1.6; } .rec .field .hint, .err { display: block; } .err { color: var(--bad); font-size: 16px; } .err:not(:empty) { margin-top: 6px; }
+.rec textarea[aria-invalid="true"] { border-color: var(--bad); } .rec h2 { margin-top: 20px; } .trap { position: absolute; left: -9999px; }
+.seen { margin: 14px 0 30px; padding: 30px 32px; background: var(--bg-1); border: 1px solid var(--line-3); } .seen blockquote { margin: 0; font-size: 22px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; } .seen figcaption { margin-top: 20px; } .seen figcaption b, .seen figcaption span { display: block; overflow-wrap: anywhere; } .seen figcaption span { color: var(--ink-3); }
+.rec .own { align-items: flex-start; padding: 10px 0; } .rec .own input { flex: none; margin: 3px 0 0; height: 20px; }

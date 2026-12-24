@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#03071e" />
+<title>Write a recommendation for Tejith</title>
+<meta name="description" content="A short form for professors, supervisors and teammates who want to recommend Chennuru Tejith. No account needed." />
+<meta property="og:title" content="Write a recommendation for Tejith" />
+<meta property="og:description" content="A few honest lines in your own words. It takes about three minutes, and you don't need an account." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/recommend.html" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-about.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=6" />
+<link rel="stylesheet" href="css/tools.css?v=0a3d371282" />
+</head>
+<body>
+<header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="./#contact">Contact</a></nav></header>
+<main class="rec">
+<section class="top"><h1>Recommend Tejith</h1><p class="lead">Thank you for doing this. A few honest lines in your own words are enough, and you don't need an account. Tejith reads it first, and then it can go on his website.</p></section>
+<noscript><p class="note">This form needs JavaScript. You can also email your recommendation to ch.tejith@gmail.com.</p></noscript>
+
+<form id="recForm" class="tool" novalidate>
+<p class="field"><label for="quote">Your recommendation</label><textarea id="quote" name="quote" rows="9" maxlength="1500" required aria-describedby="quoteHint count quoteErr"></textarea>
+<span class="hint" id="quoteHint">If you're not sure where to start: what did he do, and what was it like to teach or work with him? One real example says more than praise.</span><span class="hint" id="count"></span><span class="err" id="quoteErr"></span></p>
+<div class="pair">
+<p class="field"><label for="name">Your name</label><input id="name" name="name" type="text" maxlength="100" autocomplete="name" required aria-describedby="nameErr" /><span class="err" id="nameErr"></span></p>
+<p class="field"><label for="role">Your role</label><input id="role" name="role" type="text" maxlength="120" placeholder="Associate Professor" autocomplete="organization-title" required aria-describedby="roleErr" /><span class="err" id="roleErr"></span></p>
+<p class="field"><label for="org">University or company (optional)</label><input id="org" name="org" type="text" maxlength="140" autocomplete="organization" /></p>
+<p class="field"><label for="relation">How you know Tejith</label><input id="relation" name="relation" type="text" maxlength="200" placeholder="Taught him Financial Management" required aria-describedby="relationErr" /><span class="err" id="relationErr"></span></p>
+<p class="field"><label for="email">Your work email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required aria-describedby="emailHint emailErr" /><span class="hint" id="emailHint">Only Tejith sees this, so he knows it's really you. It's never published.</span><span class="err" id="emailErr"></span></p>
+<p class="field"><label for="link">LinkedIn or university page (optional)</label><input id="link" name="link" type="url" maxlength="300" placeholder="https://" inputmode="url" aria-describedby="linkHint linkErr" /><span class="hint" id="linkHint">Shown beside your name, so readers can check who you are.</span><span class="err" id="linkErr"></span></p>
+</div>
+<p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></p>
+
+<section aria-labelledby="seenH"><h2 id="seenH">How it will look</h2>
+<figure class="seen"><blockquote id="pQuote">Your words will appear here as you type.</blockquote><figcaption><b id="pName">Your name</b><span id="pRole"></span><span id="pRel"></span></figcaption></figure></section>
+
+<label class="own" for="consent"><input id="consent" name="consent" type="checkbox" aria-describedby="consentErr" /> <span>Tejith may publish these words with my name, role and how I know him.</span></label><span class="err" id="consentErr"></span>
+<div class="btns"><button class="btn" id="send">Send it to Tejith</button></div>
+<p class="msg" id="msg" role="status"></p>
+<p class="hint">What you type is kept in this browser until you send it, so you can close the page and come back. To change or remove it later, email <a href="mailto:ch.tejith@gmail.com">ch.tejith@gmail.com</a>.</p>
+</form>
+
+<section id="done" class="tool" tabindex="-1" hidden><h2>Thank you. It's been sent.</h2><p>Tejith will read it and then add it to his website. Nothing is public until he does. To change or remove it at any time, email <a href="mailto:ch.tejith@gmail.com">ch.tejith@gmail.com</a>.</p><div class="btns"><a class="btn" href="./">See his website</a></div></section>
+</main>
+<script src="js/recommend.js?v=4f8562a816"></script>
+</body>
+</html>
