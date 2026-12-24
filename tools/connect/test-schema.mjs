@@ -1,14 +1,14 @@
 // Runs schema.sql in a throwaway database and tries to break its rules.
 // npm i @electric-sql/pglite, then: node test-schema.mjs
-import { createRequire } from "module"; import fs from "fs"; import test from "node:test"; import assert from "node:assert/strict";
+import { createRequire } from "module"; import fs from "fs"; import test from "node:test"; import assert from "node:assert/strict"; import { createHash } from "node:crypto";
 const { PGlite } = createRequire(process.cwd() + "/")("@electric-sql/pglite");
 const db = new PGlite();
-await db.exec(`create role anon; create role authenticated; create role supabase_auth_admin; create schema auth; grant usage on schema auth, public to anon, authenticated, supabase_auth_admin;
+await db.exec(`create role anon; create role authenticated; create role supabase_auth_admin; create role service_role; create schema auth; grant usage on schema auth, public to anon, authenticated, supabase_auth_admin, service_role;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -220,3 +220,40 @@ test("requests to join and daily work can be reported; three reports hide the wo
 });
 test("visitors and non-members see none of part 5", async () => { for (const t of ["circles", "circle_members", "joins", "journeys", "days", "cheers"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } for (const f of ["teams()", "working()", "circle_stats()"]) { await no(as(0, `select * from ${f}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${f}`)).length, 0, f); } });
 test("leaving Campazz takes circles, team requests and daily lines too", async () => { await as(81, "select delete_me()"); for (const t of ["circle_members", "joins", "journeys", "days", "cheers"]) assert.equal((await db.query(`select 1 from ${t} where member=$1`, [id(81)])).rows.length, 0, t); });
+
+// ---------- part 6: company.sql. Persons 170 to 175 at JGU, 176 in Manchester, 9 moderates. ----------
+test("part 6: everyone joins", async () => { for (const n of [170, 171, 172, 173, 174, 175]) { await user(n, `k${n}@jgu.edu.in`); await join(n, "Kiran " + n); } await user(176, "k176@manchester.ac.uk"); await join(176); });
+const gig = async (n, org = "NSE India Ltd", role = "Finance intern", from = "2026-05-01", to = "2026-07-01") => { await as(n, "insert into experiences (kind,org,role,started,ended) values ('work',$1,$2,$3,$4)", [org, role, from, to]); return last("experiences"); };
+const sha = (t) => createHash("sha256").update(t).digest("hex"), begin = (n, exp, dom, link, mail = "boss@" + dom) => as(0, "select begin_company_check($1,$2,$3,$4,$5)", [id(n), exp, dom, sha(mail), sha(link)], "service_role"), answer = (link, a) => as(0, "select company_answer($1,$2)", [link, a], "anon");
+const state = async (n, exp) => (await as(n, "select domain,state from companies() where experience=$1", [exp]))[0];
+test("a student can never start or answer their own company check", async () => {
+  const e = await gig(170); await no(as(170, "select begin_company_check($1,$2,'nseindia.com','m','t')", [id(170), e]), /permission/); await no(as(170, "select * from checks"), /permission/); await no(as(170, "insert into checks (experience,member,domain,token) values (1,$1,'x.com','t')", [id(170)]), /permission/); await no(as(0, "select begin_company_check($1,$2,'nseindia.com','m','t')", [id(170), e], "anon"), /permission/);
+  await begin(170, e, "nseindia.com", "secret-1"); const c = (await db.query("select * from checks where experience=$1", [e])).rows[0]; assert.ok(!JSON.stringify(c).includes("secret-1") && !JSON.stringify(c).includes("boss@"), "neither the link nor the address is stored");
+  await no(as(170, "select company_answer($1,'yes')", [c.token]), /used or has run out/); await no(answer("guess", "yes"), /used or has run out/); assert.deepEqual({ ...(await state(170, e)) }, { domain: "nseindia.com", state: "sent" }); assert.equal(await state(171, e), undefined);
+});
+test("a yes shows to everyone who can see the entry, once, and tells the student", async () => {
+  const e = await last("experiences"), q = (await as(0, "select * from company_question('secret-1')", [], "anon"))[0]; assert.equal(q.name, "Kiran 170"); assert.equal(q.domain, "nseindia.com"); await no(answer("secret-1", "maybe")); await answer("secret-1", "yes"); await no(answer("secret-1", "no"), /used/); assert.equal((await as(0, "select * from company_question('secret-1')", [], "anon")).length, 0);
+  assert.equal((await state(176, e)).state, "yes"); assert.equal(await count(170, "select 1 from notices where kind='company'"), 1); await no(begin(170, e, "nseindia.com", "again"), /already confirmed/); await no(as(170, "select * from company_ready($1,'nseindia.com')", [e]), /already confirmed/);
+});
+test("only a real work address will do", async () => {
+  const e = await gig(171), ok = (d) => as(171, "select * from company_ready($1,$2)", [e, d]); for (const d of ["gmail.com", "yahoo.co.in", "outlook.com", "mailinator.com", "jgu.edu.in", "student.manchester.ac.uk", "xn--nse-abc.com", "localhost", "a b.com", ""]) await no(ok(d), /work email/, d); for (const d of ["nseindia.com", "in.ey.com", "tcs.com", "live-events.in", "mailchimp.com"]) assert.equal((await ok(d))[0].org, "NSE India Ltd", d);
+  await no(as(172, "select * from company_ready($1,'nseindia.com')", [e]), /your own/); await no(begin(172, e, "nseindia.com", "x1"), /your own/); await no(as(20, "select * from company_ready($1,'nseindia.com')", [e]), /Not allowed/); await no(as(171, "select * from company_ready($1,'nseindia.com')", [await gig(171, "Win a prize at evil.com")]), /links/);
+  await as(171, "insert into experiences (kind,org,role) values ('exam','CFA','Passed')"); await no(as(171, "select * from company_ready($1,'nseindia.com')", [await last("experiences")]), /job or internship/);
+});
+test("one open question each, three a day, and a person can opt out for good", async () => {
+  const a = await gig(172), b = await gig(172, "Beta"), c = await gig(172, "Gamma"), d = await gig(172, "Delta"); await begin(172, a, "nseindia.com", "l1"); await no(begin(172, a, "nseindia.com", "l2"), /already asked/); await begin(172, b, "beta.com", "l3"); await begin(172, c, "gamma.com", "l4"); await no(begin(172, d, "delta.com", "l5"), /limit/);
+  await as(172, "delete from experiences where id=$1", [b]); await no(begin(172, d, "delta.com", "l5"), /limit/); await no(answer("l3", "yes"), /run out/);
+  await answer("l4", "never"); await no(begin(173, await gig(173, "Gamma"), "gamma.com", "l6"), /doesn't want/); await db.query("update checks set created_at=now()-interval '15 days' where token=$1", [sha("l1")]); await no(answer("l1", "yes"), /run out/); assert.equal((await state(172, a)).state, "late");
+});
+test("a no goes to the moderators, not onto the profile, and can't be shopped around", async () => {
+  const e = await gig(173, "Acme Corp"); await begin(173, e, "acme.com", "n1"); await answer("n1", "no"); assert.equal(await state(174, e), undefined); assert.equal((await state(173, e)).state, "no"); await no(begin(173, e, "acme.com", "n2", "friend@acme.com"), /said no/); assert.match((await as(9, "select reason from reports where kind='experience' and target=$1", [String(e)]))[0].reason, /acme.com/);
+});
+test("a false entry goes, and so does everything that person confirmed", async () => {
+  const x = await gig(174, "Zeta Works"), y = await gig(175, "Zeta Works"); await as(175, "insert into confirmations (experience) values ($1)", [x]); const n = async () => (await as(176, "select n from proofs() where experience=$1", [x]))[0].n; assert.equal(await n(), 1);
+  await no(as(175, "select report('experience',$1,'not true')", [String(y)]), /Not allowed/); await as(176, "select report('experience',$1,'he never worked there')", [String(y)]); const r = (await as(9, "select id,copy from reports where kind='experience' and target=$1", [String(y)]))[0]; assert.match(r.copy, /Zeta Works/); await no(as(176, "select moderate($1,'hide')", [r.id]), /Not allowed/);
+  await as(9, "select moderate($1,'hide')", [r.id]); assert.equal(await count(175, "select 1 from experiences where id=$1", [y]), 0); assert.equal(await n(), 0); assert.equal(await count(175, "select 1 from notices where kind='removed'"), 1); await gig(175, "Zeta Works"); await no(as(175, "insert into confirmations (experience) values ($1)", [x]), /row-level/); await no(as(175, "select * from company_ready($1,'zeta.com')", [await last("experiences")]), /at the moment/);
+});
+test("an unnamed reality check never says the company confirmed it", async () => {
+  const e = (await as(170, "select id from experiences where member=$1", [id(170)]))[0].id, put = (anon) => as(170, "insert into reviews (experience,paid,matched,again,did,anon) values ($1,'paid','yes',true,'Six weeks of real work on filings',$2)", [e, anon]), see = async () => (await as(176, "select company,author from reality() where did like 'Six weeks of real%'"))[0];
+  await put(true); assert.deepEqual({ ...(await see()) }, { company: false, author: null }); await as(170, "delete from reviews"); await put(false); assert.equal((await see()).company, true);
+});

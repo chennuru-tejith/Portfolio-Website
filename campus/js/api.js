@@ -8,6 +8,8 @@
   // The "are you human?" check (Cloudflare Turnstile). Empty means off. To turn it on, paste the public site key here
   // AND put the secret key in Supabase > Authentication > Attack Protection. Both, or nobody can sign in.
   const HUMAN = "";
+  // Asking a company to confirm a job needs our own email address. Turn on when the steps in tools/connect/README.md are done.
+  const COMPANY = false;
 
   // ---------- human check ----------
   let box = null, widget = null, proof = "";
@@ -65,7 +67,7 @@
   const erase = (paths) => (paths.length ? authed("/storage/v1/object/photos", "DELETE", { prefixes: paths }) : null);
 
   window.CAMPAZZ = {
-    human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
+    COMPANY, human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
     university,
     async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); },
     verify: async (mail, code) => signed(await call("/auth/v1/verify", "POST", { type: "email", email: mail, token: code })),
@@ -75,6 +77,7 @@
     join: (p) => db("profiles", "POST", { id: me.id, adult: true, ...p }), save: (p) => db("profiles?id=eq." + me.id, "PATCH", p),
     addWork: (x) => db("experiences", "POST", x), dropWork: (n) => db("experiences?id=eq." + n, "DELETE"),
     confirm: (n) => db("confirmations", "POST", { experience: n }), unconfirm: (n) => db(`confirmations?experience=eq.${n}&member=eq.${me.id}`, "DELETE"), askConfirm: (n, who) => rpc("ask_confirm", { exp: n, who }),
+    askCompany: (experience, email) => authed("/functions/v1/ask-company", "POST", { experience, email }), question: (link) => call("/rest/v1/rpc/company_question", "POST", { link }), reply: (link, answer) => call("/rest/v1/rpc/company_answer", "POST", { link, answer }),
     review: (x) => db("reviews", "POST", x), unreview: (n) => db("reviews?id=eq." + n, "DELETE"),
     post: (p) => db("posts", "POST", { ...p, closes: p.closes || null }), unpost: (n) => db("posts?id=eq." + n, "DELETE"),
     like: (n, on) => (on ? db("reactions", "POST", { post: n }) : db(`reactions?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
@@ -96,9 +99,9 @@
 
     // Everything the signed-in person can see
     async load() {
-      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality, circles, joined, teams, joins, working, days, counts] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality"), all("circles", "created_at"), all("circle_members", "circle"), rpc("teams"), all("joins", "id.desc"), rpc("working"), all("days", "day.desc", 500, "&member=eq." + me.id), rpc("circle_stats")]);
+      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality, circles, joined, teams, joins, working, days, counts, companies] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality"), all("circles", "created_at"), all("circle_members", "circle"), rpc("teams"), all("joins", "id.desc"), rpc("working"), all("days", "day.desc", 500, "&member=eq." + me.id), rpc("circle_stats"), rpc("companies")]);
       if (!me) throw ended(); const mine = people.find((p) => p.id === me.id); if (mine && mine.suspended) throw ended("This account is suspended. To appeal, use the contact link on the Rules page.");
-      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality, circles, joined: new Set(joined.map((x) => x.circle)), teams: new Map(teams.map((x) => [x.post, x.taken])), joins, working, days, counts: new Map(counts.map((x) => [x.circle, x])) };
+      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality, circles, joined: new Set(joined.map((x) => x.circle)), teams: new Map(teams.map((x) => [x.post, x.taken])), joins, working, days, company: new Map(companies.map((x) => [x.experience, x])), counts: new Map(counts.map((x) => [x.circle, x])) };
     },
     // Every few seconds: only what's new
     async peek(D) {

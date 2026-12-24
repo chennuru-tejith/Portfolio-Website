@@ -8,7 +8,7 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 Figtree, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 h1, h2, h3 { margin: 0; text-wrap: balance; font-family: Bricolage, Figtree, sans-serif; font-weight: 700; line-height: 1.12; letter-spacing: -.015em; overflow-wrap: anywhere; } h2 { font-size: 26px; } h3 { font-size: 19px; }
 p { margin: 0; overflow-wrap: anywhere; } a { color: var(--green); } button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .asker, .safe { --ring: var(--gold); } h2:focus, main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; } .asker, .safe { --ring: var(--gold); } h1:focus, h2:focus, main:focus { outline: none; }
 svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; } .on svg.fill { fill: currentColor; }
 .muted { color: var(--ink3); } .small { font-size: 14px; font-weight: 500; } .err { color: var(--red); font-size: 14.5px; font-weight: 500; margin-top: 6px; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -128,3 +128,6 @@ svg.i.dots { stroke-width: 3.2; } .alert + .alert, .chatrow + .chatrow { margin-
 .btn, .chips button, .iconbtn { transition: background-color .2s cubic-bezier(.22, 1, .36, 1); } .btn:active:not(:disabled), .chips button:active { transform: translateY(1px); }
 @media (max-width: 820px) { .tagline { padding: 48px 0 56px; } .faq { grid-template-columns: 1fr; gap: 16px; padding-bottom: 48px; } .faq h2, .last h2 { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* the company confirms it */
+.text.quiet { color: var(--ink3); font-weight: 500; } .asked { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--card); } .asked dl { margin: 0; } .asked dt { color: var(--ink3); font-size: 14px; font-weight: 500; } .asked dd { margin: 0 0 12px; font-weight: 650; overflow-wrap: anywhere; } .asked dd:last-child { margin-bottom: 0; } .page .row { margin: 20px 0; } .page .quiet { padding: 0; }

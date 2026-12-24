@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`: every rule, enforced in the database. All five are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, then `company.sql`: every rule, enforced in the database. All six are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -18,6 +18,19 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - This can still be cheated by two friends who invent the same company. That's why the app shows who confirmed, and never says "verified" or "fake".
 - `reviews` are the reality checks. Nobody reads that table directly: `reality()` hands them out and leaves out the name, role and exact date of unnamed ones. Never add anything there that could give a writer away.
 - Not built yet: a "company email checked" label. It needs the email sender first.
+
+## The company confirms it
+- A student types their manager's work email. The `ask-company` function (in `functions/`) emails one question with a private link, and `campus/confirm.html` takes the answer. The student never sees the link. The address and the link are stored only as scrambled copies.
+- The label names the email domain, not "the company", because that is all we really know.
+- "I doubt this" sends an entry to the moderators. Taking a false one off also removes everything that person confirmed for others.
+
+### To switch it on
+1. Verify campazz.com in Resend.
+2. In Supabase, Edge Functions, Secrets, add `RESEND_API_KEY` and `MAIL_FROM` (such as `Campazz <confirm@campazz.com>`). The owner pastes the key himself.
+3. If the site has moved to campazz.com, change `SITE` in the function and deploy it again.
+4. Set `COMPANY = true` in `campus/js/api.js`.
+5. Update three texts that say we don't check with companies: the FAQ in `app.js`, "What confirmed means" on the Rules page, and the Privacy page (what is kept about a check, and Resend as a company involved).
+6. Send one to an address of your own first.
 
 ## Circles, teams and Today
 - A circle is a label on a post (`posts.circle`). The `campus` circle is one row for everybody: posts in it are forced to `audience = 'campus'`, so each university sees only its own.
