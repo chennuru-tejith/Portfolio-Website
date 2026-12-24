@@ -4,13 +4,13 @@ const IMG='assets/home1/',lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2)
 const img=s=>{const m=new Image();m.src=s;return m},ready=m=>m.decode?m.decode().catch(()=>{}):Promise.resolve(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 /* ---------- helmet over face, wiped away by a real fluid ---------- */
 const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
-{const W=innerWidth<820?1400:2200,H=Math.round(W*1130/1800);cv.width=W;cv.height=H;
+{let W,H,busy=0;const size=()=>{const w=clamp(Math.round(cv.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2)),700,2200);if(w!==W){W=w;H=Math.round(W*1130/1800);cv.width=W;cv.height=H}busy=performance.now()};size();addEventListener('resize',size);   // only as many pixels as the screen shows
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false}),ok=gl&&gl.getExtension('EXT_color_buffer_float')&&(gl.getExtension('OES_texture_float_linear')||1);
  let want=0,open=0,on=true,touched=false,px=null,py=null,mx=0,my=0,sx=0,sy=0,started=0;const splats=[],coarse=matchMedia('(pointer:coarse)').matches;
  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
- const move=(x,y)=>{if(px!==null){const dx=x-px,dy=y-py,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.018));for(let i=1;i<=n;i++)splats.push([px+dx*i/n,py+dy*i/n,dx/n,dy/n])}px=x;py=y};
- hero.addEventListener('pointermove',e=>{touched=true;$('#ghost').style.opacity=0;const p=at(e);mx=clamp(p[0]*2-1,-1,1);my=clamp(p[1]*2-1,-1,1);if(!still)move(...p)});hero.addEventListener('pointerleave',()=>px=null);hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){[px,py]=at(e);splats.push([px,py,0,0])}});
- const set=v=>{want=v?1:0;hero.classList.toggle('bare',!!v);btn.setAttribute('aria-pressed',!!v);btn.textContent=v?'Helmet back on':'Take the helmet off';$('#hint').textContent=v?'':'or wipe it off with your '+(coarse?'finger':'cursor')};btn.onclick=()=>{touched=true;$('#ghost').style.opacity=0;set(!want)};set(0);
+ const move=(x,y)=>{busy=performance.now();if(px!==null){const dx=x-px,dy=y-py,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.018));for(let i=1;i<=n;i++)splats.push([px+dx*i/n,py+dy*i/n,dx/n,dy/n])}px=x;py=y};
+ hero.addEventListener('pointermove',e=>{touched=true;busy=performance.now();$('#ghost').style.opacity=0;const p=at(e);mx=clamp(p[0]*2-1,-1,1);my=clamp(p[1]*2-1,-1,1);if(!still)move(...p)});hero.addEventListener('pointerleave',()=>px=null);hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){[px,py]=at(e);splats.push([px,py,0,0]);busy=performance.now()}});
+ const set=v=>{busy=performance.now();want=v?1:0;hero.classList.toggle('bare',!!v);btn.setAttribute('aria-pressed',!!v);btn.textContent=v?'Helmet back on':'Take the helmet off';$('#hint').textContent=v?'':'or wipe it off with your '+(coarse?'finger':'cursor')};btn.onclick=()=>{touched=true;$('#ghost').style.opacity=0;set(!want)};set(0);
  if(!ok){cv.hidden=true;const f=$('#flat');f.hidden=false;hero.classList.add('lit','said');btn.addEventListener('click',()=>{f.src=want?IMG+'face.webp':IMG+'helmet.webp';hero.style.setProperty('--r',want)})}
  else{
  const VS=`#version 300 es
@@ -51,13 +51,14 @@ const hero=$('#hero'),cv=$('#gl'),btn=$('#off');
  const tex=m=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);for(const[k,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.generateMipmap(gl.TEXTURE_2D);return t};
  let T,Y=[],K=[];const YN=15,yf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}y${String(i).padStart(2,'0')}.webp`));const kf=still?[]:Array.from({length:YN},(_,i)=>img(`${IMG}n${String(i).padStart(2,'0')}.webp`));const files=['l','r','t','face','z','m'].map(n=>img(`${IMG}${n==='face'?'face':'h-'+n}.webp`));
  Promise.all([...files,...yf,...kf].map(ready)).then(()=>{T=files.map(tex);Y=yf.filter(m=>m.naturalWidth).map(tex);K=kf.filter(m=>m.naturalWidth).map(tex);started=performance.now();if(still)started-=9e3;requestAnimationFrame(loop);setTimeout(()=>hero.classList.add('lit'),still?0:650);setTimeout(()=>hero.classList.add('said'),still?0:2100);ghost()});
- new IntersectionObserver(e=>{const w=on;on=e[0].isIntersecting;if(on&&!w&&T)requestAnimationFrame(loop)}).observe(hero);
+ new IntersectionObserver(e=>{const w=on;on=e[0].isIntersecting;if(on)size();if(on&&!w&&T)requestAnimationFrame(loop)}).observe(hero);
  let lt=0,shown=0;const probe=new Float32Array(4),flick=(t,a)=>t<a?0:t<a+.05?.8:t<a+.12?.15:t<a+.17?.9:t<a+.24?.35:1;
- function loop(n){if(!on)return;const dt=Math.min(.033,(n-lt)/1000||.016);lt=n;
+ function loop(n){if(!on)return;if(n-busy>7000&&n-started>9000&&!still&&open===want&&(want?shown>.62:shown<.05)){lt=n;requestAnimationFrame(loop);return}   // nothing is moving: rest
+  const dt=Math.min(.033,(n-lt)/1000||.016);lt=n;
   sx+=(mx-sx)*(1-Math.exp(-dt*5));sy+=(my-sy)*(1-Math.exp(-dt*5));open+=(want-open)*(still?1:1-Math.exp(-dt*(want?1.5:2.4)));if(want&&open>.985)open=1;if(!want&&open<.004)open=0;
   for(const q of splats.splice(0,40)){const c=[q[0],1-q[1]];run(P.splat,vel.b,{a:vel.a.t},{c,k:[q[2]*42,-q[3]*42,0],r:.0032,cap:0});vel.swap();run(P.splat,dye.b,{a:dye.a.t},{c,k:[.42,0,0],r:.0050,cap:1.1});dye.swap()}
   run(P.curl,cu,{u:vel.a.t},{e:E});run(P.vort,vel.b,{u:vel.a.t,w:cu.t},{e:E,dt});vel.swap();run(P.div,dv,{u:vel.a.t},{e:E});
-  run(P.adv,pr.b,{a:pr.a.t,u:vel.a.t},{dt:0,f:.8});pr.swap();for(let i=0;i<16;i++){run(P.pres,pr.b,{a:pr.a.t,d:dv.t},{e:E});pr.swap()}
+  run(P.adv,pr.b,{a:pr.a.t,u:vel.a.t},{dt:0,f:.8});pr.swap();for(let i=0;i<12;i++){run(P.pres,pr.b,{a:pr.a.t,d:dv.t},{e:E});pr.swap()}
   run(P.grad,vel.b,{a:pr.a.t,u:vel.a.t},{e:E});vel.swap();run(P.adv,vel.b,{a:vel.a.t,u:vel.a.t},{dt,f:Math.exp(-dt*1.5)});vel.swap();run(P.adv,dye.b,{a:dye.a.t,u:vel.a.t},{dt,f:Math.exp(-dt*.62)});dye.swap();
   const s=(n-started)/1000,w=[flick(s,.55)*(1.05-sx*.75),flick(s,.15)*(.95+sx*.75),flick(s,1)*(1-sy*.25)];
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);const yt=clamp((s-.45)/1.75),ye=1-Math.pow(1-yt,3.2),yi=ye*(YN-1),k0=Math.min(YN-2,Math.floor(yi)),yo=Y.length===YN&&K.length===YN?1-clamp((s-2.1)/.35):0;
