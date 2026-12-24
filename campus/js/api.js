@@ -81,6 +81,12 @@
     keep: (n, on) => (on ? db("saves", "POST", { post: n }) : db(`saves?post=eq.${n}&member=eq.${me.id}`, "DELETE")),
     comments: (n) => all("comments", "id", 300, "&post=eq." + n), comment: (n, body) => db("comments", "POST", { post: n, body }), uncomment: (n) => db("comments?id=eq." + n, "DELETE"),
     ask: (to, note) => db("requests", "POST", { receiver: to, note }), answer: (n, yes) => rpc("answer_request", { request_id: n, yes }), message: (r, body) => db("messages", "POST", { request: r, body }),
+    // circles, teams, and what people are working on
+    enterCircle: (c) => db("circle_members", "POST", { circle: c }), exitCircle: (c) => db(`circle_members?circle=eq.${c}&member=eq.${me.id}`, "DELETE"), openCircle: (name, about) => rpc("open_circle", { name, about }), closeCircle: (circle) => rpc("close_circle", { circle }),
+    joinTeam: (post, note) => db("joins", "POST", { post, note }), unjoin: (n) => db("joins?id=eq." + n, "DELETE"), answerJoin: (n, yes) => rpc("answer_join", { join_id: n, yes }), fillTeam: (n, filled) => db("posts?id=eq." + n, "PATCH", { filled }),
+    start: (circle, title) => db("journeys", "POST", { circle, title }), finish: (n, day) => db("journeys?id=eq." + n, "PATCH", { ended: day }), stop: (n) => db("journeys?id=eq." + n, "DELETE"),
+    log: (journey, day, line, stuck) => db("days", "POST", { journey, day, line, stuck }), relog: (n, line, stuck) => db("days?id=eq." + n, "PATCH", { line, stuck }), cheer: (n, on) => (on ? db("cheers", "POST", { day: n }) : db(`cheers?day=eq.${n}&member=eq.${me.id}`, "DELETE")),
+    older: (c) => all("posts", "created_at.desc", 200, "&circle=eq." + c),
     block: (who) => db("blocks", "POST", { blocked: who }), unblock: () => db("blocks?blocker=eq." + me.id, "DELETE"), seen: () => rpc("seen_notices"),
     report: (what, target, reason) => rpc("report", { what, target: String(target), reason }), moderate: (n, action) => rpc("moderate", { report_id: n, action }),
     async leave() {
@@ -90,15 +96,15 @@
 
     // Everything the signed-in person can see
     async load() {
-      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality")]);
+      const [people, work, posts, stats, asks, messages, blocks, mod, reports, notices, proofs, reality, circles, joined, teams, joins, working, days, counts] = await Promise.all([all("profiles", "created_at.desc"), all("experiences", "id.desc"), all("posts", "created_at.desc", 300), rpc("post_stats"), all("requests", "id.desc"), all("messages", "id.desc"), all("blocks", "blocked"), all("moderators", "id"), all("reports", "id.desc"), all("notices", "id.desc", 100), rpc("proofs"), rpc("reality"), all("circles", "created_at"), all("circle_members", "circle"), rpc("teams"), all("joins", "id.desc"), rpc("working"), all("days", "day.desc", 500, "&member=eq." + me.id), rpc("circle_stats")]);
       if (!me) throw ended(); const mine = people.find((p) => p.id === me.id); if (mine && mine.suspended) throw ended("This account is suspended. To appeal, use the contact link on the Rules page.");
-      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality };
+      return { mine, people: new Map(people.filter((p) => !p.suspended || mod.length).map((p) => [p.id, p])), work, posts, stats: new Map(stats.map((s) => [s.post, s])), asks, messages: messages.reverse(), blocks: blocks.length, mod: mod.length > 0, reports: reports.filter((r) => r.status === "open"), notices, proof: new Map(proofs.map((x) => [x.experience, x])), reality, circles, joined: new Set(joined.map((x) => x.circle)), teams: new Map(teams.map((x) => [x.post, x.taken])), joins, working, days, counts: new Map(counts.map((x) => [x.circle, x])) };
     },
     // Every few seconds: only what's new
     async peek(D) {
       const last = D.messages.reduce((n, m) => Math.max(n, m.id), 0), top = D.posts.reduce((n, p) => Math.max(n, p.id), 0);
-      const [asks, messages, notices, fresh] = await Promise.all([all("requests", "id.desc"), all("messages", "id", 1000, "&id=gt." + last), all("notices", "id.desc", 100), db(`posts?select=id,author&order=id.desc&limit=50&id=gt.${top}`)]);
-      if (!me) throw ended(); return { asks, messages, notices, fresh: fresh.length };
+      const [asks, messages, notices, joins, fresh] = await Promise.all([all("requests", "id.desc"), all("messages", "id", 1000, "&id=gt." + last), all("notices", "id.desc", 100), all("joins", "id.desc"), db(`posts?select=id,author&order=id.desc&limit=50&id=gt.${top}`)]);
+      if (!me) throw ended(); return { asks, messages, notices, joins, fresh: fresh.length };
     },
   };
 })();

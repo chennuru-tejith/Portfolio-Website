@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -158,3 +158,65 @@ test("reported reality checks hide after three, and the writer isn't told apart"
 });
 test("company names match however they're typed", async () => { for (const [a, b] of [["Tata Consultancy Services Ltd", "tata consultancy services"], ["J.P. Morgan, Mumbai", "JP Morgan"], ["The Company", "the"]]) assert.equal((await db.query("select app.place($1) = app.place($2) same", [a, b])).rows[0].same, true, a); assert.equal((await db.query("select app.place('Cocoon Labs') p")).rows[0].p, "cocoonlabs"); });
 test("deleting an account takes confirmations and reality checks with it", async () => { await vouch(71, mineJob); await as(70, "select delete_me()"); for (const t of ["reviews", "experiences"]) assert.equal((await db.query(`select 1 from ${t} where member=$1`, [id(70)])).rows.length, 0, t); assert.equal((await db.query("select 1 from confirmations where experience=$1", [mineJob])).rows.length, 0); });
+
+// ---------- part 5: circles.sql. Persons 80 to 88 are at JGU, 90 and 91 in Manchester, 9 moderates. ----------
+test("part 5: everyone joins", async () => { for (const n of [80, 81, 82, 83, 84, 85, 86, 87, 88]) { await user(n, `c${n}@jgu.edu.in`); await join(n); } for (const n of [90, 91]) { await user(n, `c${n}@manchester.ac.uk`); await join(n); } });
+const last = async (t) => Number((await db.query(`select max(id) id from ${t}`)).rows[0].id);
+const team = async (n, spots = 1, more = {}) => { const v = { kind: "project", title: "Need a finance person", body: "For a case competition", needs: "Finance", spots, circle: "competitions", ...more }, k = Object.keys(v); await as(n, `insert into posts (${k}) values (${k.map((_, i) => "$" + (i + 1))})`, Object.values(v)); return last("posts"); };
+const want = (n, p) => as(n, "insert into joins (post,note) values ($1,'I did two valuations last year')", [p]).then(() => last("joins"));
+test("campus circle posts never leave campus, whatever the app sends", async () => {
+  await no(as(80, "insert into posts (kind,title,body,circle) values ('question','Campus talk','Some body text','campus')"), /campus_check/);
+  await as(80, "insert into posts (kind,title,body,circle,audience) values ('question','Campus talk','Some body text','campus','campus')"); const p = await last("posts");
+  assert.equal(await count(81, "select 1 from posts where id=$1", [p]), 1); assert.equal(await count(90, "select 1 from posts where id=$1", [p]), 0); await no(as(80, "update posts set audience='world' where id=$1", [p]), /campus_check/);
+  const latest = async (n) => (await as(n, "select latest from circle_stats() where circle='campus'"))[0].latest; assert.equal(Number(await latest(81)), p); assert.equal(await latest(90), null);
+});
+test("joining a circle is private, and only moderators open or close one", async () => {
+  await as(80, "insert into circle_members (circle) values ('startups')"); await as(90, "insert into circle_members (circle) values ('startups')"); assert.equal(await count(81, "select 1 from circle_members"), 0); assert.equal(await count(80, "select 1 from circle_members"), 1);
+  assert.equal((await as(81, "select people from circle_stats() where circle='startups'"))[0].people, 2); await no(as(80, "insert into circle_members (circle) values ('campus')")); await no(as(80, "insert into circle_members (circle,member) values ('events',$1)", [id(81)]), /permission/);
+  await no(as(80, "select open_circle('Music','Bands and open mics')"), /Not allowed/); await as(9, "select open_circle('Music & Bands','Bands and open mics')"); assert.equal(await count(80, "select 1 from circles where slug='music-bands' and open"), 1);
+  await no(as(80, "select close_circle('music-bands')"), /Not allowed/); await as(9, "select close_circle('music-bands')"); await no(as(80, "insert into posts (kind,title,body,circle) values ('question','Hello band','Some body text','music-bands')"), /row-level/); await no(as(80, "insert into circle_members (circle) values ('music-bands')"), /row-level/); await no(as(9, "select close_circle('campus')"), /Not allowed/);
+});
+test("a team post says who it needs and for how many spots", async () => { await no(team(80, null)); await no(team(80, 0)); await no(team(80, 10)); await no(team(80, 2, { needs: " " })); await no(team(80, 2, { kind: "question" }), /team_check/); });
+test("asking to join: once, not your own, only the author answers, and a full team refuses", async () => {
+  const p = await team(80), a = await want(81, p), b = await want(90, p); await no(want(81, p), /unique/); await no(want(80, p), /row-level/);
+  assert.equal(await count(80, "select 1 from joins"), 2); assert.equal(await count(81, "select 1 from joins"), 1); assert.equal(await count(82, "select 1 from joins"), 0); await no(as(81, "update joins set status='accepted'"), /permission/); await no(as(81, "select answer_join($1,true)", [a]), /Not allowed/); await no(as(82, "select answer_join($1,true)", [a]), /Not allowed/);
+  await as(80, "select answer_join($1,true)", [a]); await no(as(80, "select answer_join($1,true)", [b]), /full/); await no(want(82, p), /row-level/); assert.equal((await as(83, "select taken from teams() where post=$1", [p]))[0].taken, 1);
+  const r = await as(81, "select id,status from requests where receiver=$1", [id(80)]); assert.equal(r[0].status, "accepted"); await as(81, "insert into messages (request,body) values ($1,'hi team')", [r[0].id]); assert.equal(await count(82, "select 1 from messages"), 0);
+  const kinds = async (n) => (await as(n, "select kind from notices order by id")).map((x) => x.kind); assert.deepEqual(await kinds(80), ["join", "join"]); assert.deepEqual(await kinds(81), ["joined"]);
+  await as(90, "delete from joins"); assert.equal(await count(90, "select 1 from joins"), 0); await as(81, "delete from joins"); assert.equal(await count(81, "select 1 from joins"), 1, "an accepted one stays");
+});
+test("a declined, closed, late or hidden team post takes no more requests", async () => {
+  const p = await team(82, 2), a = await want(83, p); await as(82, "select answer_join($1,false)", [a]); await as(83, "delete from joins"); await no(want(83, p), /unique/); assert.equal(await count(83, "select 1 from requests"), 0);
+  await as(82, "update posts set filled=true where id=$1", [p]); await no(want(84, p), /row-level/); await as(82, "update posts set filled=false where id=$1", [p]);
+  await db.query("update posts set closes=current_date-1 where id=$1", [p]); await no(want(84, p), /row-level/); await db.query("update posts set closes=null, hidden=true where id=$1", [p]); await no(want(84, p), /row-level/);
+});
+test("blocked people and other campuses can't ask, and asking shows a campus-only profile to the author only", async () => {
+  const p = await team(84, 3); await as(84, "insert into blocks (blocked) values ($1)", [id(85)]); await no(want(85, p), /row-level/); const q = await team(84, 3, { circle: "campus", audience: "campus" }); await no(want(90, q), /row-level/);
+  await as(91, "update profiles set audience='campus' where id=$1", [id(91)]); const sees = (n) => count(n, "select 1 from profiles where id=$1", [id(91)]); assert.equal(await sees(84), 0); await want(91, p); assert.equal(await sees(84), 1); assert.equal(await sees(86), 0);
+  const j = await want(86, p); await as(84, "insert into blocks (blocked) values ($1)", [id(86)]); assert.equal(await count(84, "select 1 from joins where id=$1", [j]), 0); await no(as(84, "select answer_join($1,true)", [j]), /Not allowed/);
+});
+test("saying yes works even after an earlier no, or a chat that's already open", async () => {
+  const r = await ask(87, 88); await as(88, "select answer_request($1,false)", [r]); const p = await team(88, 2); await as(88, "select answer_join($1,true)", [await want(87, p)]); assert.equal((await as(87, "select status from requests where id=$1", [r]))[0].status, "accepted");
+  await as(88, "select answer_join($1,true)", [await want(90, p)]); const s = await team(88, 2); await as(88, "select answer_join($1,true)", [await want(90, s)]); assert.equal(await count(90, "select 1 from requests where receiver=$1", [id(88)]), 1);
+});
+test("today: one line a day, on your own work only", async () => {
+  await as(80, "insert into journeys (circle,title) values ('startups','Open a clothing brand')"); const j = await last("journeys"); await no(as(80, "insert into journeys (circle,title) values ('startups','Another one')"), /unique/); await no(as(80, "insert into journeys (circle,title) values ('campus','On campus')"));
+  const log = (n, off, line = "Called two tailors") => as(n, "insert into days (journey,day,line) values ($1,current_date+$2::int,$3)", [j, off, line]); await log(80, 0); await no(log(80, 0), /unique/); await no(log(81, 0), /row-level/); await no(log(80, -5), /row-level/); await no(log(80, 3), /row-level/); await log(80, -1, "Drew the logo");
+  const w = (await as(90, "select * from working() where id=$1", [j]))[0]; assert.equal(w.n, 2); assert.equal(w.line, "Called two tailors"); await as(81, "update days set line='Hacked line'"); await as(81, "delete from days"); assert.equal((await as(80, "select line from days where day=current_date"))[0].line, "Called two tailors");
+  await as(80, "update journeys set ended=current_date where id=$1", [j]); assert.equal(await count(90, "select 1 from working() where id=$1", [j]), 0); await no(log(80, 1), /row-level/); await as(80, "insert into journeys (circle,title) values ('startups','The next brand')");
+});
+test("well done: not for yourself, once, and it reaches the right person", async () => {
+  await as(81, "insert into journeys (circle,title) values ('courses','Pass the CFA')"); await as(81, "insert into days (journey,day,line,stuck) values ($1,current_date,'Stuck on bonds',true)", [await last("journeys")]); const d = await last("days"); await no(as(81, "insert into cheers (day) values ($1)", [d]), /row-level/); await as(82, "insert into cheers (day) values ($1)", [d]); await no(as(82, "insert into cheers (day) values ($1)", [d]), /unique/);
+  const see = async (n) => (await as(n, "select cheers,cheered,stuck from working() where day_id=$1", [d]))[0]; assert.deepEqual({ ...(await see(82)) }, { cheers: 1, cheered: true, stuck: true }); assert.equal((await see(83)).cheered, false); assert.equal(await count(81, "select 1 from notices where kind='cheer'"), 1); assert.equal(await count(83, "select 1 from cheers"), 0);
+});
+test("work on a campus-only profile stays on campus, and blocks hide it", async () => {
+  await as(83, "update profiles set audience='campus' where id=$1", [id(83)]); await as(83, "insert into journeys (circle,title) values ('events','Run the fest')"); const j = await last("journeys"), sees = (n) => count(n, "select 1 from working() where id=$1", [j]); assert.equal(await sees(81), 1);
+  await db.query("delete from posts where author=$1", [id(83)]); await db.query("delete from comments where author=$1", [id(83)]); assert.equal(await sees(90), 0); await as(83, "insert into blocks (blocked) values ($1)", [id(81)]); assert.equal(await sees(81), 0);
+});
+test("requests to join and daily work can be reported; three reports hide the work", async () => {
+  const j = String((await as(81, "select id from journeys where circle='courses'"))[0].id); for (const n of [82, 84, 85]) await as(n, "select report('journey',$1,'rude words')", [j]); assert.equal(await count(86, "select 1 from working() where id=$1", [j]), 0); assert.equal(await count(81, "select 1 from working() where id=$1", [j]), 1);
+  const r = (await as(9, "select id,copy from reports where kind='journey' limit 1"))[0]; assert.match(r.copy, /Pass the CFA\nStuck on bonds/); await as(9, "select moderate($1,'dismiss')", [r.id]); assert.equal(await count(86, "select 1 from working() where id=$1", [j]), 1);
+  const p = await team(85, 2), k = String(await want(82, p)); await no(as(86, "select report('join',$1,'rude words')", [k]), /Not allowed/); await as(85, "select report('join',$1,'rude words')", [k]); assert.match((await as(9, "select copy from reports where kind='join'"))[0].copy, /valuations/);
+});
+test("visitors and non-members see none of part 5", async () => { for (const t of ["circles", "circle_members", "joins", "journeys", "days", "cheers"]) { await no(as(0, `select * from ${t}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${t}`)).length, 0, t); } for (const f of ["teams()", "working()", "circle_stats()"]) { await no(as(0, `select * from ${f}`, [], "anon"), /permission/); assert.equal((await as(20, `select * from ${f}`)).length, 0, f); } });
+test("leaving Campazz takes circles, team requests and daily lines too", async () => { await as(81, "select delete_me()"); for (const t of ["circle_members", "joins", "journeys", "days", "cheers"]) assert.equal((await db.query(`select 1 from ${t} where member=$1`, [id(81)])).rows.length, 0, t); });

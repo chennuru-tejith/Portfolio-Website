@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`: every rule, enforced in the database. All four are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`: every rule, enforced in the database. All five are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -18,6 +18,12 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - This can still be cheated by two friends who invent the same company. That's why the app shows who confirmed, and never says "verified" or "fake".
 - `reviews` are the reality checks. Nobody reads that table directly: `reality()` hands them out and leaves out the name, role and exact date of unnamed ones. Never add anything there that could give a writer away.
 - Not built yet: a "company email checked" label. It needs the email sender first.
+
+## Circles, teams and Today
+- A circle is a label on a post (`posts.circle`). The `campus` circle is one row for everybody: posts in it are forced to `audience = 'campus'`, so each university sees only its own.
+- "Find a team" is the `project` kind of post, with who is needed and how many spots. `joins` holds the requests. Saying yes (`answer_join`) also opens a one-to-one chat.
+- Today: `journeys` is what someone is working on (one per circle), `days` is one line a day, `cheers` is "Well done". Missing a day never resets anything.
+- Only moderators open or close circles, from the Circles page.
 
 ## Tests
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
