@@ -38,6 +38,10 @@
     {
       "source": "/api/recommendations",
       "destination": "https://ykvkrnykllnjumqtkksq.supabase.co/functions/v1/portfolio-recs"
+    },
+    {
+      "source": "/api/lights",
+      "destination": "https://ykvkrnykllnjumqtkksq.supabase.co/functions/v1/portfolio-lights"
     }
   ],
   "headers": [

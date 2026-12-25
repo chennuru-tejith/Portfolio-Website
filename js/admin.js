@@ -14,6 +14,7 @@
     { group: "Home", id: "updates", name: "What's new", one: "update", sub: "The line at the top of your home page. Only the first one shows.", title: (x) => x.text, fields: [t("text", "Update", { need: 1 }), t("date", "Date", { need: 1, hint: DATE }), t("link", "Link", { type: "link", hint: "A web address, or #research, #work, #about or #contact." })] },
     { group: "Home", id: "_photo", name: "Portrait and CV", sub: "Your main photo and the CV visitors download.", fields: [t("photo", "Portrait", { type: "image", need: 1 }), t("profile.cv", "CV", { type: "file", need: 1 }), t("currently.working", "Working on now"), t("currently.reading", "Reading now"), t("currently.learning", "Learning now")] },
     { group: "People", id: "_inbox", name: "New recommendations", custom: 1, fields: [] },
+    { group: "People", id: "_lights", name: "Lights out board", custom: 1, fields: [] },
     { group: "People", id: "recommendations", name: "Recommendations", one: "recommendation", sub: "Shown on your About page. Use their exact words, and only add one if they agreed in writing.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role", { need: 1 }), t("org", "Organisation"), t("relation", "How they know you", { hint: "Such as Supervised Tejith at Round Table India, 2026." }), t("link", "Their LinkedIn profile", { type: "link", hint: "Lets recruiters verify it." }), t("permission", "They agreed in writing to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "endorsements", name: "LinkedIn endorsements", one: "endorsement", sub: "Endorsements or comments you have permission to quote. Shown on your About page.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role and organisation"), t("kind", "Kind", { type: "pick", of: ["Endorsement", "Comment"] }), t("link", "Link", { type: "link" }), t("permission", "They agreed to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "guestbook", name: "Guestbook", one: "note", sub: "Notes visitors emailed you. The guestbook shows on your Contact page once it has a note.", title: (x) => x.name, fields: [t("note", "Note", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("org", "Organisation"), t("date", "Date", { hint: DATE })] },
@@ -96,7 +97,7 @@
   const phone = matchMedia("(max-width: 760px)");
   function menu() {
     const box = $("#menu"); box.replaceChildren(); let g = "";
-    const count = (s) => s.custom ? (mail && mail.length ? String(mail.length) : "") : (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
+    const count = (s) => s.custom ? (s.id === "_inbox" && mail && mail.length ? String(mail.length) : "") : (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
     if (phone.matches) {
       const sel = el("select", { ariaLabel: "Section" }); let og;
       SECTIONS.forEach((s, i) => { if (s.group !== g) { g = s.group; og = el("optgroup", { label: g }); sel.append(og); } og.append(el("option", { value: i, selected: s === cur, textContent: s.name + (s.one ? ` (${count(s)})` : "") })); });
@@ -181,7 +182,7 @@
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The inbox couldn't be opened just now."); return j;
   }
   const added = (id) => (now.recommendations || []).some((x) => x.rid === id);
-  async function loadMail() { try { mail = (await recs({ action: "list" })).items || []; menu(); if (cur.custom) panel(); } catch (e) { if (cur.custom) inbox(e.message); } }
+  async function loadMail() { try { mail = (await recs({ action: "list" })).items || []; menu(); if (cur.id === "_inbox") panel(); } catch (e) { if (cur.id === "_inbox") inbox(e.message); } }
   function inbox(problem) {
     const box = $("#panel"); box.replaceChildren(el("h2", { textContent: "New recommendations" }), el("p", { className: "sub", textContent: "What people wrote on your recommendation page. Nothing here is public until you add it and press Publish." }));
     const copyIt = el("button", { type: "button", className: "btn quiet", textContent: "Copy the link to send" });
@@ -204,7 +205,21 @@
   }
 
   // ---------- section panel ----------
+  // ---------- names on the Lights out board: the owner can take any of them off ----------
+  async function lights(body) {
+    let r; try { r = await fetch("api/lights", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", "X-GitHub-Key": key }, body: JSON.stringify(body) }); } catch { throw new Error("The board couldn't be reached. Check your connection."); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The board couldn't be opened just now."); return j;
+  }
+  async function board() {
+    const box = $("#panel"), wait = el("p", { className: "none", textContent: "Opening the board…" });
+    box.replaceChildren(el("h2", { textContent: "Lights out board" }), el("p", { className: "sub", textContent: "Names people added to the reaction game, fastest first. Taking one off happens straight away." }), wait); dock();
+    let items; try { items = (await lights({ action: "list" })).items; } catch (e) { wait.textContent = e.message; return; }
+    if (cur.id !== "_lights") return; if (!items.length) { wait.textContent = "Nobody is on the board yet."; return; } wait.remove();
+    items.forEach((x, i) => { const no = el("button", { type: "button", className: "btn quiet rm", textContent: "Take off" }), row = el("article", { className: "letter" }, el("p", {}, el("b", { textContent: `${i + 1}. ${x.name}` }), `, ${x.ms} ms, ${new Date(x.at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`), el("div", { className: "tools" }, no));
+      no.addEventListener("click", async () => { no.disabled = true; try { await lights({ action: "delete", id: x.id }); row.remove(); } catch (e) { no.disabled = false; alert(e.message); } }); box.append(row); });
+  }
   function panel() {
+    if (cur.id === "_lights") return board();
     if (cur.custom) return inbox();
     const box = $("#panel"), s = cur; box.replaceChildren(el("h2", { textContent: s.name })); box.append(el("p", { className: "sub", textContent: s.sub || "" }));
     if (!s.one) { const d = el("div", { className: "fields" }); s.fields.forEach((f) => d.append(field(f, now, f.k, panel))); box.append(d); dock(); return; }

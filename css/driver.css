@@ -76,7 +76,7 @@
 .backdrop::after{background:url(../assets/weave.png) 0 0/12px!important;opacity:.055!important}[data-theme="light"] .backdrop::after{opacity:.1!important;filter:invert(1)}
 .yc,.you-list>li,.lights{position:relative;isolation:isolate;overflow:hidden}
 .yc::before,.you-list>li::before,.lights::before,.yc::after,.you-list>li::after,.lights::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(../assets/weave.png) 0 0/12px;opacity:.06}
-.yc::after,.you-list>li::after,.lights::after{opacity:0;-webkit-mask-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#000,transparent);mask-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#000,transparent)}
+.yc::after,.you-list>li::after,.lights::after{opacity:0;-webkit-mask-image:radial-gradient(240px circle at var(--lx,50%) var(--ly,50%),#000,transparent);mask-image:radial-gradient(240px circle at var(--lx,50%) var(--ly,50%),#000,transparent)}
 .yc.lit::after,.you-list>li.lit::after,.lights.lit::after{opacity:.19}.yc.lit,.you-list>li.lit{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 [data-theme="light"] :is(.yc,.you-list>li,.lights)::before,[data-theme="light"] :is(.yc,.you-list>li,.lights)::after{filter:invert(1)}
 /* the car: body, two wheels that turn, and a streak behind it */
@@ -96,3 +96,14 @@
 @media print{.rc,#lightsout{display:none!important}}
 #go{justify-content:center;text-align:center}
 #honours.cv-auto{content-visibility:visible}#lightsout{scroll-margin-top:40px}#go:not(.armed){background:var(--btn);border:1px solid var(--btn);color:var(--btn-ink)}
+
+/* the top ten */
+.topten{grid-column:1/-1;padding:clamp(18px,2.4vw,30px) 0 clamp(22px,3vw,36px)}.topten h3{margin:0 0 12px;font:400 clamp(24px,2.4vw,32px)/1.1 "Bell MT","Libre Caslon Display","Times New Roman",serif}.lights .topten p{color:var(--ink-2)}
+.topten ol{list-style:none;counter-reset:b;margin:0;padding:0;columns:2;column-gap:48px}.topten ol:empty{display:none}.topten li{counter-increment:b;break-inside:avoid;display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--edge);font-size:18px}.topten li::before{content:counter(b);min-width:1.4em;color:var(--ink-3)}.topten li span{flex:1;overflow-wrap:anywhere}.topten li b{font-weight:400;font-variant-numeric:tabular-nums}.topten li:first-child b,.topten li.me,.topten li.me::before{color:var(--acc-hi)}
+#boardOff{margin-top:14px;padding:8px 0;border:0;background:none;color:var(--acc-hi);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.sign{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}.sign[hidden]{display:none}.sign label{flex-basis:100%;color:var(--ink-2);font-size:16px}.sign input{flex:0 1 270px;min-width:0;min-height:50px;padding:0 16px;border:1px solid var(--line-3);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:18px}.sign input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.lights .sign p{flex-basis:100%;max-width:none;min-height:1.5em}
+@media (max-width:820px){.topten ol{columns:1}.sign{order:1}.topten{order:3}}
+/* a card that has a photo: beside the words on a wide card, on top on a small one */
+.yc>img{border-radius:4px;aspect-ratio:3/2;max-height:none;margin-bottom:16px}
+@media (min-width:1001px){.yc.wide:has(>img){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,27vw,380px);grid-template-rows:auto 1fr;column-gap:32px}.yc.wide>img{grid-column:2;grid-row:1/3;margin:0}.yc.wide:has(>img) .yc-top,.yc.wide:has(>img) .yc-in{grid-column:1}}
+.sign .btn{min-height:50px;justify-content:center;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink)}.sign #dare{background:none;border-color:var(--line-3);color:var(--ink)}

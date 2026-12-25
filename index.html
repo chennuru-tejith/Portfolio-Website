@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.min.css?v=smooth1225b" />
-  <link rel="stylesheet" href="css/driver.css?v=ad36ed3228" />
+  <link rel="stylesheet" href="css/driver.css?v=7cef4a3661" />
   <link rel="preload" as="image" href="assets/driver3/rest.webp" fetchpriority="high" />
   <script src="js/boot.js?v=smooth1225"></script>
 </head>
@@ -103,7 +103,7 @@
             <img class="flat" id="face" src="assets/driver3/me.webp" width="1800" height="1130" alt="Chennuru Tejith, in a navy blazer and white shirt" decoding="async" hidden />
             <canvas id="gl" aria-hidden="true"></canvas>
           </div>
-          <div class="off"><button class="btn btn-ghost btn-sm" id="off" aria-pressed="false">Take the helmet off</button><span id="hint">or wipe it off with your cursor</span></div>
+          <div class="off"><button class="btn btn-ghost btn-sm" id="off" aria-pressed="false">Take the helmet off</button><span id="hint">or scratch it off with your cursor</span></div>
           <figcaption class="pq">
             <blockquote id="quoteText">Loyalty works both ways. <em>If you ask for it, be ready to give it.</em></blockquote>
             <span id="quoteBy">What I believe</span>
@@ -204,8 +204,10 @@
         <div class="lights-say"><h2>Lights out.</h2><p>Five lights come on, then all go out together. Press the button the moment they do.</p>
           <p class="lights-act"><button type="button" class="btn" id="go">Start the lights</button><span id="best"></span></p></div>
         <div class="lights-out" aria-live="polite"><b id="ms"></b><span id="say">How fast would you get off the line?</span></div>
+        <form class="sign" id="sign" hidden><label for="who">Name on the board</label><input id="who" maxlength="16" autocomplete="nickname" placeholder="First name or nickname" required /><button type="submit" class="btn">Add my time</button><button type="button" class="btn btn-ghost" id="dare">Challenge a friend</button><p id="signSay" role="status"></p></form>
         <div class="gantry" aria-hidden="true"><i class="pod"></i><i class="pod"></i><i class="pod"></i><i class="pod"></i><i class="pod"></i></div>
         <div class="grid-line" aria-hidden="true"><img id="dash" src="assets/driver3/car.webp" width="1000" height="314" alt="" draggable="false" loading="lazy" decoding="async" /></div>
+        <div class="topten" id="board"><h3>Top ten</h3><ol id="boardList"></ol><p id="boardSay">Loading the board…</p><button type="button" id="boardOff" hidden>Take my name off</button></div>
       </div>
     </section>
 
@@ -618,8 +620,8 @@
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
   <script src="js/app.js?v=quick1225"></script>
-  <script src="js/driver.js?v=536108f727"></script>
-  <script src="js/play.js?v=be8c878adc"></script>
+  <script src="js/driver.js?v=74c1e6fee5"></script>
+  <script src="js/play.js?v=27512e982c"></script>
   <script src="js/guard.js?v=8e00f3457b"></script>
 </body>
 </html>
