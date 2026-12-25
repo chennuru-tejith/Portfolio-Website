@@ -9,6 +9,7 @@
 /* ---------- the driver: helmet on, until the visitor wipes it off ----------
    Moving the cursor pours a liquid that opens the helmet and shows his face inside. Left alone it slowly closes again; once enough has been
    wiped the rest melts away from the top down, and his face stays until the site is opened again.
+   With the helmet on, the head turns after the cursor, left and right; to be wiped it faces front, where his face is.
    At rest only a picture is on the page: the canvas appears, and runs, only while something is moving. */
 {const IMG='assets/driver3/',hero=$('#top'),box=$('#portrait'),cv=$('#gl'),rest=$('#poster'),face=$('#face'),btn=$('#off'),CX=.485,AR=1130/1800,ENOUGH=.56;
  const g=cv.getContext('2d'),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -16,9 +17,9 @@
  const FW=150,FH=94,FN=FW*FH,F=new Float32Array(FN),F2=new Float32Array(FN),U=new Float32Array(FN),V=new Float32Array(FN),MW=450,MH=282,mask=mk(MW,MH),mc=mask.getContext('2d'),md=mc.createImageData(MW,MH),px32=new Uint32Array(md.data.buffer),NZ=new Float32Array(MW*MH),mix=mk(2,2),x2=mix.getContext('2d');
  // soft noise, made once: it gives the liquid its uneven rim
  {const oct=(n,s)=>{const a=Float32Array.from({length:(n+2)*(n+2)},Math.random),q=t=>t*t*(3-2*t);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=x/MW*n,v=y/MW*n,i=u|0,j=v|0,e=q(u-i),f=q(v-j),k=j*(n+2)+i;NZ[y*MW+x]+=s*((a[k]*(1-e)+a[k+1]*e)*(1-f)+(a[k+n+2]*(1-e)+a[k+n+3]*e)*f-.5)}};oct(9,.6);oct(26,.4);oct(80,.2)}
- let W=0,H=0,A=null,B=null,plate=null,dark=null,live=false,on=true,sweep=0,way=0,wet=0,lx=null,ly=null,last=0,clock=0,sx=0,sy=0,tx=0,ty=0,wx=0,wy=0,n0=0;const HEAD=[];for(let j=0;j<FH;j++)for(let i=0;i<FW;i++)if(((i/FW-CX)/.17)**2+((j/FH-.42)/.34)**2<1)HEAD.push(j*FW+i);
+ let W=0,H=0,A=null,B=null,plate=null,dark=null,live=false,on=true,sweep=0,way=0,wet=0,lx=null,ly=null,last=0,clock=0,sx=0,sy=0,tx=0,ty=0,wx=0,wy=0,n0=0;const HEAD=[],MID=9,YAW=[];let at=MID,aim=MID,seenAt=-1,mouse=null,left=0,dry=1,room=.36;for(let j=0;j<FH;j++)for(let i=0;i<FW;i++)if(((i/FW-CX)/.17)**2+((j/FH-.42)/.34)**2<1)HEAD.push(j*FW+i);
  const coarse=matchMedia('(pointer:coarse)').matches,hint=()=>{btn.textContent=on?'Take the helmet off':'Put the helmet back on';btn.setAttribute('aria-pressed',on);$('#hint').textContent=on?(coarse?'or wipe it with your finger':'or wipe it with your cursor'):''};
- const size=()=>{const w=clamp(Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,1.5)),320,1500);if(!cv.clientWidth||w===W)return;W=w;H=Math.round(W*AR);cv.width=mix.width=W;cv.height=mix.height=H;dark=null;if(live)draw()};
+ const size=()=>{const w=clamp(Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,1.5)),320,1500);if(!cv.clientWidth||w===W)return;W=w;H=Math.round(W*AR);cv.width=mix.width=W;cv.height=mix.height=H;dark=null;seenAt=-1;if(live&&(wet||way))draw()};
  // outside the head the liquid is a faint brushed plate, fading towards the edges of the picture
  const back=()=>{const d=document.documentElement.dataset.theme!=='light';if(plate&&dark===d)return;dark=d;plate=mk(W,H);const c=plate.getContext('2d'),n=90;for(let i=0;i<n;i++){const a=(d?.27:.2)+.08*Math.sin(i*1.7)+.06*Math.sin(i*.61+2);c.fillStyle=d?`rgba(126,146,208,${a})`:`rgba(26,34,72,${a})`;c.fillRect(Math.floor(i*W/n),0,Math.ceil(W/n)+1,H)}
   c.globalCompositeOperation='destination-in';let q=c.createLinearGradient(0,0,W,0);q.addColorStop(0,'#0000');q.addColorStop(.12,'#000');q.addColorStop(.88,'#000');q.addColorStop(1,'#0000');c.fillStyle=q;c.fillRect(0,0,W,H);q=c.createLinearGradient(0,0,0,H);q.addColorStop(0,'#0000');q.addColorStop(.14,'#000');q.addColorStop(.8,'#000');q.addColorStop(1,'#0000');c.fillStyle=q;c.fillRect(0,0,W,H)};
@@ -27,7 +28,7 @@
  const flow=dt=>{clock+=dt;const c=clock,drag=Math.exp(-3.4*dt);let top=0,l=FW,m=0,t=FH,q=0;for(let j=0;j<FH;j++)SJ[j]=Math.sin(j*.21+c*2.6)*3.2;for(let i=0;i<FW;i++)CI[i]=Math.cos(i*.19-c*2.3)*3.2+1.5;for(let j=1;j<FH-1;j++)for(let i=1;i<FW-1;i++){const k=j*FW+i;
    // each spot takes what the flow carried to it, spreads a little, and dries
    const u=U[k]+SJ[j],v=V[k]+CI[i],x=clamp(i-u*dt,0,FW-1.01),y=clamp(j-v*dt,0,FH-1.01),a=x|0,b=y|0,e=x-a,f=y-b,o=b*FW+a;
-   let n=(F[o]*(1-e)+F[o+1]*e)*(1-f)+(F[o+FW]*(1-e)+F[o+FW+1]*e)*f;n+=((F[k-1]+F[k+1]+F[k-FW]+F[k+FW])*.25-n)*Math.min(.5,dt*5);n-=dt*(.17+.16*n);F2[k]=n>0?n:0;if(n>top)top=n;if(n>.17){if(i<l)l=i;if(i>m)m=i;if(j<t)t=j;if(j>q)q=j}U[k]=(U[k]*.8+(U[k-1]+U[k+1]+U[k-FW]+U[k+FW])*.05)*drag;V[k]=(V[k]*.8+(V[k-1]+V[k+1]+V[k-FW]+V[k+FW])*.05)*drag}
+   let n=(F[o]*(1-e)+F[o+1]*e)*(1-f)+(F[o+FW]*(1-e)+F[o+FW+1]*e)*f;n+=((F[k-1]+F[k+1]+F[k-FW]+F[k+FW])*.25-n)*Math.min(.5,dt*5);n-=dt*(.17+.16*n)*dry;F2[k]=n>0?n:0;if(n>top)top=n;if(n>.17){if(i<l)l=i;if(i>m)m=i;if(j<t)t=j;if(j>q)q=j}U[k]=(U[k]*.8+(U[k-1]+U[k+1]+U[k-FW]+U[k+FW])*.05)*drag;V[k]=(V[k]*.8+(V[k-1]+V[k+1]+V[k-FW]+V[k+FW])*.05)*drag}
   F.set(F2);wet=top>.26?1:0;bx0=l-2;bx1=m+3;by0=t-2;by1=q+3;if(!wet){F.fill(0);U.fill(0);V.fill(0)}};
  // one number per point: how much helmet there is
  const shape=()=>{const base=on?1:0,kx=FW/MW,ky=FH/MH,t=way?sweep:2,edge=way>0?t*1.5-.25:1.25-t*1.5;
@@ -36,8 +37,10 @@
     if(way){const s=clamp(((way>0?1:-1)*(edge-y/MH)+n*.2)*55+.5);b=way>0?1-s:s}                               // taken off from the top down, put on from the bottom up
     if(wet){const fx=Math.min(FW-1.01,x*kx),i=fx|0,e=fx-i,o=row+i,q=(F[o]*(1-e)+F[o+1]*e)*(1-f)+(F[o+FW]*(1-e)+F[o+FW+1]*e)*f;if(q>.2){const l=clamp((q+n*.34-.43)*20);b*=1-l}}
     px32[p]=(b*255|0)<<24}}mc.putImageData(md,0,0)};
- const draw=()=>{if(!A)return;back();shape();g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);if(on||way>0){g.globalAlpha=way?Math.max(0,1-sweep*3):1;g.drawImage(plate,0,0);g.globalAlpha=1}g.drawImage(A,0,0,W,H);g.globalCompositeOperation='destination-out';g.drawImage(mask,0,0,W,H);
+ const draw=()=>{if(!A)return;seenAt=-1;back();shape();g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);if(on||way>0){g.globalAlpha=way?Math.max(0,1-sweep*3):1;g.drawImage(plate,0,0);g.globalAlpha=1}g.drawImage(A,0,0,W,H);g.globalCompositeOperation='destination-out';g.drawImage(mask,0,0,W,H);
   x2.globalCompositeOperation='copy';x2.drawImage(mask,0,0,W,H);x2.globalCompositeOperation='source-in';x2.drawImage(B,0,0,W,H);g.globalCompositeOperation='lighter';g.drawImage(mix,0,0);g.globalCompositeOperation='source-over'};
+ // the head turned to one side: just that picture
+ const turned=()=>{const k=Math.round(at);if(k===seenAt&&cv.style.visibility==='visible')return;seenAt=k;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(YAW[k]||B,0,0,W,H)};
  const show=k=>{cv.style.visibility=k==='canvas'?'visible':'hidden';rest.style.visibility=k==='rest'?'visible':'hidden';face.hidden=false;face.style.visibility=k==='face'?'visible':'hidden'};
  const settle=()=>show(on?'rest':'face'),wake=()=>{if(live)return;live=true;last=performance.now();requestAnimationFrame(tick)};
  const turn=to=>{if(way)return;on=to;hint();if(to){F.fill(0);wet=0}if(!A||off){settle();return}way=to?-1:1;sweep=0;show('canvas');wake()};
@@ -46,21 +49,29 @@
   wx+=((tx-sx)*60-wx*13)*dt;wy+=((ty-sy)*60-wy*13)*dt;sx+=wx*dt;sy+=wy*dt;const still_=Math.abs(tx-sx)+Math.abs(ty-sy)+Math.abs(wx)+Math.abs(wy)<.12;if(still_){sx=tx;sy=ty;wx=wy=0}
   box.style.setProperty('--px',sx.toFixed(2)+'px');box.style.setProperty('--py',sy.toFixed(2)+'px');
   if(way){sweep+=dt/1.05;if(sweep>=1){way=0;sweep=0}}
+  aim=look();dry=mouse!==null&&n-left>300?9:1;if(at!==aim&&YAW.length){const f=(aim-at)*Math.min(1,dt*(aim===MID?17:9));at=Math.abs(aim-at)<.35?aim:at+f}
   if(wet)flow(dt);
   if(on&&!way&&wet&&n-n0>160){n0=n;let c=0;for(const k of HEAD)c+=F[k]>.43;if(c/HEAD.length>ENOUGH)turn(false)}
-  if(A&&(wet||way)){draw();show('canvas')}else settle();
-  if(still_&&!wet&&!way){live=false;return}
+  if(A&&(wet||way)){draw();show('canvas')}else if(A&&on&&Math.round(at)!==MID&&YAW.length){turned();show('canvas')}else settle();
+  if(still_&&!wet&&!way&&at===aim){live=false;return}
   requestAnimationFrame(tick)}
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
- const move=(x,y,dt)=>{if(!A||off||way||!on)return;if(lx!==null){const dx=x-lx,dy=y-ly,d=Math.hypot(dx,dy*AR);if(d<.0015)return;const k=Math.min(24,Math.ceil(d/.018)),vx=clamp(dx*FW/dt*.55,-95,95),vy=clamp(dy*FH/dt*.55,-95,95);if(x>-.1&&x<1.1&&y>-.15&&y<1.15)for(let i=1;i<=k;i++)pour(lx+dx*i/k,ly+dy*i/k,vx,vy)}lx=x;ly=y};
- let lt=0;hero.addEventListener('pointermove',e=>{const[x,y]=pos(e),n=performance.now();move(x,y,clamp((n-lt)/1000,.008,.05));lt=n;if(!off&&e.pointerType==='mouse'){tx=clamp((x-CX)*2,-1,1)*9;ty=clamp((y-.45)*2,-1,1)*6}wake()},{passive:true});
+ // where the mouse is: over the head it wipes, beside it the head turns to it
+ const NEAR=.24,look=()=>{const d=mouse===null?0:mouse-CX,o=Math.abs(d)-NEAR;return!on||way||off||wet||o<0?MID:clamp(Math.round(MID+Math.sign(d)*(.18+.82*Math.min(1,o/(d>0?room:.36)))*MID),0,MID*2)};
+ const move=(x,y,dt)=>{if(!A||off||way||!on)return;if(Math.abs(at-MID)>1&&YAW.length){lx=null;return}if(lx!==null){const dx=x-lx,dy=y-ly,d=Math.hypot(dx,dy*AR);if(d<.0015)return;const k=Math.min(24,Math.ceil(d/.018)),vx=clamp(dx*FW/dt*.55,-95,95),vy=clamp(dy*FH/dt*.55,-95,95);if(x>-.1&&x<1.1&&y>-.15&&y<1.15)for(let i=1;i<=k;i++)if(mouse===null||Math.abs(lx+dx*i/k-CX)<NEAR)pour(lx+dx*i/k,ly+dy*i/k,vx,vy)}lx=x;ly=y};
+ let lt=0;hero.addEventListener('pointermove',e=>{const[x,y]=pos(e),n=performance.now();if(e.pointerType==='mouse'&&Math.abs(x-CX)<NEAR)left=n;move(x,y,clamp((n-lt)/1000,.008,.05));lt=n;if(!off&&e.pointerType==='mouse'){tx=clamp((x-CX)*2,-1,1)*9;ty=clamp((y-.45)*2,-1,1)*6}wake()},{passive:true});
  hero.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){[lx,ly]=pos(e)}},{passive:true});
  hero.addEventListener('pointerleave',()=>{lx=null;tx=ty=0;wake()});
+ // the head follows the mouse over the menu and the edges of the screen too, for as long as it can be seen
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||off||scrollY>innerHeight*.9)return;mouse=pos(e)[0];const r=cv.getBoundingClientRect();room=clamp(((innerWidth-r.left)/r.width-CX-NEAR)*.85,.06,.36);if(on&&look()!==aim)wake()},{passive:true,capture:true});
+ document.documentElement.addEventListener('pointerleave',()=>{mouse=null;if(on)wake()});
  btn.onclick=()=>turn(!on);
  new ResizeObserver(size).observe(cv);
  // both pictures are decoded away from the page itself
  const pic=async n=>createImageBitmap(await(await fetch(IMG+n+'.webp')).blob());
- const load=async()=>{try{[A,B]=await Promise.all([pic('me'),pic('front')]);size();box.classList.add('ready')}catch(e){}};
+ const load=async()=>{try{[A,B]=await Promise.all([pic('me'),pic('front')]);size();box.classList.add('ready');
+   // the turned heads come last, one at a time, and only where there is a mouse to follow
+   if(coarse||off)return;const all=[];for(let i=0;i<=MID*2;i++)all[i]=i===MID?B:await pic('y'+i);YAW.push(...all)}catch(e){}};
  hint();document.readyState==='complete'?load():addEventListener('load',load,{once:true});
 }
 /* ---------- the timeline: four years, one car ---------- */
