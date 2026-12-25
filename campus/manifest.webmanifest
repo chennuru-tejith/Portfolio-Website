@@ -2,9 +2,12 @@
   "name": "Campazz",
   "short_name": "Campazz",
   "description": "What you want to do next, someone has already done. Find them and ask how it really went.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "lang": "en",
+  "dir": "ltr",
   "background_color": "#f1f4f3",
   "theme_color": "#0b5d4b",
   "categories": [
