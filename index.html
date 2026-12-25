@@ -25,8 +25,8 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.min.css?v=smooth1225b" />
-  <link rel="stylesheet" href="css/driver.css?v=4c1c9ce321" />
-  <link rel="preload" as="image" href="assets/driver2/poster.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="css/driver.css?v=a6ac4319bb" />
+  <link rel="preload" as="image" href="assets/driver3/rest.webp" fetchpriority="high" />
   <script src="js/boot.js?v=smooth1225"></script>
 </head>
 <body>
@@ -99,11 +99,11 @@
           <div class="frame" id="frame">
             <div class="frame-empty" aria-hidden="true"><span class="crest crest-xl"><span>CT</span></span><span>Portrait</span></div>
             <span class="frame-fx" aria-hidden="true"></span>
-            <img class="flat" id="poster" src="assets/driver2/poster.webp" width="1560" height="979" alt="" fetchpriority="high" decoding="async" />
-            <canvas id="gl" role="img" aria-label="A driver in a silver-white race suit and a dark blue helmet. Underneath is Tejith, in a white top."></canvas>
+            <img class="flat" id="poster" src="assets/driver3/rest.webp" width="1560" height="979" alt="A driver in a silver-white race suit and a dark blue helmet" fetchpriority="high" />
+            <img class="flat" id="face" src="assets/driver3/face.webp" width="1560" height="979" alt="Tejith, in a white top" decoding="async" hidden />
+            <canvas id="gl" aria-hidden="true"></canvas>
           </div>
           <div class="off"><button class="btn btn-ghost btn-sm" id="off" aria-pressed="false">Take the helmet off</button><span id="hint">or wipe it off with your cursor</span></div>
-          <svg id="ghost" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11.2-6.8.9 4 7.4-3 1.6-3.9-7.5L4 20.6z" fill="#eadcc5" stroke="#03071e" stroke-width="1.4"/></svg>
           <figcaption class="pq">
             <blockquote id="quoteText">Loyalty works both ways. <em>If you ask for it, be ready to give it.</em></blockquote>
             <span id="quoteBy">What I believe</span>
@@ -113,28 +113,51 @@
 
     </section>
 
-    <section class="sec years" id="years" data-page="home" aria-label="Timeline">
-      <div class="wrap"><header class="sec-head"><p class="kicker">Timeline</p><h2>The years so far.</h2><p class="sub drag">Drag the car, or press a dot.</p></header></div>
-      <div class="road" id="road"><div class="world" id="world"></div>
-        <button id="f1" role="slider" aria-label="Move through the years" aria-valuemin="0"><canvas width="1000" height="314"></canvas></button></div>
-      <div class="wrap">
-      <div class="stop" id="stop" hidden><div class="words" aria-live="polite"><time></time><h3></h3></div><div class="pic"></div></div>
-  <ol class="stops" id="stops">
-  <li data-k="school" data-m="0" data-l="Apr"><time>To April 2024</time><h3>School in Hyderabad</h3><p>93.1% in Class X at Geetanjali Olympiad in 2022, then commerce at Avinash College, with 88.4% in Class XII.</p></li>
-  <li data-k="jgu" data-m="4" data-l="Aug"><time>August 2024</time><h3>I joined O.P. Jindal Global University</h3><p>A five-year BBA and MBA. It runs to August 2029, and my CGPA is 7.9 out of 8 so far.</p></li>
-  <li data-k="letters" data-m="6.4"><time>2024</time><h3>Two letters in the first year</h3><p>One for academic performance. The other for helping at the opening of India’s first Constitution Museum and its national convention.</p></li>
-  <li data-k="ion" data-m="8.8" data-l="Dec"><time>December 2024 to January 2025</time><h3>Finance intern, Ion Exchange</h3><p>Vendor records and finance files that didn’t line up. I put them into one form an auditor could follow, and got the paperwork backlog down.</p></li>
-  <li data-k="election" data-m="12.3" data-l="Apr" data-on="ec"><time>April 2025</time><h3>Election Commission</h3><p>I joined the student Election Commission at Jindal Global Business School, and still help run its elections.</p></li>
-  <li data-k="reddys" data-m="14.9" data-l="Jun"><time>June to July 2025</time><h3>Project management intern, Dr. Reddy’s</h3><p>Five years of employee costs, 2021 to 2025: salaries, share-based pay, welfare. I worked out how each had moved and turned it into reports managers could plan with.</p></li>
-  <li data-k="uday25" data-m="17"><time>2025</time><h3>University Day</h3><p>Best Leader, Best All-Rounder, and second in the IBM batch.</p><p>Also a certificate for volunteer leadership at Alumni Day.</p></li>
-  <li data-k="cogsash" data-m="19.3" data-l="Nov" data-on="cog"><time>November 2025</time><h3>Student representative, COGSASH</h3><p>I represent students on the university’s gender sensitisation committee.</p></li>
-  <li data-k="clubs" data-m="22.4" data-l="Feb" data-on="ent,zam"><time>February 2026</time><h3>Two clubs at once</h3><p>Director of the Entrepreneurship Club, with more than 200 members, until May. Head of Outreach at ZAMAC, the marketing club, until November.</p></li>
-  <li data-k="roundtable" data-m="26.4" data-l="Jun"><time>June to July 2026</time><h3>Operations intern, Round Table India</h3><p>A ₹4 crore government school, 23 site visits in seven weeks, and two sets of numbers that didn’t agree. The full story is just below.</p></li>
-  <li data-k="grievance" data-m="28.6" data-l="Aug" data-on="gri"><time>August 2026</time><h3>Student Grievance Redressal Committee</h3><p>I’m on the food and mess committee, where students bring what’s gone wrong and somebody has to sort it out.</p></li>
-  <li data-k="uday26" data-m="30.4"><time>2026</time><h3>Third in my batch</h3><p>Announced at University Day, with a certificate for peer support and voluntary work.</p></li>
-  <li data-k="now" data-m="NOW" data-l="Now" data-on="ec,cog,gri"><time>Now</time><h3>Writing There Is No Page One</h3><p>My research paper, as the only author. I’m also learning to build a full financial model from a listed company’s annual report.</p></li>
-  <li data-k="open" data-m="39" data-l="Jun"><time>June 2027</time><h3>This one’s open</h3><p>I haven’t signed with anyone. Finance, operations, consulting or marketing, in person, anywhere in India.</p></li>
-  </ol>
+    <section class="sec years wrap" id="years" data-page="home" aria-label="Timeline">
+      <header class="sec-head"><p class="kicker">Timeline</p><h2>The years so far.</h2><p class="sub">Choose a year, or drag the car to it.</p></header>
+      <div class="track" id="track">
+        <img class="track-car" id="f1" src="assets/driver3/car.webp" width="1000" height="314" alt="" draggable="false" loading="lazy" decoding="async" />
+        <div class="track-line" aria-hidden="true"><i></i></div>
+        <div class="track-years" role="tablist" aria-label="Years">
+          <button role="tab" id="yt2024" aria-controls="yp2024" aria-selected="false"><b>2024</b><span>4 things</span></button>
+          <button role="tab" id="yt2025" aria-controls="yp2025" aria-selected="false"><b>2025</b><span>4 things</span></button>
+          <button role="tab" id="yt2026" aria-controls="yp2026" aria-selected="true"><b>2026</b><span>5 things</span></button>
+          <button role="tab" id="yt2027" aria-controls="yp2027" aria-selected="false"><b>2027</b><span>1 thing</span></button>
+        </div>
+      </div>
+      <div class="yp" id="yp2024" role="tabpanel" aria-labelledby="yt2024">
+        <h3><span>2024</span> I finished school in Hyderabad and joined JGU.</h3>
+        <ul class="t3">
+          <li class="yc study" data-stop="School in Hyderabad"><div class="yc-top"><span class="yc-k">Study</span><time>Until April 2024</time></div><div class="yc-in"><div><h4>School in Hyderabad</h4><p>Commerce at Avinash College. Before that, 93.1% in Class X at Geetanjali Olympiad.</p></div><p class="yc-n"><b>88.4%</b><span>in Class XII</span></p></div></li>
+          <li class="yc study" data-stop="I joined O.P. Jindal Global University"><div class="yc-top"><span class="yc-k">Study</span><time>August 2024</time></div><div class="yc-in"><div><h4>I joined O.P. Jindal Global University</h4><p>A five-year BBA and MBA. It runs to August 2029.</p></div><p class="yc-n"><b>7.9 / 8</b><span>CGPA so far</span></p></div></li>
+          <li class="yc award" data-stop="Two letters in the first year"><div class="yc-top"><span class="yc-k">Award</span><time>2024</time></div><div class="yc-in"><div><h4>Two letters in the first year</h4><p>One for academic performance. One for helping at the opening of India’s first Constitution Museum.</p></div><p class="yc-n"><b>2</b><span>letters of appreciation</span></p></div></li>
+          <li class="yc internship wide" data-stop="Finance intern, Ion Exchange"><div class="yc-top"><span class="yc-k">Internship</span><time>December 2024 to January 2025</time></div><div class="yc-in"><div><h4>Finance intern, Ion Exchange</h4><p>Vendor records and finance files didn’t line up. I matched them and got the paperwork backlog down.</p></div><p class="yc-n"><b>1</b><span>form an auditor could follow</span></p></div></li>
+        </ul>
+      </div>
+      <div class="yp" id="yp2025" role="tabpanel" aria-labelledby="yt2025">
+        <h3><span>2025</span> My second internship, and my first student committees.</h3>
+        <ul class="t3">
+          <li class="yc committee" data-stop="Election Commission"><div class="yc-top"><span class="yc-k">Committee</span><time>April 2025 to now</time></div><div class="yc-in"><div><h4>Election Commission</h4><p>I help run the student elections at Jindal Global Business School.</p></div><p class="yc-n"><b>JGBS</b><span>student elections</span></p></div></li>
+          <li class="yc internship wide" data-stop="Project management intern, Dr. Reddy’s"><div class="yc-top"><span class="yc-k">Internship</span><time>June to July 2025</time></div><div class="yc-in"><div><h4>Project management intern, Dr. Reddy’s</h4><p>Salaries, share-based pay and welfare, 2021 to 2025. I worked out how each had moved and turned it into reports managers could plan with.</p></div><p class="yc-n"><b>5 years</b><span>of employee costs</span></p></div></li>
+          <li class="yc award" data-stop="University Day"><div class="yc-top"><span class="yc-k">Award</span><time>2025</time></div><div class="yc-in"><div><h4>University Day</h4><p>Best Leader and Best All-Rounder too, and a certificate for volunteering at Alumni Day.</p></div><p class="yc-n"><b>2nd</b><span>in the IBM batch</span></p></div></li>
+          <li class="yc committee" data-stop="Student representative, COGSASH"><div class="yc-top"><span class="yc-k">Committee</span><time>November 2025 to now</time></div><div class="yc-in"><div><h4>Student representative, COGSASH</h4><p>I represent students on the university’s committee.</p></div><p class="yc-n"><b>JGU</b><span>gender sensitisation committee</span></p></div></li>
+        </ul>
+      </div>
+      <div class="yp" id="yp2026" role="tabpanel" aria-labelledby="yt2026">
+        <h3><span>2026</span> A ₹4 crore school, two clubs and a research paper.</h3>
+        <ul>
+          <li class="yc internship wide" data-stop="Operations intern, Round Table India"><div class="yc-top"><span class="yc-k">Internship</span><time>June to July 2026</time></div><div class="yc-in"><div><h4>Operations intern, Round Table India</h4><p>23 site visits in seven weeks. The contractor’s figures and the supervisor’s records didn’t agree, and they were settled before anything reached the sponsor.</p><p class="go"><a href="#story-4cr">See the ₹4 crore story step by step</a></p></div><p class="yc-n"><b>₹4 Cr</b><span>government school</span></p></div></li>
+          <li class="yc club" data-stop="Two clubs at once"><div class="yc-top"><span class="yc-k">Club</span><time>February to November 2026</time></div><div class="yc-in"><div><h4>Two clubs at once</h4><p>Director of the Entrepreneurship Club until May. Head of Outreach at ZAMAC, the marketing club, until November.</p></div><p class="yc-n"><b>200+</b><span>members in one of them</span></p></div></li>
+          <li class="yc committee" data-stop="Student Grievance Redressal Committee"><div class="yc-top"><span class="yc-k">Committee</span><time>August 2026 to now</time></div><div class="yc-in"><div><h4>Student Grievance Redressal Committee</h4><p>Students bring what’s gone wrong, and the committee gets it sorted out.</p></div><p class="yc-n"><b>Food</b><span>and mess complaints</span></p></div></li>
+          <li class="yc award" data-stop="Third in my batch"><div class="yc-top"><span class="yc-k">Award</span><time>2026</time></div><div class="yc-in"><div><h4>Third in my batch</h4><p>Announced at University Day, with a certificate for peer support and voluntary work.</p></div><p class="yc-n"><b>3rd</b><span>in my batch</span></p></div></li>
+          <li class="yc research" data-stop="Writing There Is No Page One"><div class="yc-top"><span class="yc-k">Research</span><time>Now</time></div><div class="yc-in"><div><h4>Writing There Is No Page One</h4><p>My research paper on what a business should measure when AI writes the answer.</p></div><p class="yc-n"><b>1</b><span>author, me</span></p></div></li>
+        </ul>
+      </div>
+      <div class="yp" id="yp2027" role="tabpanel" aria-labelledby="yt2027">
+        <h3><span>2027</span> This one’s open.</h3>
+        <ul>
+          <li class="yc next wide" data-stop="This one’s open"><div class="yc-top"><span class="yc-k">Next</span><time>June 2027</time></div><div class="yc-in"><div><h4>This one’s open</h4><p>I haven’t signed with anyone. Finance, operations, consulting or marketing, in person, anywhere in India.</p><p class="go"><a class="btn btn-primary" href="mailto:ch.tejith@gmail.com?subject=June%202027">Write to me</a> <a class="btn btn-ghost" href="#work">See my work</a></p></div><p class="yc-n"><b>June</b><span>is free</span></p></div></li>
+        </ul>
       </div>
     </section>
 
@@ -584,7 +607,7 @@
   <script src="js/content.js?v=363eb908ad"></script>
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
-  <script src="js/app.js?v=smooth1225"></script>
-  <script src="js/driver.js?v=61e6799bbd"></script>
+  <script src="js/app.js?v=quick1225"></script>
+  <script src="js/driver.js?v=59465cbb1f"></script>
 </body>
 </html>

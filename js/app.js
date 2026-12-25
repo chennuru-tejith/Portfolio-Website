@@ -39,9 +39,7 @@
   let view = "story";
   function setView(v, push = true, animate = false) {
     if (animate && !still && v !== view) {
-      const c = $("#curtain");
-      c.className = "curtain in";
-      setTimeout(() => { setView(v, push, false); c.className = "curtain out"; setTimeout(() => (c.className = "curtain"), 560); }, 450);
+      setView(v, push, false);
       return;
     }
     view = v;
@@ -397,9 +395,6 @@
       document.title = page === "home" ? HOME_TITLE : `${PAGE_NAME[page]} | ${D.profile.name}`;
       const i = PAGES.indexOf(page), nx = PAGES[(i + 1) % PAGES.length];
       $("#nextPage").innerHTML = page === "home" ? "" : `<a href="#${nx}"><span class="mono">Next</span><b>${esc(PAGE_NAME[nx])}</b><span aria-hidden="true">→</span></a>`;
-      if (animate && !still) { const m = $("#story"); m.classList.remove("page-in"); void m.offsetWidth; m.classList.add("page-in"); }
-      if (animate) wipe();
-      if (animate && page === "home") launch();
       reveal();
     }
     const target = id && !PAGES.includes(id) && id !== "top" ? document.getElementById(id) : null;
@@ -1291,7 +1286,7 @@
   // ---------- boot ----------
   applyTheme(state.theme);
   $("#year").textContent = new Date().getFullYear();
-  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); launch(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
+  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
   clock(); motion(); countUps(); scrollStory(); mapReveal(); views(); reveal();
 
   document.addEventListener("click", (e) => {
