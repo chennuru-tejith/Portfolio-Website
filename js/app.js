@@ -308,7 +308,7 @@
 
   // ---------- recruiter Q&A ----------
   function renderFaq() {
-    const f = D.faq || []; if (!f.length) { $("#qa").hidden = true; return; }
+    const f = D.faq || []; if (!f.length) { $(".faq-h").hidden = true; return; }
     $("#faqList").innerHTML = f.map((x, i) => `<details class="rv" ${i === 0 ? "open" : ""}><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("");
   }
 
@@ -370,7 +370,7 @@
 
   // ---------- pages: one room at a time (all content stays in the HTML for crawlers) ----------
   const PAGES = ["home", "about", "work", "research", "contact"];
-  const ALIAS = { arenas: "disciplines", ask: "contact", book: "slots", changelog: "about" }; // old links still land somewhere sensible
+  const ALIAS = { arenas: "disciplines", ask: "qa", book: "slots", changelog: "about" }; // old links still land somewhere sensible
   const PAGE_NAME = { home: "Home", about: "About", work: "Work", research: "Research", contact: "Contact" };
   let page = "";
   function pageFor(id) {
@@ -554,35 +554,44 @@
   }
   function search(q) {
     corpus = corpus || buildCorpus();
-    const words = q.toLowerCase().replace(/[^\p{L}\p{N}₹\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2 && !["has", "the", "and", "for", "him", "his", "does", "did", "can", "what", "with", "any", "how", "who", "skills", "tejith", "chennuru"].includes(w));
+    const words = q.toLowerCase().replace(/[^\p{L}\p{N}₹\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2 && !["has", "the", "and", "for", "him", "his", "does", "did", "can", "what", "with", "any", "how", "who", "skills", "tejith", "chennuru", "work", "tell", "about", "like", "will", "win", "are", "was", "were", "you", "your", "this", "that", "have", "from", "when", "which", "she", "them"].includes(w));
     const keys = new Set();
     words.forEach((w) => { keys.add(w.slice(0, 5)); Object.values(SYN).forEach((list) => { if (list.some((k) => w.startsWith(k.slice(0, 4)) || k.startsWith(w.slice(0, 4)))) list.forEach((k) => keys.add(k)); }); });
-    return corpus.map((d) => { const low = d.t.toLowerCase(); let sc = 0; keys.forEach((k) => { if (low.includes(k)) sc++; }); return { ...d, sc }; }).filter((d) => d.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 3);
+    return corpus.map((d) => { const low = d.t.toLowerCase(); let sc = 0; keys.forEach((k) => { if ((" " + low.replace(/[^\p{L}\p{N}₹]+/gu, " ")).includes(" " + k)) sc++; }); return { ...d, sc }; }).filter((d) => d.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 3);
   }
   // answers come straight from js/data.js: no API, no cost, nothing leaves the browser
   const list = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
   const exp = (re) => D.experience.find((e) => re.test(e.org));
+  // whole words only: "age" must not catch "languages" or "manage", and "mark" must not catch "marketing". The first match wins, so narrow topics come first
+  const role = (re) => D.leadership.find((l) => re.test(l.org + " " + l.role));
+  const did = (e) => `${e.role ? e.role + ", " : ""}${firstOrg(e.org)} (${e.when.split(" · ")[0]})`;
   const INTENTS = [
-    [/^\s*(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/, () => `Hello! ${(D.bios || {}).short || ""} Ask me about his internships, leadership, projects, research or availability.`],
-    [/weak|fail|mistake|salary|stipend|pay|age|old|religion|caste|married|relationship/, () => `That isn't something this site covers. It's a good one to ask Tejith directly at ${D.profile.email}.`],
-    [/round table|4 ?cr|csr|school build|site visit|vst/, () => { const e = exp(/Round Table/); return `At Round Table India (${e.when.split(" · ")[0]}), Tejith worked as an operations intern on a ₹4 Cr CSR-funded government school build.\n• ${e.points.join("\n• ")}`; }],
-    [/reddy|pharma|project manag/, () => { const e = exp(/Reddy/); return `At Dr. Reddy's Laboratories (${e.when.split(" · ")[0]}), Tejith was a project management intern.\n• ${e.points.join("\n• ")}`; }],
-    [/ion exchange|finance intern/, () => { const e = exp(/Ion Exchange/); return `At Ion Exchange India (${e.when.split(" · ")[0]}), Tejith was a finance intern.\n• ${e.points.join("\n• ")}`; }],
-    [/budget|money|financ|cost|account|spend|fund|numbers/, () => `Yes. At Round Table India he tracked CSR fund use against a ₹4 Cr sanctioned budget and caught a reporting discrepancy before it reached the sponsor. At Dr. Reddy's he analysed five years of employee costs (FY2021 to FY2025), and at Ion Exchange he handled daily transactions and vendor records.`],
-    [/lead|team|club|manag(e|ing) people|committee|captain|director|head/, () => `Yes. His roles: ${list(D.leadership.map((l) => `${l.role} at ${l.org} (${l.when})`))}. He was also named Best Leader at JGU University Day 2025.`],
-    [/availab|when can|start|join|free|hire|internship|vacanc|open to/, () => { const a = D.availability; return `Tejith is open to internships (${a.type.split(" · ").slice(1).join(", ").toLowerCase() || "in person"}) in ${list(a.windows)}. Roles: ${list(a.roles)}. Location: ${a.locations}. He usually replies ${a.response.toLowerCase()}.`; }],
-    [/research|paper|geo\b|generative engine|seo|publish|writ/, () => { const w = D.writing[0]; return `He is writing a research paper as sole author: "${w.title}". ${w.summary} Current stage: ${D.geoStage}. You can cite it from the Research page.`; }],
-    [/built|build|project|app|code|program|github|tech|extension|tool|ai\b/, () => `Alongside his degree he has built ${list([...new Set(D.projects.map((p) => p.name.split(":")[0]))].slice(0, 4))}. The featured one, ${D.projects[0].name.split(":")[0]}, is live: ${D.projects[0].live}. Source code is on ${D.profile.github}.`],
-    [/language|speak|telugu|hindi|french|english/, () => `He speaks ${list(D.profile.languages)}.`],
-    [/stud|educat|college|universit|degree|cgpa|gpa|grade|mark|school|class/, () => D.education.map((e) => `${e.degree}, ${e.school} (${e.when}, ${e.score})`).join("\n")],
-    [/award|honou?r|achiev|recogn|rank|prize/, () => "• " + D.achievements.map((x) => `${x.text} (${x.year})`).join("\n• ")],
-    [/contact|email|mail|reach|linkedin|phone|call|connect/, () => `Email ${D.profile.email}, or LinkedIn at ${D.profile.linkedin}. The Contact page also lets you book a 15-minute call.`],
-    [/where|based|locat|city|relocat|move|remote|hyderabad|sonipat|delhi/, () => `He is from Hyderabad and studies in Sonipat, Haryana. For internships: ${D.availability.locations}.`],
-    [/why|hire him|strength|good at|stand out|different|value/, () => "Four things he holds himself to:\n• " + D.principles.map((p) => `${p.title}: ${p.proof}`).join("\n• ")],
-    [/skill|abilit|know|excel|tableau|python|software/, () => D.skills.map((s) => `${s.group}: ${s.items.join(", ")}`).join("\n")],
-    [/hobb|interest|free time|weekend|f1|formula|sport/, () => D.offClock || "Ask him directly."],
-    [/believ|value|loyal|principle/, () => `"${D.profile.quote.text.replace(/\*/g, "")}" That's the line he works by.`],
-    [/\bwho\b|about (him|tejith)|introduce|tell me|summar|overview/, () => (D.bios || {}).long || D.profile.summary],
+    [/^\s*(hi|hello|hey|namaste|good (morning|afternoon|evening))( there| tejith)?[\s!.,]*$/, () => `Hello! ${(D.bios || {}).short || ""} Ask me about his internships, leadership, projects, research or availability.`],
+    [/\b(weak|weakness|weaknesses|fail|failed|failure|failures|mistakes?|salary|stipend|pay|paid|how old|age|birthday|religion|caste|married|girlfriend|dating|relationship status|phone number)\b/, () => `That isn't something this site covers. It's a good one to ask Tejith directly at ${D.profile.email}.`],
+    [/\bround table\b|₹? ?\b4 ?(cr|crores?)\b|\bcsr\b|\bsite visits?\b|\bvst\b|\bcontractors?\b|\bschool (build|building|project|site|construction)\b|\b(build|built|building|project)\b.{0,20}\bschool\b/, () => { const e = exp(/Round Table/); return `At Round Table India (${e.when.split(" · ")[0]}), Tejith worked as an operations intern on a ₹4 Cr CSR-funded government school build.\n• ${e.points.join("\n• ")}`; }],
+    [/\breddy|\bpharma|\bproject manag/, () => { const e = exp(/Reddy/); return `At Dr. Reddy's Laboratories (${e.when.split(" · ")[0]}), Tejith was a project management intern.\n• ${e.points.join("\n• ")}`; }],
+    [/\bion exchange\b|\bfinance intern/, () => { const e = exp(/Ion Exchange/); return `At Ion Exchange India (${e.when.split(" · ")[0]}), Tejith was a finance intern.\n• ${e.points.join("\n• ")}`; }],
+    [/\bcampazz\b|\bcampus (connect|konnect)\b/, () => `Campazz is Tejith's app for students. You sign in with a university email, find another student who has already done what you want to do next, and ask them. Open it at https://campazz.vercel.app/`],
+    [/\bzamac\b|\bmarketing\b|\boutreach\b/, () => { const z = role(/ZAMAC/); return `${z ? `He was ${z.role} at ${z.org} (${z.when}). ` : ""}Marketing and partnerships is also one of the internship areas he is open to.`; }],
+    [/\belection commission\b/, () => { const z = role(/Election/); return z ? `He is a member of the Election Commission at Jindal Global Business School (${z.when}), which runs the student elections.` : "It isn't covered on this site."; }],
+    [/\b(entrepreneurship|e-?cell|startup club)\b/, () => { const z = role(/Entrepreneurship/); return `He was ${z.role} of the ${z.org} (${z.when}).`; }],
+    [/\bfree tools?\b|\btools? (on|for|can i)\b|\bcalculator\b|\bgeo ?check\b|\bcheck my (website|site|name)\b/, () => `The free tools need no sign-up: check whether AI assistants can read your website, compare it with competitors, see what AI says about you, work out your CGPA, draft an internship message, and test whether an internship is worth it. They're all on the Free tools page.`],
+    [/\b(hobby|hobbies|interests?|free time|weekends?|f1|formula (1|one)|sports?|cricket|football|music|for fun)\b/, () => D.offClock ? `In his own words: “${D.offClock}”` : "Ask him directly."],
+    [/\b(programming|coding|skills?|abilit(y|ies)|excel|tableau|python|powerpoint|software|technical)\b/, () => D.skills.map((s) => `${s.group}: ${s.items.join(", ")}`).join("\n")],
+    [/\b(languages?|speaks?|telugu|hindi|french|english)\b/, () => `He speaks ${list(D.profile.languages)}.`],
+    [/\b(why (him|tejith|should)|strengths?|good at|stand out|different|values?|principles?)\b/, () => "Four things he holds himself to:\n• " + D.principles.map((p) => `${p.title}: ${p.proof}`).join("\n• ")],
+    [/\b(availab\w*|looking for|when can|start|join|free in|hire|hiring|vacanc\w*|open to|jobs?|full.time|part.time|december|january|june|july)\b/, () => { const a = D.availability; return `Tejith is open to internships (${a.type.split(" · ").slice(1).join(", ").toLowerCase() || "in person"}) in ${list(a.windows)}. Roles: ${list(a.roles)}. Location: ${a.locations}. He usually replies ${a.response.toLowerCase()}.`; }],
+    [/\b(experience|worked|work history|history|internships?|interned|companies|career|cv|resume|résumé)\b/, () => `He has done ${D.experience.length} internships:\n• ${D.experience.map((e) => `${did(e)}: ${e.points[0]}`).join("\n• ")}\nThe full CV is on the Contact page.`],
+    [/\b(budgets?|budgeting|money|financ\w*|costs?|accounts?|accounting|spend\w*|funds?|numbers)\b/, () => `Yes. At Round Table India he tracked CSR fund use against a ₹4 Cr sanctioned budget and caught a reporting discrepancy before it reached the sponsor. At Dr. Reddy's he analysed five years of employee costs (FY2021 to FY2025), and at Ion Exchange he handled daily transactions and vendor records.`],
+    [/\b(lead|leads|led|leader|leadership|teams?|clubs?|manag\w* (people|a team|teams|others)|committees?|captain|director|elected|representative|responsib\w*)\b/, () => `Yes. His roles: ${list(D.leadership.map((l) => `${l.role} at ${l.org} (${l.when})`))}. He was also named Best Leader at JGU University Day 2025.`],
+    [/\b(research\w*|papers?|geo|generative engine|seo|publish\w*|thesis|page one)\b/, () => { const w = D.writing[0]; return `He is writing a research paper as sole author: "${w.title}". ${w.summary} Current stage: ${D.geoStage}. You can cite it from the Research page.`; }],
+    [/\b(built|builds?|building|made|makes?|projects?|apps?|codes?|programs?|github|tech|technology|extensions?|tools?|ai|reachly|chatqueue)\b/, () => `Alongside his degree he has built ${list([...new Set(D.projects.map((p) => p.name.split(":")[0]))].slice(0, 4))}. The featured one, ${D.projects[0].name.split(":")[0]}, is live: ${D.projects[0].live}. Source code is on ${D.profile.github}.`],
+    [/\b(stud(y|ies|ying)|educat\w*|colleges?|universit\w*|degree|courses?|cgpa|gpa|grades?|marks|school|class|subjects?)\b/, () => D.education.map((e) => `${e.degree}, ${e.school} (${e.when}, ${e.score})`).join("\n")],
+    [/\b(awards?|honou?rs?|achiev\w*|recogn\w*|rank\w*|prizes?|certificates?)\b/, () => "• " + D.achievements.map((x) => `${x.text} (${x.year})`).join("\n• ")],
+    [/\b(contact|e-?mails?|mail|reach|linkedin|phone|call|connect|talk|meet)\b/, () => `Email ${D.profile.email}, or LinkedIn at ${D.profile.linkedin}. The Contact page also lets you book a 15-minute call.`],
+    [/\b(where|based|locat\w*|city|relocat\w*|move|remote|hyderabad|sonipat|delhi)\b/, () => `He is from Hyderabad and studies in Sonipat, Haryana. For internships: ${D.availability.locations}.`],
+    [/\b(believes?|loyal\w*|quote|motto)\b/, () => `"${D.profile.quote.text.replace(/\*/g, "")}" That's the line he works by.`],
+    [/\bwho('s| is| are)? (he|him|you|this|tejith|chennuru)\b|\babout (him|you|yourself|tejith|chennuru)\b|\bintroduce\b|\bsummar\w*|\boverview\b|\bbio\b/, () => (D.bios || {}).long || D.profile.summary],
   ];
   function localAnswer(q) {
     const low = q.toLowerCase();

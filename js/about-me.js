@@ -7,12 +7,16 @@
   let d = blank(), busy = false;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.facts && Array.isArray(s.links) && Array.isArray(s.pages) && s.marks) d = { ...d, ...s }; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  // links that open an AI tool with the question ready. Gemini has no such link, so every click copies the question as well
+  const OPEN = { ChatGPT: "https://chatgpt.com/?q=", Gemini: "https://gemini.google.com/app", Copilot: "https://copilot.microsoft.com/?q=", Perplexity: "https://www.perplexity.ai/search?q=" };
+  const to = (t, q) => OPEN[t] + (t === "Gemini" ? "" : encodeURIComponent(q));
+  const say1 = (t) => { $("msg1").textContent = t; $("msg1").className = "msg" + (t ? " err" : ""); };
   const say = (t, bad) => { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " err" : ""); };
   const val = (k) => (d.facts[k] || "").trim();
   async function copy(text, b, label) { try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Copying isn't allowed here"; } setTimeout(() => (b.textContent = label), 2200); }
 
   // ---------- step 1 ----------
-  for (const k of Object.keys(FACTS)) { $(k).value = d.facts[k] || ""; $(k).addEventListener("input", () => { d.facts[k] = $(k).value; $(k).removeAttribute("aria-invalid"); save(); asks(); result(); if (d.pages.some((p) => !p.error)) say("You changed your details. Check your pages again to update the result."); }); }
+  for (const k of Object.keys(FACTS)) { $(k).value = d.facts[k] || ""; $(k).addEventListener("input", () => { d.facts[k] = $(k).value; $(k).removeAttribute("aria-invalid"); say1(""); save(); asks(); result(); if (d.pages.some((p) => !p.error)) say("You changed your details. Check your pages again to update the result."); }); }
   $("own").checked = !!d.own; $("own").addEventListener("change", () => { d.own = $("own").checked; save(); });
   function links() {
     $("links").replaceChildren(...d.links.map((v, i) => {
@@ -27,8 +31,8 @@
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
     const list = [...new Set(d.links.map((x) => x.trim()).filter(Boolean))];
-    if (!val("name")) { $("name").setAttribute("aria-invalid", "true"); $("name").focus(); return say("Enter your name first.", true); }
-    if (!val("role") && !val("org")) { $("role").focus(); return say("Add your role or your college or company, so there's something to compare.", true); }
+    if (!val("name")) { $("name").setAttribute("aria-invalid", "true"); $("name").focus(); say1("Enter your name first."); return say("Enter your name at the top first.", true); }
+    if (!val("role") && !val("org")) { $("role").focus(); say1("Add your role or your college or company, so there's something to compare."); return say("Add your role or your college or company, so there's something to compare.", true); }
     if (!list.length) { $("links").querySelector("input").focus(); return say("Add at least one link to a page of yours.", true); }
     if (!d.own) { $("own").focus(); return say("Tick the box to confirm these pages are yours to check.", true); }
     busy = true; $("go").disabled = true; say(`Reading ${list.length === 1 ? "one page" : list.length + " pages"}. This can take a few seconds.`);
@@ -60,13 +64,15 @@
 
   // ---------- step 2 ----------
   const QUESTIONS = () => { const n = val("name") || "[your name]", at = val("org") || "[your college or company]"; return [`Who is ${n}?`, `Who is ${n} at ${at}?`, `What does ${n} do now, and where?`, `What has ${n} made, written or worked on?`, `Which web pages would you use to check who ${n} is?`]; };
-  const areas = [];
+  const areas = [], opens = [];
   function asks() {
     const qs = QUESTIONS();
-    if (areas.length) return qs.forEach((q, i) => (areas[i].textContent = q)); // keep the menus as they are while typing
+    if (areas.length) return qs.forEach((q, i) => { areas[i].textContent = q; opens[i].forEach(([a, t]) => (a.href = to(t, q))); }); // keep the menus as they are while typing
     $("asks").replaceChildren(...qs.map((q, i) => {
-      const b = el("b", {}, q); areas.push(b); const c = el("button", { type: "button", class: "btn quiet", "aria-label": `Copy question ${i + 1}`, onclick: () => copy(b.textContent, c, "Copy") }, "Copy");
-      return el("li", {}, el("div", { class: "q" }, b, c), el("div", { class: "four" }, TOOLS.map((t) => { const key = i + t, s = el("select", { id: "m" + key, style: "width:100%", onchange: () => { if (s.value) d.marks[key] = s.value; else delete d.marks[key]; save(); result(); } }, Object.entries(MARKS).map(([v, x]) => el("option", { value: v }, x))); s.value = d.marks[key] || ""; return el("div", {}, el("label", { for: "m" + key }, t), s); })));
+      const b = el("b", {}, q); areas.push(b); opens.push([]); const c = el("button", { type: "button", class: "btn quiet", "aria-label": `Copy question ${i + 1}`, onclick: () => copy(b.textContent, c, "Copy") }, "Copy");
+      return el("li", {}, el("div", { class: "q" }, b, c), el("div", { class: "four" }, TOOLS.map((t) => { const key = i + t, s = el("select", { id: "m" + key, style: "width:100%", onchange: () => { if (s.value) d.marks[key] = s.value; else delete d.marks[key]; save(); result(); } }, Object.entries(MARKS).map(([v, x]) => el("option", { value: v }, x))); s.value = d.marks[key] || ""; 
+        const a = el("a", { class: "btn quiet go-ai", href: to(t, q), target: "_blank", rel: "noopener noreferrer", "aria-label": `Ask ${t} question ${i + 1}, opens in a new tab`, onclick: (e) => { if (!val("name")) { e.preventDefault(); $("name").setAttribute("aria-invalid", "true"); say1("Enter your name first, so the question is about you."); return $("name").focus(); } try { navigator.clipboard.writeText(b.textContent).catch(() => {}); } catch {} } }, `Ask ${t}`);
+        opens[i].push([a, t]); return el("div", {}, a, el("label", { class: "sr", for: "m" + key }, `What ${t} said`), s); })));
     }));
   }
 
@@ -74,7 +80,8 @@
   function sums() {
     const ok = d.pages.filter((p) => !p.error && p.readable), cells = ok.flatMap((p) => Object.keys(FACTS).filter((k) => p.found[k]).map((k) => p.found[k]));
     const m = Object.values(d.marks), points = m.reduce((s, x) => s + (x === "right" ? 1 : x === "partly" ? 0.5 : 0), 0);
-    return { ok, facts: cells.length, match: cells.filter((x) => x === "yes").length, asked: m.length, right: points, wrong: m.filter((x) => x === "wrong").length, missing: m.filter((x) => x === "missing").length };
+    const hand = d.pages.filter((p) => byHand(p) && p.hand);
+    return { unread: d.pages.filter((p) => p.error).length, waiting: d.pages.filter((p) => byHand(p) && !p.hand).length, same: hand.filter((p) => p.hand === "match").length, ok, facts: cells.length, match: cells.filter((x) => x === "yes").length, asked: m.length, right: points, wrong: m.filter((x) => x === "wrong").length, missing: m.filter((x) => x === "missing").length };
   }
   function schema() {
     const own = d.pages.filter((p) => !(p.error && (p.hand === "none" || !byHand(p)))).map((p) => (/^https?:/i.test(p.url) ? p.url : "https://" + p.url)), o = { "@context": "https://schema.org", "@type": "Person", name: val("name") };
@@ -96,15 +103,17 @@
     if (s.ok.length && !s.ok.some((p) => p.person)) out.push(["Label your own website", "If you have a site you can edit, add this to its home page. It tells machines which profiles are yours.", schema()]);
     return out;
   }
+  const stuck = (s) => s.unread > 0 && !s.ok.length && !s.same && !d.pages.some((p) => p.hand === "old");
   function result() {
     const s = sums(), box = $("score");
     $("copy").hidden = !s.facts && !s.asked;
-    if (!s.facts && !s.asked && !d.pages.length) return box.replaceChildren(el("p", { class: "none" }, "Check a page or mark an AI answer, and your result will show here."));
+    if (!s.facts && !s.asked && !d.pages.length) return box.replaceChildren(el("p", { class: "none" }, "Ask an AI tool and mark its answer, or check a page. Your result will show here."));
     const f = fixes(s);
     box.replaceChildren(el("div", { class: "two-up" },
-      el("div", {}, el("p", { class: "big" }, s.facts ? `${s.match} of ${s.facts}` : "None yet"), el("p", {}, s.facts ? `facts match on the ${s.ok.length === 1 ? "one page" : s.ok.length + " pages"} that could be read` : "No page could be read yet")),
+      el("div", {}, el("p", { class: "big" }, s.facts ? `${s.match} of ${s.facts}` : "None yet"), el("p", {}, !s.facts && s.same ? `You marked ${s.same === 1 ? "one page" : s.same + " pages"} as matching` : s.facts ? `facts match on the ${s.ok.length === 1 ? "one page" : s.ok.length + " pages"} that could be read` : "No page could be read yet")),
       el("div", {}, el("p", { class: "big" }, s.asked ? `${s.right} of ${s.asked}` : "None yet"), el("p", {}, s.asked ? `AI answers right, counting partly right as half. ${s.wrong} wrong, ${s.missing} didn't know you` : "No AI answers marked yet"))),
-      el("h3", {}, f.length ? "What to fix, in order" : "Nothing to fix here"), f.length ? el("ol", { class: "fixes" }, f.map(([t, x, code]) => el("li", {}, el("b", {}, t), el("p", {}, x), code ? el("pre", { tabindex: "0" }, code) : ""))) : el("p", {}, s.asked ? "Your pages agree, and the AI answers you marked look fine." : "Your pages agree. Now try the AI questions above."));
+      stuck(s) ? el("div", {}, el("h3", {}, d.pages.length === 1 ? "That page can't be read from outside" : "None of those pages can be read from outside"), el("p", {}, "LinkedIn, Instagram and some other sites show a sign-in page to visitors, so there is nothing to compare yet. " + (s.waiting ? "Open yours and choose what it says in step 3, or add" : "Add") + " a page anyone can open, such as your website, GitHub or college profile.")) : "",
+      !f.length && (stuck(s) || (!s.ok.length && !s.asked && !s.same)) ? "" : el("h3", {}, f.length ? "What to fix, in order" : "Nothing to fix here"), f.length ? el("ol", { class: "fixes" }, f.map(([t, x, code]) => el("li", {}, el("b", {}, t), el("p", {}, x), code ? el("pre", { tabindex: "0" }, code) : ""))) : stuck(s) ? "" : el("p", {}, s.asked && (s.ok.length || s.same) ? "Your pages agree, and the AI answers you marked look fine." : s.asked ? "The AI answers you marked look fine. Now check your own pages in step 3." : "Your pages agree. Now ask the AI tools in step 2."));
   }
   $("copy").addEventListener("click", () => { const s = sums(), f = fixes(s); copy(`What does the internet say about me?\n${s.facts ? `My pages: ${s.match} of ${s.facts} facts match.\n` : ""}${s.asked ? `AI answers: ${s.right} of ${s.asked} right, ${s.wrong} wrong, ${s.missing} didn't know me.\n` : ""}${f.length ? "\nTo fix:\n" + f.map(([t], i) => `${i + 1}. ${t}`).join("\n") + "\n" : ""}\nCheck yourself: ${location.origin}/about-me.html`, $("copy"), "Copy my result"); });
   $("clear").addEventListener("click", () => { if (!confirm("Clear your details, pages and answers from this browser?")) return; try { localStorage.removeItem(KEY); } catch {} location.reload(); });
