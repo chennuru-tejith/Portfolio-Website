@@ -111,3 +111,13 @@
 /* the portrait leans a few pixels after the cursor (js/driver.js) */
 .portrait.has-photo .frame>.flat,.portrait .frame>#gl{transform:translate3d(var(--px,0),var(--py,0),0)!important}
 .hero-copy{position:relative;z-index:3}
+
+/* race weekend */
+.lights .real{grid-column:1/-1;max-width:none;padding-top:22px;color:var(--ink-2)}.lights .real+.topten{padding-top:14px}
+.raceday{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:fit-content;max-width:100%;margin:0 0 16px;padding:10px 16px;border:1px solid var(--edge);border-left:3px solid #d8261f;border-radius:6px;background:var(--card);color:var(--ink);font-size:16px;text-decoration:none}.raceday:hover{border-color:var(--acc)}.raceday b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--acc-hi);min-width:8.6em}.raceday b:empty{display:none}
+.raceday .dots{display:flex;gap:4px}.raceday .dots i{width:10px;height:10px;border-radius:50%;background:#3a2325}.raceday .dots.on i{background:#f0241b}
+@media (max-width:720px){.raceday{order:-1}}
+/* the latest posts */
+.lately{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 36px}.lately a{display:block;padding:22px 0;border-top:1px solid var(--edge);color:var(--ink-2);text-decoration:none}.lately time{font-size:15px;color:var(--ink-3)}.lately h3{margin:6px 0 8px;font:400 clamp(24px,2.3vw,31px)/1.15 "Bell MT","Libre Caslon Display","Times New Roman",serif;color:var(--ink)}.lately a:hover h3{color:var(--acc-hi)}.lately p{margin:0;font-size:17px;line-height:1.5}
+/* with Blog in the menu, a phone has no room for Home as well: the crest already goes there */
+@media (max-width:480px){.nav-links:has(a[href="blog.html"]) a[href="#home"]{display:none}}

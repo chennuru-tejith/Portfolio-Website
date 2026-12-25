@@ -1,0 +1,14 @@
+/* The blog. Loaded after geo-check.css, so it has the same colours and type */
+.posts { list-style: none; margin: 0; padding: 0 0 60px; } .posts li { border-top: 1px solid var(--line); } .posts li:last-child { border-bottom: 1px solid var(--line); }
+.posts a { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 8px 40px; padding: 30px 0; color: inherit; text-decoration: none; } .posts a:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.posts h2 { margin: 6px 0 8px; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; text-wrap: balance; } .posts a:hover h2 { color: var(--clay); } .posts p { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 18px; } .posts time { color: var(--ink-3); }
+.posts img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
+.empty { padding: 34px 0 90px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 19px; }
+.post { max-width: 700px; margin: 0 auto; padding: 64px 0 40px; } .post > header { margin-bottom: 34px; } .post h1 { margin: 0 0 16px; font-size: clamp(40px, 6.4vw, 68px); line-height: 1.04; text-wrap: balance; } .post .by { margin: 0; color: var(--ink-3); }
+.post .cover { width: 100%; height: auto; margin: 0 0 34px; border-radius: 6px; }
+.words { font-size: 20px; line-height: 1.7; } .words p, .words ul, .words ol { margin: 0 0 1.15em; } .words p, .words li { color: var(--ink); overflow-wrap: break-word; } .words li { margin-bottom: .35em; }
+.words h2 { margin: 1.5em 0 .5em; font-size: 34px; line-height: 1.15; } .words h3 { margin: 1.4em 0 .4em; font-size: 23px; font-weight: 400; } .words figure { margin: 1.8em 0; } .words img { display: block; width: 100%; height: auto; border-radius: 4px; } .words figcaption { margin-top: 8px; color: var(--ink-3); font-size: 16px; }
+.words blockquote { margin: 1.6em 0; padding: 0; } .words blockquote p { margin: 0; font: 400 clamp(26px, 3vw, 32px)/1.3 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--clay); }
+.after { max-width: 700px; margin: 0 auto; padding: 26px 0 80px; border-top: 1px solid var(--line); color: var(--ink-2); } .after p { margin: 0 0 14px; } .after nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 28px; } .after a { display: inline-block; padding: 8px 0; }
+@media (max-width: 640px) { .posts a { grid-template-columns: minmax(0, 1fr); } .posts img { order: -1; } .post { padding-top: 40px; } .words { font-size: 19px; } }
+@media print { .bar, .after nav { display: none; } }

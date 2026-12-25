@@ -15,10 +15,12 @@ const D = window.PORTFOLIO;
 // ---------- edits made on the admin page (content/site.json) go on top of js/data.js ----------
 const edits = JSON.parse(fs.readFileSync("content/site.json", "utf8"));
 for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D.profile, edits.profile) : edits[k];
-const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
+// the home page only needs to know a post exists, not its whole text
+const light = { ...edits }; delete light.posts;
+const safeJson = JSON.stringify(light).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard)\.js|css\/(?:admin|tools|driver)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post)\.js|css\/(?:admin|tools|driver|blog)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -365,6 +367,74 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
 }
 for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
 
+// ---------- blog.html, blog/<post>.html and feed.xml: written on the admin page, kept in content/site.json ----------
+const POST = require("./js/post.js");
+const posts = (D.posts || []).filter((p) => p && !p.draft && p.title && p.body).map((p) => ({ ...p, slug: /^[a-z0-9-]+$/.test(p.slug || "") ? p.slug : POST.slug(p.title) || String(p.id || "post").replace(/[^a-z0-9]/g, "") })).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+{
+  const pic = (p) => (/^assets\/uploads\/[\w.-]+$/.test(p || "") ? p : ""), day = (d) => { const t = new Date(d + "T00:00:00Z"); return isNaN(t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
+  const sum = (p) => { const first = String(p.body).split(/\n{2,}/).find((s) => /^[^#>!\-*\d\s]/.test(s.trim())), t = p.summary || POST.plain(first || p.body); return t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, "") + "…" : t; }, mins = (p) => Math.max(1, Math.round(POST.words(p.body) / 220));
+  const top = (title, desc, path, image, extra = "") => `<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}" />
+<meta name="author" content="${esc(P.name)}" />
+<link rel="canonical" href="${esc(abs(path))}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(desc)}" />
+<meta property="og:url" content="${esc(abs(path))}" />
+<meta property="og:image" content="${esc(abs(image || "assets/og.png"))}" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="alternate" type="application/rss+xml" title="${esc(P.name)}" href="/feed.xml" />
+<link rel="icon" type="image/png" href="/assets/favicon-64.png" />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="/js/boot.js?v=438"></script>
+<link rel="stylesheet" href="/css/geo-check.css?v=7" />
+<link rel="stylesheet" href="/css/blog.css" />
+${extra}</head>
+<body>
+<header class="bar"><a class="logo" href="/">Tejith</a><nav aria-label="Site"><a href="/#work">Work</a><a href="/#research">Research</a><a href="/tools.html">Free tools</a><a href="/blog.html">Blog</a><a href="/#contact">Contact</a></nav></header>
+<main>
+`, end = `</main>
+<script src="/js/guard.js"></script>
+</body>
+</html>
+`;
+  const seen = new Set(); for (const p of posts) { let s = p.slug, n = 2; while (seen.has(s)) s = `${p.slug}-${n++}`; seen.add(p.slug = s); }
+  fs.writeFileSync("blog.html", restamp(top(`Blog | ${P.name}`, `What ${P.name} is thinking about: business, work and whatever he is curious about.`, "blog.html") + `<section class="top"><h1>Blog</h1><p class="lead">What I'm thinking about, whenever something is worth writing down.</p></section>
+${posts.length ? `<ul class="posts">\n${posts.map((p) => `<li><a href="/blog/${p.slug}.html"><div><time datetime="${esc(p.date)}">${day(p.date)}</time><h2>${esc(p.title)}</h2><p>${esc(sum(p))}</p></div>${pic(p.image) ? `<img src="/${pic(p.image)}" alt="" loading="lazy" />` : ""}</a></li>`).join("\n")}\n</ul>` : `<p class="empty">The first post isn't up yet. Until then, <a href="/#work">see what I've worked on</a>.</p>`}
+` + end));
+  fs.rmSync("blog", { recursive: true, force: true }); if (posts.length) fs.mkdirSync("blog");
+  posts.forEach((p, i) => {
+    const path = `blog/${p.slug}.html`, ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: sum(p), datePublished: p.date, author: { "@type": "Person", "@id": abs("#person"), name: P.name, url: base || undefined }, mainEntityOfPage: abs(path), image: pic(p.image) ? abs(pic(p.image)) : undefined, wordCount: POST.words(p.body) };
+    const newer = posts[i - 1], older = posts[i + 1];
+    fs.writeFileSync(path, restamp(top(`${p.title} | ${P.name}`, sum(p), path, pic(p.image), `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`) + `<article class="post">
+<header><h1>${esc(p.title)}</h1><p class="by"><time datetime="${esc(p.date)}">${day(p.date)}</time>, ${mins(p)} minute read</p></header>
+${pic(p.image) ? `<img class="cover" src="/${pic(p.image)}" alt="${esc(p.alt || "")}" />\n` : ""}<div class="words">
+${POST.render(p.body)}
+</div>
+</article>
+<footer class="after"><p>Written by <a href="/">${esc(P.name)}</a>. Disagree, or have something to add? <a href="mailto:${esc(P.email)}?subject=${encodeURIComponent(p.title)}">Write to me</a>.</p>
+<nav aria-label="Posts">${older ? `<a href="/blog/${older.slug}.html">Older: ${esc(older.title)}</a>` : ""}${newer ? `<a href="/blog/${newer.slug}.html">Newer: ${esc(newer.title)}</a>` : ""}<a href="/blog.html">All posts</a></nav></footer>
+` + end));
+  });
+  fs.writeFileSync("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>${esc(P.name)}</title><link>${esc(abs("blog.html"))}</link><description>Blog posts by ${esc(P.name)}</description>
+${posts.slice(0, 20).map((p) => `<item><title>${esc(p.title)}</title><link>${esc(abs(`blog/${p.slug}.html`))}</link><guid>${esc(abs(`blog/${p.slug}.html`))}</guid><pubDate>${new Date(p.date + "T00:00:00Z").toUTCString()}</pubDate><description>${esc(sum(p))}</description></item>`).join("\n")}
+</channel></rss>
+`);
+  // links to the blog appear by themselves once there is something to read
+  const LINK = posts.length ? `<a href="blog.html">Blog</a>` : "";
+  let h = swap(fs.readFileSync("index.html", "utf8"), "BLOGNAV", LINK);
+  h = swap(h, "BLOG", posts.length ? `<section class="sec wrap" id="blog" data-page="home"><header class="sec-head"><p class="kicker">Blog</p><h2>Latest posts.</h2><p class="sub"><a href="blog.html">All posts</a></p></header><ul class="lately">${posts.slice(0, 3).map((p) => `<li><a href="blog/${p.slug}.html"><time datetime="${esc(p.date)}">${day(p.date)}</time><h3>${esc(p.title)}</h3><p>${esc(sum(p))}</p></a></li>`).join("")}</ul></section>` : "");
+  fs.writeFileSync("index.html", restamp(h));
+  for (const f of ["tools", "students", "about-me", "recommend", "geo-check", "geo-track", "geo-tests", "ai-index"]) { const t = fs.readFileSync(f + ".html", "utf8"); fs.writeFileSync(f + ".html", t.replace(/<a href="blog\.html">Blog<\/a>/g, "").replace(/(<header class="bar">.*?<a href="tools\.html"[^>]*>Free tools<\/a>)/s, `$1${LINK}`)); }
+}
+
 // ---------- sitemap.xml (needs the live domain) ----------
 if (base) {
   fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
@@ -379,7 +449,8 @@ if (base) {
   <url><loc>${base}/tools.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/students.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/about-me.html</loc><lastmod>${iso}</lastmod></url>
-  <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/blog.html</loc><lastmod>${posts.length ? posts[0].date : iso}</lastmod></url>
+${posts.map((p) => `  <url><loc>${base}/blog/${p.slug}.html</loc><lastmod>${p.date}</lastmod></url>\n`).join("")}  <url><loc>${base}/llms.txt</loc><lastmod>${iso}</lastmod></url>
 </urlset>
 `);
 }

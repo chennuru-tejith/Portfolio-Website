@@ -1,6 +1,6 @@
 // The browser's right-click menu is off. In its place: a small menu with the few things a visitor actually needs.
 // Text boxes keep the normal menu, so pasting still works. Touch screens are left alone, except on pictures.
-(()=>{const D=window.PORTFOLIO||{},me=D.person||{},CV='assets/Chennuru_Tejith_CV.pdf';let box=null,back=null;
+(()=>{const D=window.PORTFOLIO||{},me=D.person||{},CV='/assets/Chennuru_Tejith_CV.pdf';let box=null,back=null;
  const mail=me.email||['ch.tejith','gmail.com'].join('@');
  const shut=()=>{if(!box)return;const f=box.contains(document.activeElement);box.remove();box=null;if(f&&back&&back.focus)back.focus()};
  const copy=(b,text)=>{const done=ok=>{b.textContent=ok?'Copied':text;setTimeout(shut,ok?700:4000)};navigator.clipboard?navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false)):done(false)};

@@ -10,6 +10,7 @@
   const t = (k, label, o = {}) => ({ k, label, type: "text", ...o });
   const DATE = "Such as Dec 2026.";
   const SECTIONS = [
+    { group: "Blog", id: "posts", name: "Blog posts", one: "post", sub: "Write here whenever you like. What you type is kept in this browser as you go, and nothing is public until you press Publish.", title: (x) => (x.title ? x.title + (x.draft ? " (not ready yet)" : "") : ""), pic: "image", make: () => ({ id: "p" + Date.now().toString(36), date: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }), fields: [t("title", "Title", { need: 1 }), t("body", "Your post", { type: "post", need: 1 }), t("date", "Date", { type: "date", need: 1 }), t("image", "Main photo", { type: "image", hint: "Shown at the top of the post and in the list." }), t("alt", "What the main photo shows", { hint: "For people who can't see it, such as Students outside the new classroom." }), t("summary", "Short description", { hint: "One or two sentences for the list. If empty, the start of your post is used." }), t("draft", "Not ready yet. Keep it only in this browser when I publish other things", { type: "tick" })] },
     { group: "Home", id: "gallery", name: "Gallery", one: "photo", sub: "Photos on your home page. The section hides itself when it's empty.", title: (x) => x.caption, pic: "src", fields: [t("src", "Photo", { type: "image", need: 1 }), t("caption", "Caption", { need: 1, hint: "Shown under the photo." }), t("stop", "Place on the timeline", { type: "pick", of: ["", "School in Hyderabad", "I joined O.P. Jindal Global University", "Two letters in the first year", "Finance intern, Ion Exchange", "Election Commission", "Project management intern, Dr. Reddy’s", "University Day", "Student representative, COGSASH", "Two clubs at once", "Operations intern, Round Table India", "Student Grievance Redressal Committee", "Third in my batch", "Writing There Is No Page One"], hint: "Optional. The photo then shows at that stop too." }), t("alt", "What the photo shows", { hint: "Read aloud to people who can't see it. If empty, the caption is used." })] },
     { group: "Home", id: "updates", name: "What's new", one: "update", sub: "The line at the top of your home page. Only the first one shows.", title: (x) => x.text, fields: [t("text", "Update", { need: 1 }), t("date", "Date", { need: 1, hint: DATE }), t("link", "Link", { type: "link", hint: "A web address, or #research, #work, #about or #contact." })] },
     { group: "Home", id: "_photo", name: "Portrait and CV", sub: "Your main photo and the CV visitors download.", fields: [t("photo", "Portrait", { type: "image", need: 1 }), t("profile.cv", "CV", { type: "file", need: 1 }), t("currently.working", "Working on now"), t("currently.reading", "Reading now"), t("currently.learning", "Learning now")] },
@@ -52,8 +53,22 @@
     return d;
   };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const changedKeys = () => Object.keys(now).filter((k) => !same(now[k], was[k]));
-  const changedSections = () => SECTIONS.filter((s) => (s.one ? !same(now[s.id], was[s.id]) : s.fields.some((f) => !same(get(now, f.k), get(was, f.k)))));
+  const pub = (d, k) => (k === "posts" ? (d.posts || []).filter((p) => !p.draft) : d[k]); // unfinished posts never leave this browser
+  const changedKeys = () => Object.keys(now).filter((k) => !same(pub(now, k), pub(was, k)));
+  const changedSections = () => SECTIONS.filter((s) => (s.one ? !same(pub(now, s.id) || [], pub(was, s.id) || []) : s.fields.some((f) => !same(get(now, f.k), get(was, f.k)))));
+
+  // ---------- posts being written are kept in this browser, so closing the tab loses nothing but their photos ----------
+  const DESK = "tejith-posts"; let known = new Set(), lost = false;
+  const keep = () => { try { const w = new Map((was.posts || []).map((p) => [p.id, p])), mine = (now.posts || []).filter((p) => p.draft || !same(p, w.get(p.id))); mine.length ? localStorage.setItem(DESK, JSON.stringify(mine)) : localStorage.removeItem(DESK); } catch {} };
+  function recover() {
+    let mine = []; try { mine = JSON.parse(localStorage.getItem(DESK) || "[]"); } catch {}
+    const here = (p) => files.has(p) || known.has(p); now.posts = now.posts || [];
+    for (const p of mine) {
+      if (p.image && !here(p.image)) { delete p.image; lost = true; }
+      p.body = String(p.body || "").replace(/!\[[^\]]*\]\((assets\/uploads\/[\w.-]+)\)\n*/g, (m, f) => (here(f) ? m : ((lost = true), "")));
+      const i = now.posts.findIndex((x) => x.id === p.id); i < 0 ? now.posts.unshift(p) : (now.posts[i] = p);
+    }
+  }
 
   // ---------- GitHub ----------
   class Fault extends Error { constructor(status, text) { super(text); this.status = status; } }
@@ -81,11 +96,11 @@
     try {
       const r = await repo("");
       if (!r.permissions || !r.permissions.push) throw new Fault(403, "This key can read the site but not change it. Set Contents to Read and write.");
-      saved = (await head()).edits;
+      const h0 = await head(); saved = h0.edits; known = h0.paths;
       if (fresh) store.write(k, stay);
       const me = await gh("user").catch(() => null);
       $("#who").textContent = me ? me.login : "Signed in";
-      was = merged(saved); now = copy(was);
+      was = merged(saved); now = copy(was); recover();
       $("#key").value = ""; $("#signin").hidden = true; $("#desk").hidden = false; $("#out").hidden = false;
       menu(); panel(); loadMail();
     } catch (e) { key = ""; if (e.status === 401) store.clear(); say($("#keyMsg"), e.message, "err"); }
@@ -118,7 +133,7 @@
   const src = (path) => (files.has(path) ? files.get(path).view : path);
   const isPath = (v) => /^assets\//.test(v || "");
   function field(f, obj, path, redraw) {
-    const id = "f" + ++uid, v = get(obj, path), box = el("div", { className: "field" }), set = (x) => { put(obj, path, x); dock(); };
+    const id = "f" + ++uid, v = get(obj, path), box = el("div", { className: "field" }), set = (x) => { put(obj, path, x); if (cur.id === "posts") keep(); dock(); };
     const label = el("label", { htmlFor: id, textContent: f.label + (f.need || f.type === "tick" ? "" : " (optional)") });
     let input;
     if (f.type === "tick") {
@@ -146,6 +161,7 @@
       if (v && !f.need) { const x = el("button", { type: "button", className: "btn quiet", textContent: "Remove " + (f.type === "image" ? "picture" : "file or link") }); x.addEventListener("click", () => { set(""); redraw(); }); box.append(x); }
       return box;
     }
+    if (f.type === "post") return writer(f, obj, path, label, id, set);
     const lines = f.type === "lines" || f.type === "times";
     if (f.type === "pick") { input = el("select", { id }, [...new Set([...(v ? [v] : [""]), ...f.of])].map((x) => el("option", { value: x, textContent: x || "Choose…", selected: x === (v || "") }))); }
     else if (f.type === "area" || lines) input = el("textarea", { id, value: lines ? (v || []).join("\n") : v || "", rows: lines ? Math.max(3, (v || []).length + 1) : Math.min(12, Math.max(4, Math.ceil(String(v || "").length / 75))) });
@@ -154,6 +170,22 @@
     input.dataset.path = path; box.append(label, input);
     const hint = f.hint || (f.type === "lines" ? "One per line." : ""); if (hint) { const h = el("p", { className: "hint", id: id + "h", textContent: hint }); input.setAttribute("aria-describedby", h.id); box.append(h); }
     return box;
+  }
+
+  // the writing box: a few buttons, a word count and a preview that looks like the real page
+  function writer(f, obj, path, label, id, set) {
+    const box = el("div", { className: "field writer" }), area = el("textarea", { id, value: get(obj, path) || "", rows: 18, spellcheck: true }), look = el("div", { className: "look", hidden: true }), count = el("p", { className: "hint", id: id + "h" }); area.dataset.path = path; area.setAttribute("aria-describedby", id + "h");
+    const tell = (text) => { const n = POST.words(area.value); count.className = "hint"; count.textContent = text || (n ? `${n} words, about ${Math.max(1, Math.round(n / 220))} minute read. Leave an empty line between paragraphs.` : "Leave an empty line between paragraphs."); };
+    const changed = () => { area.removeAttribute("aria-invalid"); set(area.value); tell(); }; area.addEventListener("input", changed);
+    const wrap = (a, b, empty) => { const s = area.selectionStart, e = area.selectionEnd, t = area.value.slice(s, e) || empty; area.setRangeText(a + t + b, s, e, "end"); area.focus(); area.setSelectionRange(s + a.length, s + a.length + t.length); changed(); };
+    const block = (t) => { const s = area.selectionStart, v = area.value, pre = !s || /\n\n$/.test(v.slice(0, s)) ? "" : /\n$/.test(v.slice(0, s)) ? "\n" : "\n\n"; area.setRangeText(pre + t, s, area.selectionEnd, "end"); area.focus(); changed(); };
+    const prefix = (p, empty) => { const s = area.value.lastIndexOf("\n", area.selectionStart - 1) + 1, e = Math.max(area.selectionEnd, s), t = area.value.slice(s, e); if (!t.trim()) return block(p + empty); area.setRangeText(t.split("\n").map((x) => (x.trim() ? p + x : x)).join("\n"), s, e, "end"); area.focus(); changed(); };
+    const b = (text, fn) => { const x = el("button", { type: "button", className: "btn quiet", textContent: text }); x.addEventListener("click", fn); return x; };
+    const file = el("input", { type: "file", accept: "image/*", hidden: true });
+    file.addEventListener("change", async () => { if (!file.files[0]) return; tell("Preparing the photo…"); try { const p = await picture(file.files[0]); block(`![Write a caption here](${p})\n\n`); } catch (e) { count.className = "hint err"; count.textContent = e.message; } file.value = ""; });
+    const see = b("Preview", () => { const on = look.hidden; look.hidden = !on; area.hidden = on; see.textContent = on ? "Keep writing" : "Preview"; [...bar.children].forEach((x) => { if (x !== see) x.disabled = on; }); if (on) { look.innerHTML = POST.render(area.value, src) || "<p>Nothing written yet.</p>"; } else area.focus(); });
+    const bar = el("div", { className: "wbar" }, b("Heading", () => prefix("## ", "Heading")), b("Bold", () => wrap("**", "**", "bold words")), b("List", () => prefix("- ", "First point")), b("Quote", () => prefix("> ", "A line worth quoting")), b("Link", () => { const u = prompt("Paste the web address"); if (u && /^https:\/\/\S+$/.test(u.trim())) wrap("[", `](${u.trim()})`, "words to click"); else if (u) { count.className = "hint err"; count.textContent = "The address should start with https://"; } }), b("Photo", () => file.click()), see);
+    tell(lost ? "Your words from last time are here. Photos you hadn't published weren't kept, so please add them again." : ""); lost = false; box.append(label, bar, area, look, file, count); return box;
   }
 
   // ---------- files ----------
@@ -236,7 +268,7 @@
       const act = (text, fn, cls = "", off = false) => { const b = el("button", { type: "button", className: "btn quiet " + cls, textContent: text, disabled: off }); b.addEventListener("click", fn); return b; };
       const move = (to) => () => { list.splice(to, 0, list.splice(i, 1)[0]); redraw(to); };
       body.append(el("div", { className: "tools" }, act("Move up", move(i - 1), "", i === 0), act("Move down", move(i + 1), "", i === list.length - 1),
-        act(`Delete ${s.one}`, () => { if (!confirm(`Delete “${name()}”? It leaves the site when you publish.`)) return; list.splice(i, 1); redraw(-1); }, "rm", list.length <= (s.min || 0))));
+        act(`Delete ${s.one}`, () => { if (!confirm(`Delete “${name()}”? It leaves the site when you publish.`)) return; list.splice(i, 1); if (s.id === "posts") keep(); redraw(-1); }, "rm", list.length <= (s.min || 0))));
       d.addEventListener("toggle", () => { if (d.open) openItem = i; else if (openItem === i) openItem = -1; });
       d.append(body); box.append(d);
     });
@@ -248,7 +280,7 @@
   // ---------- checking and publishing ----------
   function fault() {
     for (const s of changedSections()) {
-      const rows = s.one ? now[s.id].map((x, i) => [x, i]) : [[now, -1]];
+      const rows = s.one ? now[s.id].map((x, i) => [x, i]).filter(([x]) => !(s.id === "posts" && x.draft)) : [[now, -1]];
       for (const [x, i] of rows) for (const f of s.fields) {
         const v = get(x, f.k), empty = Array.isArray(v) ? !v.length : !v || (typeof v === "string" && !v.trim());
         let why = "";
@@ -265,15 +297,20 @@
     say($("#dockMsg"), text || (n.length ? `Not published yet: ${n.map((s) => s.name).join(", ")}` : ""), cls);
     $("#publish").disabled = $("#undo").disabled = !n.length;
   }
-  $("#undo").addEventListener("click", () => { if (!confirm("Discard every change you haven't published?")) return; now = copy(was); files.clear(); openItem = -1; menu(); panel(); });
+  $("#undo").addEventListener("click", () => { if (!confirm("Discard every change you haven't published?")) return; now = copy(was); files.clear(); keep(); openItem = -1; menu(); panel(); });
 
   async function commit(keys) {
     const h = await head(), edits = h.edits;
     for (const k of keys) {
       if (k === "profile") { edits.profile = edits.profile || {}; for (const p of Object.keys(now.profile)) if (!same(now.profile[p], was.profile[p])) edits.profile[p] = now.profile[p]; }
+      else if (k === "posts") {
+        const live = pub(now, k), taken = new Set(live.map((p) => p.slug).filter(Boolean)); // a post keeps its address even if the title changes later
+        for (const p of live) if (!p.slug) { const s = POST.slug(p.title) || p.id; let v = s, n = 2; while (taken.has(v)) v = `${s}-${n++}`; taken.add((p.slug = v)); }
+        edits.posts = live;
+      }
       else edits[k] = now[k];
     }
-    const text = JSON.stringify(edits, null, 2) + "\n", used = JSON.stringify(now), old = JSON.stringify(was).match(/assets\/uploads\/[\w.-]+/g) || [];
+    const text = JSON.stringify(edits, null, 2) + "\n", used = JSON.stringify({ ...now, posts: pub(now, "posts") }), old = JSON.stringify(was).match(/assets\/uploads\/[\w.-]+/g) || [];
     const tree = [{ path: FILE, mode: "100644", type: "blob", content: text }];
     for (const [path, f] of files) if (used.includes(path) && !h.paths.has(path)) tree.push({ path, mode: "100644", type: "blob", sha: (await repo("git/blobs", "POST", { content: f.data, encoding: "base64" })).sha });
     for (const path of new Set(old)) if (!text.includes(path) && h.paths.has(path)) tree.push({ path, mode: "100644", type: "blob", sha: null });
@@ -296,12 +333,12 @@
       const keys = changedKeys();
       try { done = await commit(keys); } catch (e) { if (e.status !== 422 && e.status !== 409) throw e; done = await commit(keys); } // someone else saved at the same moment
     } catch (e) { busy = false; $("#desk").inert = false; $("#publish").disabled = $("#undo").disabled = false; return say($("#dockMsg"), `Nothing was published. ${e.message}`, "err"); }
-    saved = done.edits; was = merged(saved); now = copy(was); busy = false; $("#desk").inert = false; 
+    const rest = (now.posts || []).filter((p) => p.draft); saved = done.edits; was = merged(saved); now = copy(was); now.posts = [...rest, ...(now.posts || [])]; keep(); busy = false; $("#desk").inert = false; 
     for (const x of (mail || []).filter((m) => added(m.id))) recs({ action: "published", id: x.id }).then(() => { mail = mail.filter((m) => m !== x); menu(); }, () => {});
     menu(); panel(); dock("Saved. Your site is updating, which usually takes under a minute.");
     for (let i = 0; i < 36; i++) {
       await wait(5000); if (changedSections().length) return;
-      try { const r = await fetch(FILE + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.text()) === done.text) { files.clear(); panel(); return dock("Published. Your changes are live.", "good"); } } catch {}
+      try { const r = await fetch(FILE + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.text()) === done.text) { const mine = JSON.stringify((now.posts || []).filter((p) => p.draft)); for (const p of [...files.keys()]) if (!mine.includes(p)) files.delete(p); panel(); return dock("Published. Your changes are live.", "good"); } } catch {}
     }
     dock("Saved to GitHub, but the site hasn't updated yet. Check the latest deployment in Vercel.", "err");
   });
