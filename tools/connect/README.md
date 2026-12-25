@@ -73,3 +73,9 @@ The PDF is read in the browser (`campus/js/cv.js`, with pdf.js in `campus/pdf/`)
 2. In Supabase: Edge Functions > Secrets. Add `CF_AI_TOKEN` and `CF_ACCOUNT_ID`.
 
 Stay on the Workers Free plan: it stops at 10,000 neurons a day instead of charging. `cv_turn()` allows 3 CVs a day each and 120 for everyone. If Cloudflare retires the model, set the secret `CF_AI_MODEL` to another one.
+
+To check that the keys and the AI work, run this in the SQL editor, wait a few seconds, then look in `net._http_response`. It reads a made-up CV and stores nothing.
+
+```sql
+select net.http_post(url := 'https://ykvkrnykllnjumqtkksq.supabase.co/functions/v1/read-cv', body := '{}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-check', secret), timeout_milliseconds := 55000) from app.push;
+```

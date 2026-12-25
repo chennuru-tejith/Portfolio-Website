@@ -38,6 +38,21 @@ export function clean(d, text, today) {
   return { name: said(name) ? name : "", school: said(course) ? course : "", year: YEARS.includes(d.year) ? d.year : "", skills: skills.join(", "), items };
 }
 
+// A made-up CV, to check that the keys and the AI work. Only the database can ask for it (see README).
+const SAMPLE = `MEERA EXAMPLE
+EDUCATION
+BBA (Hons.), Example Business School, 2024 - 2028
+EXPERIENCE
+Northwind Foods, Marketing Intern, May 2026 - Jul 2026
+- Ran a survey of 200 shoppers and wrote the report
+Bluebird Books, Sales Intern, Dec 2025
+ACHIEVEMENTS
+Case Clash 2025: reached the final out of 80 teams
+Debate Society, Vice President, Aug 2025 - Present
+SKILLS
+Excel, Canva, Public speaking`;
+const trusted = async (secret) => (await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/remind_key`, { method: "POST", headers: { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: "Bearer " + env("SUPABASE_SERVICE_ROLE_KEY"), "Content-Type": "application/json" }, body: JSON.stringify({ secret }) })).ok;
+
 Deno.serve(async (q) => {
   const from = q.headers.get("origin") || "", H = { "Access-Control-Allow-Origin": OK.includes(from) ? from : SITE, "Access-Control-Allow-Headers": "authorization, apikey, content-type, prefer", "Access-Control-Allow-Methods": "GET, POST", Vary: "Origin", "Content-Type": "application/json", "Cache-Control": "no-store" };
   const out = (status, d) => new Response(JSON.stringify(d), { status, headers: H }), say = (status, message) => out(status, { code: "P0001", message });
@@ -45,15 +60,16 @@ Deno.serve(async (q) => {
   const ready = !!(env("CF_ACCOUNT_ID") && env("CF_AI_TOKEN")); if (q.method === "GET") return out(200, { on: ready });
   if (q.method !== "POST") return say(405, "Not allowed"); if (!ready) return say(503, "CV reading isn't switched on yet.");
   try {
-    const raw = await q.text(); if (raw.length > 60000) return say(413, "That CV is too long. Try one of up to five pages.");
+    const check = q.headers.get("x-check"); if (check && !(await trusted(check))) return say(403, "Not allowed");
+    const raw = check ? JSON.stringify({ text: SAMPLE }) : await q.text(); if (raw.length > 60000) return say(413, "That CV is too long. Try one of up to five pages.");
     let text = ""; try { text = JSON.parse(raw).text; } catch {} if (typeof text !== "string" || text.trim().length < 150) return say(400, BAD);
     text = text.slice(0, 14000).replace(/\S+@\S+/g, " "); // the browser has done this already; this is in case it hasn't
-    const turn = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/cv_turn`, { method: "POST", headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: q.headers.get("authorization") || "", "Content-Type": "application/json" }, body: "{}" });
+    const turn = check ? { ok: true } : await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/cv_turn`, { method: "POST", headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: q.headers.get("authorization") || "", "Content-Type": "application/json" }, body: "{}" });
     if (!turn.ok) { const e = await turn.json().catch(() => ({})); return say(turn.status === 401 ? 401 : 403, e.code === "P0001" ? e.message : "Sign in again, then try once more."); }
     const today = new Date().toISOString().slice(0, 10);
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env("CF_ACCOUNT_ID")}/ai/v1/chat/completions`, { method: "POST", signal: AbortSignal.timeout(50000), headers: { Authorization: "Bearer " + env("CF_AI_TOKEN"), "Content-Type": "application/json" },
       body: JSON.stringify({ model: env("CF_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it", temperature: 0, max_tokens: 3000, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: RULES(today) }, { role: "user", content: "The CV:\n" + text }] }) });
-    if (!r.ok) { console.error("AI said", r.status); return say(502, r.status === 429 ? "CV reading is full for today. Fill this in yourself, or try again tomorrow." : BAD); }
+    if (!r.ok) { console.error("AI said", r.status); if (check) return out(502, { ai: r.status, why: (await r.text()).slice(0, 400) }); return say(502, r.status === 429 ? "CV reading is full for today. Fill this in yourself, or try again tomorrow." : BAD); }
     const a = await r.json(), t = String(a?.choices?.[0]?.message?.content || ""), d = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
     const c = clean(d, text, today); if (!c.name && !c.school && !c.skills && !c.items.length) return say(422, BAD);
     return out(200, c);
