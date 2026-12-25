@@ -79,3 +79,7 @@ To check that the keys and the AI work, run this in the SQL editor, wait a few s
 ```sql
 select net.http_post(url := 'https://ykvkrnykllnjumqtkksq.supabase.co/functions/v1/read-cv', body := '{}'::jsonb, headers := jsonb_build_object('Content-Type', 'application/json', 'x-check', secret), timeout_milliseconds := 55000) from app.push;
 ```
+
+## Talks, answers, teams, interviews (`talks.sql`, `functions/ask-help`)
+
+Run `talks.sql` before publishing `campus/js/more.js`: the app loads these tables on every start. `ask-help` uses the same two secrets as `read-cv`, and `ask_turn()` allows 10 a day each and 150 for everyone.
