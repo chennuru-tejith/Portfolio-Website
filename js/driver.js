@@ -69,9 +69,9 @@
  new ResizeObserver(size).observe(cv);
  // both pictures are decoded away from the page itself
  const pic=async n=>createImageBitmap(await(await fetch(IMG+n+'.webp')).blob());
- const load=async()=>{try{[A,B]=await Promise.all([pic('me'),pic('front')]);size();box.classList.add('ready');
+ const load=async()=>{try{[A,B]=await Promise.all([pic('me'),pic('front09')]);size();box.classList.add('ready');
    // the turned heads come last, one at a time, and only where there is a mouse to follow
-   if(coarse||off)return;const all=[];for(let i=0;i<=MID*2;i++)all[i]=i===MID?B:await pic('y'+i);YAW.push(...all)}catch(e){}};
+   if(coarse||off)return;const all=[];for(let i=0;i<=MID*2;i++)all[i]=i===MID?B:await pic('z'+i);YAW.push(...all)}catch(e){}};
  hint();document.readyState==='complete'?load():addEventListener('load',load,{once:true});
 }
 /* ---------- the timeline: four years, one car ---------- */
