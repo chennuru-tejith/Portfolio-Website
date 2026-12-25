@@ -24,8 +24,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Caveat:wght@500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.min.css?v=book1222" />
-  <link rel="stylesheet" href="css/driver.css?v=b8cca14c52" />
+  <link rel="stylesheet" href="css/style.min.css?v=smooth1225b" />
+  <link rel="stylesheet" href="css/driver.css?v=d4d5349ff1" />
+  <link rel="preload" as="image" href="assets/driver2/poster.webp" fetchpriority="high" />
   <script src="js/boot.js?v=fix1222"></script>
 </head>
 <body>
@@ -98,6 +99,7 @@
           <div class="frame" id="frame">
             <div class="frame-empty" aria-hidden="true"><span class="crest crest-xl"><span>CT</span></span><span>Portrait</span></div>
             <span class="frame-fx" aria-hidden="true"></span>
+            <img class="flat" id="poster" src="assets/driver2/poster.webp" width="1560" height="979" alt="" fetchpriority="high" decoding="async" />
             <canvas id="gl" role="img" aria-label="A driver in a silver-white race suit and a dark blue helmet. Underneath is Tejith, in a white top."></canvas>
           </div>
           <div class="off"><button class="btn btn-ghost btn-sm" id="off" aria-pressed="false">Take the helmet off</button><span id="hint">or wipe it off with your cursor</span></div>
@@ -114,7 +116,7 @@
     <section class="sec years" id="years" data-page="home" aria-label="Timeline">
       <div class="wrap"><header class="sec-head"><p class="kicker">Timeline</p><h2>The years so far.</h2><p class="sub drag">Drag the car, or press a dot.</p></header></div>
       <div class="road" id="road"><div class="world" id="world"></div>
-        <button id="f1" role="slider" aria-label="Move through the years" aria-valuemin="0"><canvas width="1800" height="566"></canvas></button></div>
+        <button id="f1" role="slider" aria-label="Move through the years" aria-valuemin="0"><canvas width="1000" height="314"></canvas></button></div>
       <div class="wrap">
       <div class="stop" id="stop" hidden><div class="words" aria-live="polite"><time></time><h3></h3></div><div class="pic"></div></div>
   <ol class="stops" id="stops">
@@ -582,8 +584,7 @@
   <script src="js/content.js?v=363eb908ad"></script>
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
-  <script src="js/vendor/lenis.min.js?v=1113"></script>
-  <script src="js/app.js?v=drv1225"></script>
-  <script src="js/driver.js?v=adbb5f730c"></script>
+  <script src="js/app.js?v=smooth1225"></script>
+  <script src="js/driver.js?v=61e6799bbd"></script>
 </body>
 </html>

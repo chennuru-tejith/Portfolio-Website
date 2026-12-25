@@ -1068,15 +1068,6 @@
       name.addEventListener("pointerleave", () => { px = -9999; once(wave); });
     }
 
-    // 4. the watermark drifts with the mouse and the scroll
-    const em = $(".emboss");
-    if (move && em) {
-      let mx = 0, my = 0;
-      const place = () => { em.style.setProperty("--ex", (mx * 18).toFixed(1) + "px"); em.style.setProperty("--ey", (my * 14 - Math.min(scrollY, 2000) * 0.04).toFixed(1) + "px"); };
-      addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; once(place); }, { passive: true });
-      addEventListener("scroll", () => once(place), { passive: true });
-    }
-
     // 5. a soft ripple where a button is clicked
     if (!still) document.addEventListener("pointerdown", (e) => {
       const b = e.target.closest && e.target.closest(".btn"); if (!b) return;

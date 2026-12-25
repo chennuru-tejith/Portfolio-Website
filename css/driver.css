@@ -2,7 +2,8 @@
 :root{--e:cubic-bezier(.22,1,.36,1);--road-1:#13235c;--road-2:#0a1640}[data-theme="light"]{--road-1:#e4d8c3;--road-2:#d3c5ab}
 .portrait.has-photo,.portrait{max-width:520px;align-self:center!important}.portrait .frame{position:relative;aspect-ratio:1200/1180!important;overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important}
 .portrait.has-photo::before,.portrait.has-photo::after,.portrait .frame::before,.portrait .frame::after,.portrait .frame-empty{display:none!important}
-.portrait .frame>#gl,.portrait .frame>.flat{position:absolute;z-index:2;left:-44.6%;top:-21%;width:195%;max-width:none;height:auto;aspect-ratio:1800/1130;touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 90%,transparent 100%);mask-image:linear-gradient(#000 90%,transparent 100%);animation:none!important}
+.portrait .frame>#gl{opacity:0}.portrait.ready .frame>#gl{opacity:1}.portrait.ready #poster{visibility:hidden}
+.portrait .frame>#gl,.portrait .frame>.flat{position:absolute;z-index:2;left:-44.6%;top:-21%;width:195%;max-width:none;height:auto;aspect-ratio:1800/1130;touch-action:pan-y;-webkit-mask-image:none!important;mask-image:none!important;filter:none!important;animation:none!important}
 .portrait .off{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin-top:26px;font-size:15px;color:var(--ink-3)}
 #ghost{position:absolute;z-index:6;width:28px;left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:opacity .4s}
 .portrait.has-photo .portrait-tag{top:0;right:-72px;white-space:nowrap}
@@ -30,4 +31,8 @@
 @media (max-width:1380px){.portrait.has-photo .portrait-tag{display:none}}
 .world .dot{animation:none;border-radius:0}
 /* narrower windows keep the driver beside the name instead of far below it */
-@media (min-width:721px) and (max-width:1100px){.hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:20px!important;align-items:start!important}.hero h1.name{font-size:clamp(92px,14.5vw,150px)!important}.portrait.has-photo{max-width:none!important;width:100%;margin:60px 0 0!important}.portrait .off{margin-top:-18px}.portrait .frame>#gl,.portrait .frame>.flat{width:176%;left:-35.4%}.hero-facts{flex-wrap:wrap;gap:18px 32px}}
+@media (min-width:721px) and (max-width:1100px){.hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:20px!important;align-items:start!important}.hero h1.name{font-size:clamp(92px,14.5vw,150px)!important}.portrait.has-photo{max-width:none!important;width:100%;margin:0!important}.portrait .off{margin-top:-18px}.portrait .frame>#gl,.portrait .frame>.flat{width:176%;left:-35.4%}.hero-facts{flex-wrap:wrap;gap:18px 32px}}
+/* the visor sits level with the name (js/driver.js measures it) */
+.portrait.has-photo{translate:0 var(--dy,0px)}
+/* on a phone the driver comes straight after the name */
+@media (max-width:720px){.hero-in{gap:0!important}.hero-copy{display:contents}.hero-copy>*{justify-self:start}.portrait.has-photo{order:1;margin:34px auto 30px!important;max-width:min(400px,84vw)!important}.hero-copy>.lead,.hero-copy>.hero-cta,.hero-copy>.hero-links,.hero-copy>.hero-facts{order:2}.portrait .off{margin-top:16px}}
