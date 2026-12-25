@@ -15,7 +15,7 @@
  // a few rough-edged blobs, drawn once, are the whole brush
  const brush=Array.from({length:4},(_,k)=>{const c=mk(96,96),b=c.getContext('2d');b.filter='blur(2px)';b.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=34+5*Math.sin(a*3+k*2)+3.5*Math.sin(a*7+k*5)+2*Math.sin(a*11+k);b.lineTo(48+Math.cos(a)*r,48+Math.sin(a)*r)}b.fill();return c});
  const stamp=(x,y,s)=>{const k=brush[(Math.random()*4)|0],d=s*MW;m.save();m.translate(x*MW,y*MH);m.rotate(Math.random()*6.3);m.drawImage(k,-d/2,-d/2,d,d);m.restore()};
- const size=()=>{const w=clamp(Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,1.25)),320,1200);if(!cv.clientWidth||w===W)return;W=w;H=Math.round(W*753/1200);cv.width=mix.width=W;cv.height=mix.height=H;if(live)draw()};
+ const size=()=>{const w=clamp(Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,1.5)),320,1500);if(!cv.clientWidth||w===W)return;W=w;H=Math.round(W*753/1200);cv.width=mix.width=W;cv.height=mix.height=H;if(live)draw()};
  const draw=()=>{const wet=wetTill>0||grow>0;g.clearRect(0,0,W,H);if(!heads)return;g.drawImage(heads[at],0,0,W,H);
   if(wet){g.globalCompositeOperation='destination-out';g.drawImage(mask,0,0,W,H);x2.globalCompositeOperation='copy';x2.drawImage(mask,0,0,W,H);x2.globalCompositeOperation='source-in';x2.drawImage(faceBit,0,0,W,H);g.globalCompositeOperation='lighter';g.drawImage(mix,0,0);g.globalCompositeOperation='source-over'}};
  const show=k=>{cv.style.visibility=k==='canvas'?'visible':'hidden';rest.style.visibility=k==='rest'?'visible':'hidden';face.hidden=false;face.style.visibility=k==='face'?'visible':'hidden'};
@@ -40,7 +40,7 @@
  new ResizeObserver(size).observe(cv);
  // the other pictures arrive after the page is ready, decoded away from the page itself
  const pic=async n=>createImageBitmap(await(await fetch(IMG+n+'.webp')).blob());
- const load=async()=>{try{const a=await Promise.all([pic('face'),...Array.from({length:LAST+1},(_,i)=>pic('h'+i))]);faceBit=a[0];heads=a.slice(1);size();box.classList.add('ready');if(!calm)setTimeout(hello,1400)}catch(e){}};
+ const load=async()=>{try{const a=await Promise.all([pic('me'),...Array.from({length:LAST+1},(_,i)=>pic('h'+i))]);faceBit=a[0];heads=a.slice(1);size();box.classList.add('ready');if(!calm)setTimeout(hello,1400)}catch(e){}};
  const begin=()=>(window.requestIdleCallback||setTimeout)(load,{timeout:1200});document.readyState==='complete'?begin():addEventListener('load',begin,{once:true});
  // once, on its own, it shows that it can be wiped
  const hello=()=>{if(live||bare||px!==null||scrollY>300||document.body.dataset.page!=='home')return;to=LAST;wake();const t0=performance.now()+260;const go=n=>{const u=clamp((n-t0)/900);if(u>0)paint(.36+.25*u,.36+.05*Math.sin(u*6));if(u<1)requestAnimationFrame(go);else{px=null;leave=performance.now()+1500}};requestAnimationFrame(go)};

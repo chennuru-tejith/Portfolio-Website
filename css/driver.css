@@ -1,5 +1,5 @@
 /* The driver in the hero and the timeline, in the site's own colours (css/style.css holds the variables). */
-:root{--e:cubic-bezier(.22,1,.36,1);--card:#0c1a47;--card-2:#13255f}[data-theme="light"]{--card:#fffaf0;--card-2:#f6ead5}
+:root{--e:cubic-bezier(.22,1,.36,1);--card:rgba(234,220,197,.045);--card-2:rgba(234,220,197,.085);--edge:rgba(234,220,197,.16)}[data-theme="light"]{--card:rgba(255,252,245,.7);--card-2:#fffaf0;--edge:rgba(31,42,77,.18)}
 .portrait.has-photo,.portrait{max-width:520px;align-self:center!important}.portrait .frame{position:relative;aspect-ratio:1200/1180!important;overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important}
 .portrait.has-photo::before,.portrait.has-photo::after,.portrait .frame::before,.portrait .frame::after,.portrait .frame-empty{display:none!important}
 .portrait .frame>#gl{visibility:hidden}
@@ -49,3 +49,20 @@
 /* the first card should be on screen as soon as the timeline is */
 .years.wrap{padding-top:34px!important;scroll-margin-top:64px}.years .sec-head{margin-bottom:0!important}.years .sec-head h2{font-size:clamp(34px,4.4vw,60px)!important}.track{margin-top:16px}.track-car{width:clamp(180px,24vw,320px)}.track-years{margin-top:14px}.yp{margin-top:26px}.yp>h3{margin-bottom:16px}
 @media (max-width:1000px){.years.wrap{scroll-margin-top:100px}.track-years button{padding:10px 8px}.yp>h3{font-size:26px}}
+
+/* timeline colours: only the page's own midnight, cream and bronze */
+.track-line{background:var(--edge)!important;height:3px!important}.track-years button{background:transparent;border-color:var(--edge);border-radius:8px}.track-years button[aria-selected="true"]{background:transparent;border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc);color:var(--ink)}.track-years button[aria-selected="true"] b{color:var(--acc-hi)}
+.yp>h3 span{display:none}
+.yc{background:var(--card);border-color:var(--edge);border-radius:8px;padding:20px 24px 22px}.yc.wide{background:var(--card-2);border-color:var(--edge);border-left:3px solid var(--acc)}
+.yc-k,.internship .yc-k,.next .yc-k,[data-theme="light"] .internship .yc-k,[data-theme="light"] .next .yc-k{background:none;border:0;padding:0;border-radius:0;color:var(--acc-hi);font-weight:400;font-size:17px}.yc-k::after{content:",";color:var(--ink-3)}.yc-top{gap:0 .35em;margin-bottom:8px}.yc time{color:var(--ink-2)}
+.yc-n b{color:var(--ink)}.yp ul{gap:14px}
+/* what brings you here: five short cards, side by side */
+.you-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.you-list>li,.you-list>li:last-child{display:flex;flex-direction:column;gap:8px;padding:20px 18px 14px;border:1px solid var(--edge);border-radius:8px;background:var(--card)}
+.you-list h3{font-size:clamp(22px,1.9vw,27px)}.you-list p{font-size:16px;line-height:1.45;padding:0}.you-links,.you-list .you-links{display:grid;padding-top:4px;align-content:start}.you-list .you-links a,.you-list .you-links a:first-child{padding:7px 0;font-size:16px;line-height:1.3}
+@media (max-width:1100px){.you-list{grid-template-columns:repeat(6,minmax(0,1fr))}.you-list>li{grid-column:span 2}.you-list>li:nth-child(n+4){grid-column:span 3}}
+@media (max-width:600px){.you-list{grid-template-columns:1fr 1fr}.you-list>li,.you-list>li:nth-child(n+4){grid-column:auto;padding:16px 14px 10px}.you-list>li:first-child{grid-column:1/-1}}
+/* no long empty stretches, and nothing hidden until later */
+.sec{padding-top:clamp(56px,6.5vw,92px)!important}.sec-head{margin-bottom:28px!important}
+.kicker.board{transform:none!important;opacity:1!important;animation:none!important}#stats b.flaps .flap{transform:none!important;opacity:1!important;animation:none!important}
+.sec-head h2,.metrics .hand,.hand.ink{clip-path:none!important}
+.you .sec-head{grid-template-columns:1fr;gap:12px}.you .sec-head h2{font-size:clamp(32px,4.2vw,58px);max-width:none}
