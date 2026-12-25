@@ -47,7 +47,12 @@
 }
 /* ---------- the timeline: four years, one car ---------- */
 {const track=$('#track'),car=$('#f1'),tabs=[...track.querySelectorAll('[role=tab]')],panels=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls'))),bar=track.querySelector('.track-line i');let cur=-1,drag=null;
- const mid=i=>{const a=track.getBoundingClientRect(),b=tabs[i].getBoundingClientRect();return b.left-a.left+b.width/2},put=x=>{const w=track.clientWidth,c=car.offsetWidth;car.style.transform=`translateX(${clamp(x-c/2,0,w-c)}px)`;bar.style.transform=`scaleX(${x/w})`};
+ const wheels=[...car.querySelectorAll('.wh')],body=car.querySelector('.bd'),trail=car.querySelector('.tr');let x=null,goal=0,raf=0,v=0,then=0,lean=0;
+ const mid=i=>{const a=track.getBoundingClientRect(),b=tabs[i].getBoundingClientRect();return b.left-a.left+b.width/2};
+ // the wheels turn exactly as far as the car has rolled; the nose lifts under power and dips under braking
+ const lay=()=>{const w=track.clientWidth,c=car.offsetWidth,p=clamp(x-c/2,0,w-c);car.style.transform=`translate3d(${p}px,0,0)`;bar.style.transform=`scaleX(${x/w})`;const deg=p/(c*.0576)*57.3;wheels.forEach(e=>e.style.transform=`rotate(${deg}deg)`);body.style.transform=`rotate(${lean}deg)`;trail.style.transform=`scaleX(${clamp(Math.abs(v)/900)})`;trail.classList.toggle('back',v<0)};
+ const roll=n=>{const dt=Math.min(.034,(n-then)/1000);then=n;const a=(goal-x)*70-v*15;v+=a*dt;x+=v*dt;lean+=(clamp(-a/14000,-.7,.7)-lean)*Math.min(1,dt*14);if(Math.abs(goal-x)<.4&&Math.abs(v)<4){x=goal;v=0;lean=0;raf=0;lay();return}lay();raf=requestAnimationFrame(roll)};
+ const put=(p,jump)=>{goal=p;if(x===null||jump||off){x=p;v=0;lean=0;if(raf){cancelAnimationFrame(raf);raf=0}lay();return}if(!raf){then=performance.now();raf=requestAnimationFrame(roll)}};
  // the words change at once; the car catches up by itself
  const pick=(i,move=true)=>{i=clamp(i,0,tabs.length-1);if(move)put(mid(i));if(i===cur)return;cur=i;tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;panels[k].hidden=k!==i})};
  const near=x=>tabs.reduce((b,_,i)=>Math.abs(mid(i)-x)<Math.abs(mid(b)-x)?i:b,0);
@@ -57,6 +62,8 @@
  car.onpointerup=car.onpointercancel=()=>{if(drag===null)return;drag=null;track.classList.remove('held');put(mid(cur))};
  // his own photos, added on the admin page, sit on the card they belong to
  for(const p of((window.PORTFOLIO||{}).gallery||[]).filter(p=>p.stop)){const li=[...document.querySelectorAll('.yc')].find(e=>e.dataset.stop===p.stop);if(li&&!li.querySelector('img')){const im=new Image();im.src=p.src;im.alt=p.alt||p.caption;im.loading='lazy';li.prepend(im)}}
- pick(2);new ResizeObserver(()=>{if(drag===null&&track.clientWidth)put(mid(cur))}).observe(track);
+ pick(2);new ResizeObserver(()=>{if(drag===null&&track.clientWidth&&!raf)put(mid(cur),true)}).observe(track);
+ // the first time the timeline comes on screen, the car drives up to this year
+ if(!off&&'IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();if(cur!==2||drag!==null)return;put(mid(0),true);put(mid(cur))},{threshold:.6});io.observe(track)}
 }
 })();

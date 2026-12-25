@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.min.css?v=smooth1225b" />
-  <link rel="stylesheet" href="css/driver.css?v=bd41a69c52" />
+  <link rel="stylesheet" href="css/driver.css?v=ad36ed3228" />
   <link rel="preload" as="image" href="assets/driver3/rest.webp" fetchpriority="high" />
   <script src="js/boot.js?v=smooth1225"></script>
 </head>
@@ -116,7 +116,7 @@
     <section class="sec years wrap" id="years" data-page="home" aria-label="Timeline">
       <header class="sec-head"><p class="kicker">Timeline</p><h2>The years so far.</h2><p class="sub">Choose a year, or drag the car to it.</p></header>
       <div class="track" id="track">
-        <img class="track-car" id="f1" src="assets/driver3/car.webp" width="1000" height="314" alt="" draggable="false" loading="lazy" decoding="async" />
+        <span class="track-car" id="f1"><i class="tr"></i><img class="bd" src="assets/driver3/car.webp" width="1000" height="314" alt="" draggable="false" loading="lazy" decoding="async" /><img class="wh wa" src="assets/driver3/wheel-a.webp" width="100" height="100" alt="" draggable="false" loading="lazy" /><img class="wh wb" src="assets/driver3/wheel-b.webp" width="100" height="100" alt="" draggable="false" loading="lazy" /></span>
         <div class="track-line" aria-hidden="true"><i></i></div>
         <div class="track-years" role="tablist" aria-label="Years">
           <button role="tab" id="yt2024" aria-controls="yp2024" aria-selected="false"><b>2024</b><span>4 things</span></button>
@@ -168,7 +168,7 @@
         <li><h3>I run a business</h3><p>See if AI assistants can read your website.</p><p class="you-links"><a href="geo-check.html">Check my website</a><a href="geo-check.html?compare=1">Compare competitors</a><a href="ai-index.html">See the India Index</a></p></li>
         <li><h3>I'm a student</h3><p>Free tools for marks and internships.</p><p class="you-links"><a href="students.html#cgpa">CGPA calculator</a><a href="students.html#messages">Internship messages</a><a href="students.html#worth">Is this internship worth it?</a><a href="https://campazz.vercel.app/">Open Campazz</a></p></li>
         <li><h3>I'm researching</h3><p>My paper on AI search, with open test data.</p><p class="you-links"><a href="#research">Read the research</a><a href="geo-tests.html">See the test results</a><a href="press.html">Press kit</a></p></li>
-        <li><h3>Just curious</h3><p>See what AI says about you, or ask me anything.</p><p class="you-links"><a href="about-me.html">Check my own name</a><a href="#about">About me</a><a href="#contact">Ask a question</a></p></li>
+        <li><h3>Just curious</h3><p>See what AI says about you, or ask me anything.</p><p class="you-links"><a href="about-me.html">Check my own name</a><a href="#about">About me</a><a href="#contact">Ask a question</a><a href="#lightsout">Test my reactions</a></p></li>
       </ul>
     </section>
 
@@ -197,6 +197,16 @@
     <section class="sec wrap" id="gallery" hidden data-page="home">
       <header class="sec-head"><p class="kicker">Gallery</p><h2>Moments along the way.</h2></header>
       <ul class="gallery" id="galleryGrid"></ul>
+    </section>
+
+    <section class="sec wrap" id="lightsout" data-page="home" aria-label="Reaction game">
+      <div class="lights" id="lights">
+        <div class="lights-say"><h2>Lights out.</h2><p>Five lights come on, then all go out together. Press the button the moment they do.</p>
+          <p class="lights-act"><button type="button" class="btn" id="go">Start the lights</button><span id="best"></span></p></div>
+        <div class="lights-out" aria-live="polite"><b id="ms"></b><span id="say">How fast would you get off the line?</span></div>
+        <div class="gantry" aria-hidden="true"><i class="pod"></i><i class="pod"></i><i class="pod"></i><i class="pod"></i><i class="pod"></i></div>
+        <div class="grid-line" aria-hidden="true"><img id="dash" src="assets/driver3/car.webp" width="1000" height="314" alt="" draggable="false" loading="lazy" decoding="async" /></div>
+      </div>
     </section>
 
     <section class="sec wrap chapters" id="chapters" data-page="home" aria-label="Explore">
@@ -608,6 +618,8 @@
   <script src="js/icons.js?v=438"></script>
   <script src="js/india.js?v=438"></script>
   <script src="js/app.js?v=quick1225"></script>
-  <script src="js/driver.js?v=e2d44de64e"></script>
+  <script src="js/driver.js?v=536108f727"></script>
+  <script src="js/play.js?v=be8c878adc"></script>
+  <script src="js/guard.js?v=8e00f3457b"></script>
 </body>
 </html>

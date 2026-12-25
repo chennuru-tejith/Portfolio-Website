@@ -18,7 +18,7 @@ for (const k of Object.keys(edits)) D[k] = k === "profile" ? Object.assign({}, D
 const safeJson = JSON.stringify(edits).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver)\.js|css\/(?:admin|tools|driver)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard)\.js|css\/(?:admin|tools|driver)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

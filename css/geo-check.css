@@ -85,3 +85,8 @@ th:last-child, td:last-child { padding-right: 0; }
   .bar, .top, .method, .actions, .step, .link { display: none; } .report { border: 0; padding: 0; } select { appearance: none; border: 0; } .fixes li, .row, .checks details { break-inside: avoid; }
 }
 .rank .me .pass { color: var(--ok); } .rank .me .partial { color: var(--mid); } .rank .me .fail { color: var(--bad); }
+
+/* the page's own right-click menu (js/guard.js) */
+.rc{position:fixed;z-index:400;min-width:210px;padding:6px;background:var(--bg-1,#0a1230);border:1px solid var(--line-3,rgba(234,220,197,.25));border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.45)}.rc button{display:block;width:100%;padding:10px 12px;border:0;border-radius:4px;background:none;color:var(--ink,#eadcc5);font:400 16px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}.rc button:hover,.rc button:focus-visible{background:var(--acc,#b98a52);color:#0a1024;outline:0}
+/* carbon weave behind the page */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(../assets/weave.png) 0 0/12px;opacity:.05}
