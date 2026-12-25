@@ -66,3 +66,4 @@
 .kicker.board{transform:none!important;opacity:1!important;animation:none!important}#stats b.flaps .flap{transform:none!important;opacity:1!important;animation:none!important}
 .sec-head h2,.metrics .hand,.hand.ink{clip-path:none!important}
 .you .sec-head{grid-template-columns:1fr;gap:12px}.you .sec-head h2{font-size:clamp(32px,4.2vw,58px);max-width:none}
+.metrics{margin-top:clamp(56px,5vw,76px)!important}.hand-stats{white-space:nowrap}
