@@ -2,7 +2,7 @@
 // The browser reads the PDF and takes out contact details first. Nothing is stored or logged here.
 // Secrets it needs: CF_ACCOUNT_ID and CF_AI_TOKEN. CF_AI_MODEL is optional.
 const SITE = "https://campazz.vercel.app", OK = [SITE, "https://campazz.com", "https://www.campazz.com"];
-const env = (k) => Deno.env.get(k) || "", BAD = "We couldn't read that one. Fill this in yourself, or try another PDF.";
+const env = (k) => (Deno.env.get(k) || "").trim(), BAD = "We couldn't read that one. Fill this in yourself, or try another PDF.";
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year", "Postgraduate", "PhD", "Graduated", "Staff or faculty"];
 const KINDS = ["work", "study", "exchange", "startup", "exam", "competition", "research", "club", "other"], LASTING = ["work", "startup", "club", "research", "study", "exchange"];
 
@@ -59,8 +59,13 @@ Deno.serve(async (q) => {
   if (q.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
   const ready = !!(env("CF_ACCOUNT_ID") && env("CF_AI_TOKEN")); if (q.method === "GET") return out(200, { on: ready });
   if (q.method !== "POST") return say(405, "Not allowed"); if (!ready) return say(503, "CV reading isn't switched on yet.");
+  const check = q.headers.get("x-check");
   try {
-    const check = q.headers.get("x-check"); if (check && !(await trusted(check))) return say(403, "Not allowed");
+    if (check && !(await trusted(check))) return say(403, "Not allowed");
+    if (check) { // says only what shape the secrets have, never what they are
+      const id = env("CF_ACCOUNT_ID"), key = env("CF_AI_TOKEN"), shape = { id_length: id.length, id_ok: /^[0-9a-f]{32}$/.test(id), token_length: key.length, token_ok: /^[\w-]{30,}$/.test(key), token_looks_like_the_id: /^[0-9a-f]{32}$/.test(key), token_has_space: /\s/.test(key), token_has_odd_letters: /[^\x20-\x7e]/.test(key) };
+      if (!shape.id_ok || !shape.token_ok || shape.token_looks_like_the_id) return out(422, shape);
+    }
     const raw = check ? JSON.stringify({ text: SAMPLE }) : await q.text(); if (raw.length > 60000) return say(413, "That CV is too long. Try one of up to five pages.");
     let text = ""; try { text = JSON.parse(raw).text; } catch {} if (typeof text !== "string" || text.trim().length < 150) return say(400, BAD);
     text = text.slice(0, 14000).replace(/\S+@\S+/g, " "); // the browser has done this already; this is in case it hasn't
@@ -73,5 +78,5 @@ Deno.serve(async (q) => {
     const a = await r.json(), t = String(a?.choices?.[0]?.message?.content || ""), d = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
     const c = clean(d, text, today); if (!c.name && !c.school && !c.skills && !c.items.length) return say(422, BAD);
     return out(200, c);
-  } catch (e) { console.error("read-cv", e && e.name); return say(502, BAD); }
+  } catch (e) { console.error("read-cv", e && e.name); return check ? out(502, { failed: e && e.name }) : say(502, BAD); }
 });
