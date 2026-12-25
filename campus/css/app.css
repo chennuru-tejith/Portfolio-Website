@@ -134,7 +134,8 @@ svg.i.dots { stroke-width: 3.2; } .alert + .alert, .chatrow + .chatrow { margin-
 
 /* sprints */
 .together { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .together b { font: 700 19px/1.2 Bricolage, sans-serif; } .today h3 a { color: inherit; text-decoration: none; } .today h3 a:hover { text-decoration: underline; } .asker .menu summary, .asker .menu > button { color: #fff; }
-.person > div:not([class]) { flex: 1; min-width: 0; }
+@media (min-width: 821px) { .person > div:not([class]) { flex: 1; min-width: 0; } }
+.person:has(> .menu) { flex-wrap: nowrap; } .person:has(> .menu) > div:not(.menu) { flex: 1 1 0; min-width: 0; } .person:has(> .menu) > .menu { flex: none; } .asker .search input { color: var(--ink); } .answer h3 { margin-bottom: 6px; }
 
 /* filling in from a CV */
 .cvspot { display: none; } .cv { margin-top: 24px; padding: 20px 22px; border-radius: var(--r2); background: var(--goldbg); } .cv h3 { margin: 0 0 4px; } .cv .row { margin: 14px 0 0; } .cvsay { margin-top: 12px; font-weight: 600; } .cvsay:empty { display: none; } .cv.bad .cvsay { color: var(--red); } .cv .hint { color: var(--ink2); margin-top: 12px; }
@@ -143,3 +144,10 @@ svg.i.dots { stroke-width: 3.2; } .alert + .alert, .chatrow + .chatrow { margin-
 .found { list-style: none; margin: 14px 0 16px; padding: 0; } .found li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); } .found input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--green); flex: none; } .found label { flex: 1; min-width: 0; margin: 0; font-weight: 400; overflow-wrap: anywhere; } .found label > * { display: block; } .found label > span + span { margin-top: 4px; } .found .fix { color: var(--red); font-weight: 600; font-size: 14px; } .found .text { flex: none; padding-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .lit, .cv.busy .cvsay::before { animation: none; } }
 .cvbox { padding: var(--pad); } .cvbox .cv { margin-top: 0; } .join .cvcard { margin-top: 20px; scroll-margin-top: 16px; } .join .cvcard .idcard { display: block; position: relative; top: 0; }
+
+/* free to talk, saved answers, team rooms, routes, the card to share */
+.talk { border-left: 4px solid var(--gold2); } .talk .person + .person { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .talk > .person > .menu { margin: -6px -10px 0 0; } .answer .body { white-space: pre-wrap; }
+.ideas { margin-top: 8px; } .ideas .hint { margin-top: 2px; } .idea { display: block; width: 100%; margin-top: 8px; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r1); background: var(--soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .idea:hover { border-color: var(--green); }
+.teamav { background: var(--soft); color: var(--green); } .roomname { font-size: 18px; } .sayer { margin: 8px 0 0 4px; } button.bub { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.route { list-style: none; margin: 16px 0 0; padding: 0; } .route li { position: relative; padding: 0 0 18px 30px; } .route li > * { display: block; } .route li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 12px; height: 12px; border: 2px solid var(--edge); border-radius: 50%; background: var(--card); z-index: 1; } .route li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 14px; bottom: -6px; width: 2px; background: var(--line); } .route li.have::before { background: var(--green); border-color: var(--green); } .route li:last-child { padding-bottom: 0; } .route li.end::before { background: var(--gold); border-color: var(--gold2); }
+.sharepic { display: block; width: min(100%, 300px); height: auto; margin: 16px auto 0; border-radius: var(--r2); }
