@@ -64,3 +64,12 @@ Do steps 2 and 3 together: with only one of them, nobody can sign in. Then add C
 5. Have the rules and privacy pages checked, and name a grievance officer.
 6. Move to Supabase Pro before a public launch: the free plan has no backups.
 7. Invite about 30 people first.
+
+## Reading a CV (`cv.sql`, `functions/read-cv`)
+
+The PDF is read in the browser (`campus/js/cv.js`, with pdf.js in `campus/pdf/`), contact details are taken out, and the text goes to Cloudflare Workers AI. The upload box shows only when both secrets exist, so there is nothing to switch on in the code.
+
+1. In Cloudflare: Workers AI > Use REST API > Create a Workers AI API Token. Copy the token and the Account ID.
+2. In Supabase: Edge Functions > Secrets. Add `CF_AI_TOKEN` and `CF_ACCOUNT_ID`.
+
+Stay on the Workers Free plan: it stops at 10,000 neurons a day instead of charging. `cv_turn()` allows 3 CVs a day each and 120 for everyone. If Cloudflare retires the model, set the secret `CF_AI_MODEL` to another one.

@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql", "cv.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -298,3 +298,9 @@ test("a reminder comes once, at your time, only if you're working on something a
   assert.equal((await as(182, "select devices from my_reminder()"))[0].devices, 1); await as(0, "select remind_gone($1,$2)", [await secret(), E1], "service_role"); assert.equal((await as(182, "select devices from my_reminder()"))[0].devices, 0); await set(m); await as(182, "select stop_reminder()"); assert.equal(await count(182, "select 1 from my_reminder()"), 0); assert.deepEqual(await due(), []);
 });
 test("a device belongs to whoever signed in last, and five is the most", async () => { const set = (n, e) => as(n, "select set_reminder(600,'Asia/Kolkata',$1)", [e]); await set(183, E1); await set(186, E1); assert.equal((await as(183, "select devices from my_reminder()"))[0].devices, 0); for (let i = 0; i < 7; i++) await set(186, E1 + i); assert.equal((await as(186, "select devices from my_reminder()"))[0].devices, 5); });
+
+test("reading a CV: three a day each, before or after joining, and never for a stranger or someone suspended", async () => {
+  await db.query("insert into auth.users values ($1,'cv@jgu.edu.in',now()),($2,'cv@gmail.com',now()),($3,'new@jgu.edu.in',null)", [id(401), id(402), id(403)]); const turn = (n, r) => as(n, "select cv_turn()", [], r);
+  for (let i = 0; i < 3; i++) await turn(401); await no(turn(401), /three tries/); await no(turn(402), /Not allowed/); await no(turn(403), /Not allowed/); await no(turn(0, "anon"), /permission/); await no(as(401, "select * from app.cv_reads"), /permission/);
+  await db.query("update app.cv_reads set at = now() - interval '25 hours'"); await turn(401); await db.query("insert into app.cv_reads (member) select $1 from generate_series(1,125)", [id(402)]); await db.query("delete from app.cv_reads where member=$1", [id(401)]); await no(turn(401), /full/); await db.query("delete from app.cv_reads");
+});

@@ -41,6 +41,7 @@
   }
 
   // ---------- session ----------
+  let cvOn; // is CV reading switched on?
   const ASKED = STORE + "-asked";
   let me = null; // { id, mail, access, refresh, until }
   const keep = () => { try { me ? localStorage.setItem(STORE, JSON.stringify(me)) : localStorage.removeItem(STORE); } catch {} };
@@ -93,6 +94,7 @@
     // sprints and the daily reminder
     reportSprint: (n, reason) => rpc("report_sprint", { target: n, reason }), startSprint: (x) => rpc("start_sprint", x), joinSprint: (n) => rpc("join_sprint", { target: n }), hideSprint: (n, hide) => rpc("moderate_sprint", { report_id: n, hide }), pushKey: () => rpc("push_key"), setReminder: (minute, zone, endpoint) => rpc("set_reminder", { minute, zone, endpoint }), stopReminder: () => rpc("stop_reminder"),
     askCompany: (experience, email) => authed("/functions/v1/ask-company", "POST", { experience, email }), question: (link) => call("/rest/v1/rpc/company_question", "POST", { link }), reply: (link, answer) => call("/rest/v1/rpc/company_answer", "POST", { link, answer }),
+    cvOn: () => (cvOn = cvOn || call("/functions/v1/read-cv", "GET").then((d) => !!d.on, () => { cvOn = null; return false; })), readCv: (text) => authed("/functions/v1/read-cv", "POST", { text }),
     review: (x) => db("reviews", "POST", x), unreview: (n) => db("reviews?id=eq." + n, "DELETE"),
     post: (p) => db("posts", "POST", { ...p, closes: p.closes || null }), unpost: (n) => db("posts?id=eq." + n, "DELETE"),
     like: (n, on) => (on ? db("reactions", "POST", { post: n }) : db(`reactions?post=eq.${n}&member=eq.${me.id}`, "DELETE")),

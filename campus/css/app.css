@@ -135,3 +135,11 @@ svg.i.dots { stroke-width: 3.2; } .alert + .alert, .chatrow + .chatrow { margin-
 /* sprints */
 .together { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .together b { font: 700 19px/1.2 Bricolage, sans-serif; } .today h3 a { color: inherit; text-decoration: none; } .today h3 a:hover { text-decoration: underline; } .asker .menu summary, .asker .menu > button { color: #fff; }
 .person > div:not([class]) { flex: 1; min-width: 0; }
+
+/* filling in from a CV */
+.cvspot { display: none; } .cv { margin-top: 24px; padding: 20px 22px; border-radius: var(--r2); background: var(--goldbg); } .cv h3 { margin: 0 0 4px; } .cv .row { margin: 14px 0 0; } .cvsay { margin-top: 12px; font-weight: 600; } .cvsay:empty { display: none; } .cv.bad .cvsay { color: var(--red); } .cv .hint { color: var(--ink2); margin-top: 12px; }
+.cv.busy .cvsay::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; border: 3px solid var(--edge); border-top-color: var(--green); border-radius: 50%; animation: turn .8s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
+.lit { animation: lit 1.4s ease-out; } @keyframes lit { from { background: var(--gold); color: var(--ongold); } }
+.found { list-style: none; margin: 14px 0 16px; padding: 0; } .found li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); } .found input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--green); flex: none; } .found label { flex: 1; min-width: 0; margin: 0; font-weight: 400; overflow-wrap: anywhere; } .found label > * { display: block; } .found label > span + span { margin-top: 4px; } .found .fix { color: var(--red); font-weight: 600; font-size: 14px; } .found .text { flex: none; padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .lit, .cv.busy .cvsay::before { animation: none; } }
+.cvbox { padding: var(--pad); } .cvbox .cv { margin-top: 0; } .join .cvcard { margin-top: 20px; scroll-margin-top: 16px; } .join .cvcard .idcard { display: block; position: relative; top: 0; }
