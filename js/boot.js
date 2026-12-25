@@ -20,3 +20,10 @@
     if (pref === "reduced") d.classList.add("motion-off");
   } catch (e) {}
 })();
+
+// web fonts arrive without holding up the first paint
+(function () {
+  var l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Caveat:wght@500&family=Mrs+Saint+Delafield&display=swap";
+  document.head.appendChild(l);
+})();
