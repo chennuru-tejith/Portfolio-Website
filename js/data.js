@@ -325,10 +325,10 @@ window.PORTFOLIO = {
 
   // Add a scan to any honour with  image: "assets/proofs/your-file.jpg"  and it gets a "View certificate" button on the proof wall
   achievements: [
-    { year: "2026", icon: "medal", text: "Batch Rank 3 and Certificate of Appreciation for Peer Support & Voluntary Contribution, JGU University Day." },
-    { year: "2025", icon: "trophy", text: "Best Leader, Best All-Rounder and Rank 2 in IBM Batch, JGU University Day." },
+    { year: "2026", icon: "medal", folder: true, text: "Batch Rank 3 and Certificate of Appreciation for Peer Support & Voluntary Contribution, JGU University Day." },
+    { year: "2025", icon: "trophy", folder: true, text: "Best Leader, Best All-Rounder and Rank 2 in IBM Batch, JGU University Day." },
     { year: "2025", icon: "star", text: "Certificate of Appreciation for volunteer leadership, JGU Alumni Day." },
-    { year: "2024", icon: "scroll", text: "Letter of Appreciation for Exemplary Academic Performance." },
+    { year: "2024", icon: "scroll", image: "assets/awards/letter-2024.webp", text: "Letter of Appreciation for Exemplary Academic Performance." },
     { year: "2024", icon: "pillar", text: "Letter of Appreciation for the inauguration of India's First Constitution Museum & the National Convention on the Constitution of India." },
   ],
 
@@ -336,7 +336,7 @@ window.PORTFOLIO = {
   // { src: "assets/gallery/convocation.webp", caption: "JGU University Day, 2025" }
   gallery: [],
 
-  certifications: [{ name: "Excel Skills for Business: Intermediate I", issuer: "Coursera · Macquarie University", verify: "https://www.linkedin.com/in/chennuru-tejith/details/certifications/" }],
+  certifications: [{ name: "Excel Skills for Business: Intermediate I", issuer: "Coursera · Macquarie University", verify: "https://coursera.org/verify/4L9P238EV8S3" }],
 
   // ---------- How I Work: each principle is backed by real evidence ----------
   principles: [

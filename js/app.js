@@ -169,9 +169,9 @@
     }).join("");
 
     renderWriting(); renderRefs();
-    $("#honourList").innerHTML = D.achievements.map((a, i) => `<li class="honour proof rv ft" data-tags="${esc((a.tags || (D.achievementTags || [])[i] || []).join(" "))}">
+    $("#honourList").innerHTML = D.achievements.map((a, i) => a.folder ? "" : `<li class="honour proof rv ft" data-tags="${esc((a.tags || (D.achievementTags || [])[i] || []).join(" "))}">
       <span class="proof-top"><b>${esc(a.year)}</b><span class="proof-ic" aria-hidden="true">${I(a.icon || "medal", 18)}</span></span><p>${esc(a.text)}</p>
-      ${a.image ? `<button class="proof-view" data-proof="${i}">View certificate <span aria-hidden="true">↗</span></button>` : `<span class="proof-req">Original on request</span>`}</li>`).join("");
+      ${a.image ? `<button class="proof-view" data-proof="${i}">View ${/letter/i.test(a.text) ? "letter" : "certificate"} <span aria-hidden="true">↗</span></button>` : `<span class="proof-req">Original on request</span>`}</li>`).join("");
     const g = D.gallery || [];
     $("#gallery").hidden = !g.length;
     $("#galleryGrid").innerHTML = g.map((p, i) => `<li><button class="gal-item" data-photo="${i}"><img src="${esc(p.src)}" alt="${esc(p.alt || p.caption)}" loading="lazy" decoding="async" /><span>${esc(p.caption)}</span></button></li>`).join("");
