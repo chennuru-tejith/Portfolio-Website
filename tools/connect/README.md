@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql`, `drop-cron.sql` and `law.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql`, `drop-cron.sql`, `law.sql` and `india.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -61,6 +61,10 @@ Checked on 27 December 2026 against the texts on meity.gov.in and cert-in.org.in
 - **A reminder to members every 3 months** (3(1)(c)): `reminder()` in `care.js`.
 - **Keep what was removed, and sign-up details of people who leave, for 180 days** (3(1)(g), (h)): the report keeps the words for a year, `app.left_us` keeps the details.
 - **Security logs for 180 days, stored in India** (CERT-In 2022): `app.events`, in the Mumbai database.
+- **The rules and the notice in an Indian language** (IT Rules 3(1)(a), DPDP Act section 5): `languages.html`, in Hindi and Telugu. Have someone who reads each well check it.
+- **Sexual offences against children have to be reported** (POCSO Act): cybercrime.gov.in, the police on 112, or Childline on 1098. The moderator page says so next to such a complaint.
+- **Only universities in India can join** for now (`app.open_to`), so other countries' laws matter less.
+- **A written order to remove something** has to be followed within 3 hours, and one for information within 72 hours. Ask a lawyer at once, and keep the order.
 - **A clear notice before consent, a copy, correction, deletion** (DPDP Rules, main duties from 13 May 2027): `notice()` in `care.js`, `app.agreed`, `my_data()`, `delete_me()`. When the terms or privacy page change in a way that matters, change `TERMS` in `care.js` and `WHEN` in `make-pages.py`, and everyone is asked again.
 - Still to settle with a lawyer: whether the DPDP rule on keeping logs for a year applies here, and what is needed if students outside India join (the UK's Online Safety Act asks for a written risk assessment, for one).
 

@@ -165,4 +165,4 @@ svg.i.dots { stroke-width: 3.2; } .alert + .alert, .chatrow + .chatrow { margin-
 /* agreeing, complaints */
 .notice { margin: 28px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--card); } .notice ul { margin: 10px 0 12px; padding-left: 20px; } .notice li { margin: 7px 0; color: var(--ink2); } .notice b { color: var(--ink); } .notice .small { color: var(--ink2); }
 details.card > summary { font-weight: 650; cursor: pointer; } details.card .card { margin: 14px 0 0; }
-.page form { margin: 18px 0; padding: 4px 20px 20px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--card); } .page form button { margin-top: 18px; } .page form .trap { position: absolute; left: -9999px; } .page form h2 { margin-top: 18px; }
+.page form { margin: 18px 0; padding: 4px 20px 20px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--card); } .page form button { margin-top: 18px; } .page form .trap { position: absolute; left: -9999px; } .page form h2 { margin-top: 18px; } .page h3 { margin: 22px 0 6px; } [lang="te"], [lang="hi"] { line-height: 1.7; }

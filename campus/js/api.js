@@ -2,8 +2,10 @@
 // What each person can read or change is decided by the rules in tools/connect/the .sql files, not here.
 (function () {
   const BASE = "https://ykvkrnykllnjumqtkksq.supabase.co", KEY = "sb_publishable_snjdqwSbLcRcaTs2j-5xkQ_FsM0bqhV", STORE = "campazz-session";
+  // The countries that can join. The database decides (app.open_to in tools/connect/india.sql); this only gives a helpful answer sooner. Empty means every country on the list.
+  const OPEN = ["India"];
   // Which university an address belongs to. The database checks this again with its own copy of the list.
-  let list; const load = () => (list = list || fetch("/data/universities.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const m = new Map(); for (const unis of Object.values(d)) for (const [name, domains] of Object.entries(unis)) for (const x of domains.split(" ")) m.set(x, name); return m; }).catch(() => { list = null; throw new Error("The university list didn't load. Check your connection and try again."); }));
+  let list; const load = () => (list = list || fetch("/data/universities.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const m = new Map(); for (const [land, unis] of Object.entries(d)) for (const [name, domains] of Object.entries(unis)) for (const x of domains.split(" ")) m.set(x, OPEN.length && !OPEN.includes(land) ? { closed: name } : name); return m; }).catch(() => { list = null; throw new Error("The university list didn't load. Check your connection and try again."); }));
   async function university(mail) { const m = await load(); for (let d = mail.split("@")[1] || ""; d.includes("."); d = d.slice(d.indexOf(".") + 1)) if (m.has(d)) return m.get(d); return null; }
   // The "are you human?" check (Cloudflare Turnstile). Empty means off. To turn it on, paste the public site key here
   // AND put the secret key in Supabase > Authentication > Attack Protection. Both, or nobody can sign in.

@@ -18,7 +18,7 @@ async def main():
           except urllib.error.HTTPError as e: return e.code,e.read(),"application/json"
         s,d,t=await asyncio.to_thread(go); await route.fulfill(status=s,body=d,headers={**H,"content-type":t or "application/json"})
       await c.route("https://*.supabase.co/**",fwd)
-      async def on(route): t=open(os.path.join(os.path.dirname(__file__),"../../campus/js/api.js"),encoding="utf-8").read(); assert "COMPANY = false" in t or "COMPANY = true" in t; await route.fulfill(body=t.replace("COMPANY = false","COMPANY = true"),content_type="text/javascript")
+      async def on(route): t=open(os.path.join(os.path.dirname(__file__),"../../campus/js/api.js"),encoding="utf-8").read(); assert "COMPANY = false" in t or "COMPANY = true" in t; await route.fulfill(body=t.replace("COMPANY = false","COMPANY = true").replace('OPEN = ["India"]',"OPEN = []" if not os.environ.get("INDIA") else 'OPEN = ["India"]'),content_type="text/javascript")
       await c.grant_permissions(["notifications"],origin=U.rstrip("/")); await c.add_init_script("""if(window.PushManager){PushManager.prototype.getSubscription=async()=>window.__sub||null;PushManager.prototype.subscribe=async(o)=>{window.__key=o.applicationServerKey.length;return window.__sub={endpoint:'https://fcm.googleapis.com/fcm/send/test',options:o,toJSON(){return {endpoint:this.endpoint,keys:{p256dh:'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',auth:'tBHItJI5svbpez7KI4CCXg'}}},unsubscribe:async()=>{window.__sub=null;}}};}"""); await c.route("**/js/api.js",on); pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m:errs.append(m.text) if m.type=="error" and "status of 40" not in m.text and "status of 502" not in m.text else None); await pg.goto(U); return pg
     async def until(pg,e,ms=14000):
       for _ in range(ms//150):
@@ -216,8 +216,8 @@ async def main():
     J=await person(390,844); await arrive(J,"jo@jgu.edu.in"); await J.evaluate("document.querySelector('.notice').scrollIntoView()"); await shot(J,"law-notice")
     for w,h in ((390,844),(1280,900)):
       Z=await person(w,h); await Z.goto(U); await shot(Z,f"front-{w}")
-      for n in ("about","help","contact","terms","rules","privacy","safety","security","delete","new","access","404"):
-        await Z.goto(U+n+".html"); assert await Z.locator("h1").count()==1 and await Z.locator(".frontfoot nav a").count()==11,n; await Z.wait_for_timeout(150); await shot(Z,f"page-{n}-{w}")
+      for n in ("about","help","contact","terms","rules","privacy","safety","security","delete","languages","new","access","404"):
+        await Z.goto(U+n+".html"); assert await Z.locator("h1").count()==1 and await Z.locator(".frontfoot nav a").count()==12,n; await Z.wait_for_timeout(150); await shot(Z,f"page-{n}-{w}")
         for u in await Z.evaluate("[...document.querySelectorAll('a[href^=\"/\"]')].map(a=>a.href)"): assert urllib.request.urlopen(u).status==200,u
     print("app ok",errs); await b.close()
 asyncio.run(main())
