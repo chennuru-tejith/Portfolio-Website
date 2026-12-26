@@ -4,11 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Contact and complaints: Campazz</title>
-<meta name="description" content="How to reach the person who runs Campazz, and how quickly you will hear back." />
+<meta name="description" content="How to complain or ask something, who answers, and how quickly." />
 <meta name="theme-color" content="#0b5d4b" />
 <link rel="canonical" href="https://campazz.vercel.app/contact.html" />
 <meta property="og:title" content="Contact and complaints: Campazz" />
-<meta property="og:description" content="How to reach the person who runs Campazz, and how quickly you will hear back." />
+<meta property="og:description" content="How to complain or ask something, who answers, and how quickly." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://campazz.vercel.app/contact.html" />
 <meta property="og:site_name" content="Campazz" />
@@ -29,15 +29,29 @@
 <main>
 <h1>Contact and complaints</h1>
 
-<h2>Write to us</h2><p><a class="btn" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#contact">Contact Tejith</a></p><p>That opens his own site, where you can write an email or copy his address. Put "Campazz" in the subject. You don't need an account.</p>
-<h2>Complaints</h2><p><b>Grievance officer:</b> Chennuru Tejith, India. Use the button above.</p><ul><li>You'll hear that it arrived <b>within 24 hours</b>.</li><li>You'll get an answer <b>within 7 days</b>.</li><li>If you ask us to take something down because it breaks the rules or the law, we decide <b>within 36 hours</b>.</li></ul>
-<p>Say what it is, where you saw it (a link or a screenshot helps) and why it's wrong. If a picture shows you in a private or sexual way, or someone is pretending to be you, say so first. Those go ahead of everything else.</p>
+<p>You don't need an account to write to us.</p>
+<form id="complain"><h2>Send a complaint or a question</h2>
+<div class="field"><label for="kind">What is it about?</label><select id="kind" name="kind" required><option value="">Choose</option><option value="private">A private or sexual picture of me</option><option value="child">A child's safety</option><option value="person">Someone is pretending to be me</option><option value="content">Something breaks the rules or the law</option><option value="mine">Someone used my work without asking</option><option value="data">My personal data</option><option value="security">A security problem</option><option value="other">Something else, or a question</option></select></div>
+<div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" /></div>
+<div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="180" /><p class="hint">Only so we can answer you.</p></div>
+<div class="field"><label for="place">Where is it? (if you know)</label><input id="place" name="place" maxlength="300" placeholder="A link, or the name on the profile" /></div>
+<div class="field"><label for="words">What happened?</label><textarea id="words" name="words" required minlength="10" maxlength="3000" rows="5"></textarea><p class="hint">Say what's wrong and what you'd like us to do. Don't include passwords or bank details.</p></div>
+<div class="trap" aria-hidden="true"><label for="trap">Leave this empty</label><input id="trap" name="trap" tabindex="-1" autocomplete="off" /></div>
+<button class="btn" type="submit">Send</button><p class="note field" role="status"></p></form>
+<noscript><p>This form needs JavaScript. Without it, use the link below.</p></noscript>
+<h2>Who answers, and when</h2><p><b>Grievance officer:</b> <a href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#contact">Chennuru Tejith</a>, India. He also answers questions about your personal data. The link opens his own site, where you can copy his email address.</p><ul><li>You get a number straight away, so you know it arrived.</li><li>You'll get an answer <b>within 7 days</b>.</li><li>If you ask us to take something down because it breaks the rules or the law, we decide <b>within 36 hours</b>.</li><li>A private or sexual picture of you, a child's safety, or someone pretending to be you goes <b>ahead of everything else</b>.</li></ul>
+<form id="status"><h2>Look up a complaint</h2>
+<div class="field"><label for="ticket">Your number</label><input id="ticket" name="ticket" required maxlength="20" placeholder="CZ-1001" autocomplete="off" /></div>
+<div class="field"><label for="sEmail">The email address you used</label><input id="sEmail" name="email" type="email" required maxlength="180" autocomplete="email" /></div>
+<button class="btn alt" type="submit">Look it up</button><p class="note field" role="status"></p></form>
 <h2>In the app</h2><p>The fastest way to report a member is the Report button next to what they wrote. See <a href="/safety.html">keeping people safe</a>.</p>
 <h2>If you're not happy with the answer</h2><p>In India you can appeal to the government's <a href="https://gac.gov.in" rel="noopener">Grievance Appellate Committee</a> within 30 days. For your personal details, the <a href="/privacy.html">privacy page</a> says who to go to.</p>
+<h2>Police, courts and government agencies</h2><p>Send a written order to the grievance officer above. Say which law it's under, what you need and why.</p>
 <h2>In danger?</h2><p>Don't wait for us. Call 112 in India, or your local emergency number.</p>
-<h2>Other things to write about</h2><ul><li><b>Your university isn't on the list.</b> Send its name and website.</li><li><b>A security problem.</b> See the <a href="/security.html">security page</a>.</li><li><b>Someone used your work without asking.</b> Send a link to yours and to theirs.</li></ul>
 </main>
-<footer class="frontfoot"><nav aria-label="About Campazz"><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/contact.html">Contact and complaints</a><a href="/terms.html">Terms</a><a href="/rules.html">Rules</a><a href="/privacy.html">Privacy</a><a href="/safety.html">Safety</a><a href="/security.html">Security</a><a href="/delete.html">Delete your account</a></nav><p>Made by a student, <a href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/">Chennuru Tejith</a>. Not run or endorsed by any university.</p></footer>
+<footer class="frontfoot"><nav aria-label="About Campazz"><a href="/about.html">About</a><a href="/help.html">Help</a><a href="/contact.html">Contact and complaints</a><a href="/new.html">What's new</a><a href="/terms.html">Terms</a><a href="/rules.html">Rules</a><a href="/privacy.html">Privacy</a><a href="/safety.html">Safety</a><a href="/security.html">Security</a><a href="/access.html">Accessibility</a><a href="/delete.html">Delete your account</a></nav><p>Made by a student, <a href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/">Chennuru Tejith</a>. Not run or endorsed by any university.</p></footer>
 </div>
+<script src="/js/api.js"></script>
+<script src="/js/contact.js"></script>
 </body>
 </html>

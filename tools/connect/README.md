@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql` and `drop-cron.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql`, `drop-cron.sql` and `law.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -34,7 +34,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 
 ## Sprints and the daily reminder
 - A sprint (`sprints`) is a group working on the same thing from the same day. Being in one is a journey with `sprint` set, so daily lines, "Well done" and reports work as usual. Lines count only on the sprint's own days. Joining closes three days after the start.
-- The reminder: every 15 minutes `remind-cron.sql` looks for people who are due (`app.due()`) and, only if there are any, calls the `remind` function. It sends a push with no words in it; the words are in `campus/sw.js`. It goes quiet after a week without a line.
+- The reminder: every 5 minutes `remind-cron.sql` looks for people who are due (`app.due()`) and, only if there are any, calls the `remind` function. It sends a push with no words in it; the words are in `campus/sw.js`. It goes quiet after a week without a line.
 - The push keys are made by the function on its first run and kept in `app.push`. Don't delete that row, or every device has to turn reminders on again. Moving the site to a new address also means turning them on again.
 
 ## Circles, teams and Today
@@ -54,6 +54,26 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `app.tidy()` runs every night and does what the "How long it stays" table on the privacy page promises.
 - `make-pages.py` writes every page except the app, plus `vercel.json` and the sitemap. Change the words there, not in the HTML, and change the date (`WHEN`) with the terms or privacy page. `security.txt` expires in December 2027.
 - The contact page names Tejith as grievance officer, with a reply in 24 hours and an answer in 7 days (India's IT Rules, as changed in February 2026).
+
+## What India's rules ask for, and where it is
+Checked on 27 December 2026 against the texts on meity.gov.in and cert-in.org.in. Not checked by a lawyer.
+- **Rules, privacy page and terms on the site; a named grievance officer; a complaint form with deadlines** (IT Rules 3(1)(a), 3(2)): `make-pages.py`, `complain()` in `law.sql`. Legal deadlines: 2 hours for a private or sexual picture or an impersonation, 36 hours to remove other content that breaks the rules, 7 days for the rest. A written court or government order to remove something: 3 hours.
+- **A reminder to members every 3 months** (3(1)(c)): `reminder()` in `care.js`.
+- **Keep what was removed, and sign-up details of people who leave, for 180 days** (3(1)(g), (h)): the report keeps the words for a year, `app.left_us` keeps the details.
+- **Security logs for 180 days, stored in India** (CERT-In 2022): `app.events`, in the Mumbai database.
+- **A clear notice before consent, a copy, correction, deletion** (DPDP Rules, main duties from 13 May 2027): `notice()` in `care.js`, `app.agreed`, `my_data()`, `delete_me()`. When the terms or privacy page change in a way that matters, change `TERMS` in `care.js` and `WHEN` in `make-pages.py`, and everyone is asked again.
+- Still to settle with a lawyer: whether the DPDP rule on keeping logs for a year applies here, and what is needed if students outside India join (the UK's Online Safety Act asks for a written risk assessment, for one).
+
+## If something leaks or someone breaks in
+1. Write down the time you noticed. The clock starts now.
+2. Stop it: change the Supabase, Vercel, GitHub, Google and Cloudflare passwords, rotate the keys in Supabase, and take the site down if you have to.
+3. **Within 6 hours:** report it to CERT-In, incident@cert-in.org.in or 1800-11-4949.
+4. **Without delay:** tell the members affected what happened, what it means for them, what you've done, what they should do, and who to ask.
+5. From 13 May 2027, also tell the Data Protection Board at once, with details within 72 hours.
+6. Don't delete logs. `app.events` and Supabase's own logs show what happened.
+
+## Phone alerts
+- A trigger puts a word such as `drop` in `app.outbox` for people who turned alerts on. The `remind` function encrypts it for their browser, and `campus/sw.js` turns it into a sentence. Never put a name or a message in it.
 
 ## Tests
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
