@@ -8,7 +8,7 @@ create table auth.users (id uuid primary key, email text, email_confirmed_at tim
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql", "cv.sql", "talks.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql", "cv.sql", "talks.sql", "drop.sql", "care.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const as = (n, sql, args = [], role = "authenticated") => db.transaction(async (t) => { await t.query("select set_config('test.me', $1, true)", [n ? id(n) : ""]); await t.exec(`set local role ${role}`); return (await t.query(sql, args)).rows; });
@@ -345,3 +345,46 @@ test("reports on the new things: three hide it, a moderator decides, and AI word
   await as(541, "select report_ai('Some odd words','Rude')"); const z = await last("reports"); await as(544, "select moderate_item($1,false)", [z]); await as(541, "insert into posts (kind,title,body) values ('setback','I did not get in','Here is what I would change')");
 });
 test("ten suggested questions a day", async () => { for (let k = 0; k < 10; k++) await as(541, "select ask_turn()"); await no(as(541, "select ask_turn()"), /ten for today/); await no(as(0, "select ask_turn()", [], "anon"), /permission/); });
+// ---------- the Friday Drop ----------
+const goal = (n, t) => as(n, "update profiles set goals=$1 where id=$2", [t, id(n)]), did = (n, org, role, kind = "work") => as(n, "insert into experiences (org,role,kind) values ($1,$2,$3)", [org, role, kind]), mineDrops = (n) => as(n, "select * from my_drops()"), H = "Which part surprised you most?";
+let week = 0; const drop = async () => { await db.query("update drops set until = now() - interval '1 hour'"); return (await db.query("select app.run_drop($1::date) n", [`2027-01-${String(++week).padStart(2, "0")}`])).rows[0].n; };
+const say = (n, d, yes, hello = "") => as(n, "select answer_drop($1,$2,$3) met", [d, yes, hello]).then((r) => r[0].met);
+test("the Drop gives a student someone who has done it, up to the number that person chose", async () => {
+  for (const n of [601, 602, 603, 604]) await joined(n); await no(as(601, "select join_drop(0)"), /want to do first/); await no(as(602, "select join_drop(2)"), /you've done first/); await no(as(20, "select join_drop(0)"), /Not allowed/); await no(as(0, "select join_drop(0)", [], "anon"), /permission/);
+  for (const n of [601, 603, 604]) { await goal(n, "Study volcanology in Iceland"); await as(n, "select join_drop(0)"); } await did(602, "University of Iceland", "Volcanology master's", "study"); await as(602, "select join_drop(1)"); await no(as(602, "select join_drop(4)"));
+  assert.equal(await drop(), 2, "one with the person who did it, and the two left over together"); const g = await mineDrops(602); assert.equal(g.length, 1); assert.equal(g[0].guiding, true); const seeker = g[0].other, s = await mineDrops(Number(seeker.slice(-4))); assert.equal(s[0].other, id(602)); assert.equal(s[0].guiding, false); assert.ok(s[0].experience);
+  const left = [601, 603, 604].filter((n) => id(n) !== seeker); for (const n of left) { const l = await mineDrops(n); assert.equal(l.length, 1); assert.equal(l[0].peer, true); } assert.equal((await as(602, "select * from drop_state()"))[0].people, 4); assert.equal((await as(601, "select * from notices where kind='drop'")).length, 1);
+  await no(as(601, "select * from drops"), /permission/); await no(as(601, "select * from drop_members"), /permission/); await no(as(601, "select app.run_drop()"), /permission/);
+});
+test("a yes stays private until both say yes, then a chat opens", async () => {
+  const g = (await mineDrops(602))[0], s = Number(g.other.slice(-4)), out = [601, 603, 604].find((n) => n !== s); await no(say(out, g.id, true, H), /Not allowed/); await no(say(s, g.id, true, "Hi"), /one real question/);
+  assert.equal(await say(s, g.id, true, H), false); const seen = (await mineDrops(602))[0]; assert.equal(seen.said, null); assert.equal(seen.met, false); assert.ok(!JSON.stringify(seen).includes("surprised")); assert.ok(!Object.keys(seen).some((k) => /yes|hello/.test(k))); await no(say(s, g.id, false), /already answered/);
+  assert.equal(await say(602, g.id, true, "Happy to help."), true); const r = (await as(602, "select * from requests where sender=$1", [id(s)]))[0]; assert.equal(r.status, "accepted"); assert.equal(r.note, H); assert.equal((await as(s, "select body from messages where request=$1", [r.id]))[0].body, "Happy to help."); assert.equal((await as(s, "select 1 from notices where kind='met'")).length, 1); assert.equal((await as(602, "select 1 from notices where kind='ask'")).length, 0); assert.equal((await mineDrops(s))[0].met, true);
+});
+test("a no is never shown, and a closed Drop can't be answered", async () => {
+  const s = (await mineDrops(602))[0].other, l = [601, 603, 604].filter((n) => id(n) !== s), d = (await mineDrops(l[0]))[0]; assert.equal(await say(l[0], d.id, false), false); const x = (await mineDrops(l[1]))[0]; assert.equal(x.met, false); assert.equal(x.said, null); await db.query("update drops set until = now() - interval '1 hour' where id=$1", [d.id]); await no(say(l[1], d.id, true, H), /closed/);
+});
+test("nobody gets the same person twice, someone they blocked, someone from another campus who is private, or someone they already know", async () => {
+  await as(602, "select join_drop(3)"); const was = (await mineDrops(602))[0].other; const n = await drop(); assert.ok(n >= 1); const l = (await mineDrops(602)).filter((x) => new Date(x.until) > new Date()); assert.ok(!l.some((x) => x.other === was));
+  await joined(611); await joined(612); await joined(613, "ox.ac.uk", "campus"); await joined(614); for (const k of [611]) { await goal(k, "Breed alpacas commercially"); await as(k, "select join_drop(0)"); } for (const k of [612, 613, 614]) { await did(k, "Alpaca Farm", "Breeder"); await as(k, "select join_drop(3)"); }
+  await as(612, "insert into blocks (blocked) values ($1)", [id(611)]); await ask(611, 614); await drop(); assert.equal((await mineDrops(611)).length, 0); await as(612, "delete from blocks"); await drop(); assert.equal((await mineDrops(611))[0].other, id(612)); await as(612, "insert into blocks (blocked) values ($1)", [id(611)]); assert.equal((await mineDrops(611)).length, 0);
+});
+test("one shared word out of many isn't a match", async () => { await joined(621); await joined(622); await goal(621, "Restore antique grandfather clocks professionally near Jaipur"); await did(622, "Jaipur Zoo", "Keeper"); await as(621, "select join_drop(0)"); await as(622, "select join_drop(1)"); await drop(); assert.equal((await mineDrops(621)).length, 0); });
+test("two unanswered Drops in a row pause you, and leaving stops it", async () => {
+  await joined(631); for (const n of [632, 633, 634]) { await joined(n); await did(n, "Kitesurf Club", "Instructor", "club"); await as(n, "select join_drop(1)"); } await goal(631, "Teach kitesurf"); await as(631, "select join_drop(0)"); await drop(); await drop(); assert.equal((await mineDrops(631)).length, 2); await drop(); assert.equal((await as(631, "select * from drop_state()"))[0].paused, true); assert.equal((await mineDrops(631)).length, 2);
+  await as(631, "select join_drop(0)"); assert.equal((await as(631, "select * from drop_state()"))[0].paused, false); await as(631, "select leave_drop()"); await drop(); assert.equal((await mineDrops(631)).length, 2); assert.equal((await as(631, "select * from drop_state()"))[0].joined, false);
+});
+test("the words in the database match the words in the app", async () => {
+  const src = fs.readFileSync(new URL("../../campus/js/app.js", import.meta.url), "utf8"), skip = /const SKIP = new Set\("([^"]+)"/.exec(src)[1].split(" ").filter((w) => !w.includes("'")).sort(), sql = /string_to_array\('([^']+)', ' '\)/.exec(fs.readFileSync(new URL("./drop.sql", import.meta.url), "utf8"))[1].split(" ").sort(); assert.deepEqual(sql, skip);
+  const words = async (t) => (await db.query("select app.words($1) w", [t])).rows[0].w.sort(); assert.deepEqual(await words("Do a master's in Finance, then internships!"), ["financ", "intern", "master", "then"].sort());
+});
+// ---------- looking after people's data ----------
+test("a copy of your data holds yours, and nobody else's answers", async () => {
+  const s = Number((await mineDrops(602)).find((x) => x.met).other.slice(-4)), d = (await as(602, "select my_data() d"))[0].d, t = JSON.stringify(d); assert.equal(d.profile[0].name, "Person 602"); assert.equal(d.email, "p602@jgu.edu.in"); assert.equal(d.messages_you_sent[0].body, "Happy to help."); assert.ok(!t.includes("surprised"), "the other person's words"); assert.ok(!t.includes("closed_by")); assert.ok(JSON.stringify((await as(s, "select my_data() d"))[0].d).includes("surprised"));
+  await no(as(20, "select my_data()"), /Not allowed/); await no(as(0, "select my_data()", [], "anon"), /permission/);
+});
+test("a closed report says who decided, and old things are tidied away", async () => {
+  await as(601, "select report('profile',$1,'Not a real person')", [id(604)]); const r = await last("reports"); await as(9, "select moderate($1,'dismiss')", [r]); const x = (await db.query("select closed_by, closed_at from reports where id=$1", [r])).rows[0]; assert.equal(x.closed_by, id(9)); assert.ok(x.closed_at);
+  await db.query("update reports set closed_at = now() - interval '2 years' where id=$1", [r]); await db.query("update notices set created_at = now() - interval '1 year' where member=$1", [id(604)]); const open = (await db.query("select count(*)::int n from reports where status='open'")).rows[0].n; await db.query("select app.tidy()");
+  assert.equal((await db.query("select 1 from reports where id=$1", [r])).rows.length, 0); assert.equal((await db.query("select count(*)::int n from reports where status='open'")).rows[0].n, open); assert.equal((await db.query("select 1 from notices where member=$1", [id(604)])).rows.length, 0); await no(as(601, "select app.tidy()"), /permission/);
+});

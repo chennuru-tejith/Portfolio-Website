@@ -1,0 +1,5 @@
+Contact: https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#contact
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://campazz.vercel.app/.well-known/security.txt
+Policy: https://campazz.vercel.app/security.html

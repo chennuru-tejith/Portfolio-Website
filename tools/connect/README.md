@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. All seven, and `remind-cron.sql`, are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql` and `drop-cron.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
@@ -42,6 +42,18 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - "Find a team" is the `project` kind of post, with who is needed and how many spots. `joins` holds the requests. Saying yes (`answer_join`) also opens a one-to-one chat.
 - Today: `journeys` is what someone is working on (one per circle), `days` is one line a day, `cheers` is "Well done". Missing a day never resets anything.
 - Only moderators open or close circles, from the Circles page.
+
+## The Friday Drop
+- Every Friday at 14:30 UTC (8 pm in India) `drop-cron.sql` runs `app.run_drop()`: it gives each person in `drop_members` one person who has done what they want to do, or else someone who wants the same thing. `seats` is how many students a week someone is willing to be given to.
+- Matching is by shared words, like `words` and `done` in `app.js`. The list of skipped words is in both `app.js` and `drop.sql`; a test fails if they differ.
+- `my_drops()` never says what the other person answered unless both said yes. Keep it that way.
+- Two people never get each other twice. Two unanswered Drops in a row pause someone.
+
+## People's data
+- `my_data()` is the copy people download in Settings. If a new table keeps something about people, add it there, to the privacy page, and to `app.tidy()` if it should go after a while.
+- `app.tidy()` runs every night and does what the "How long it stays" table on the privacy page promises.
+- `make-pages.py` writes every page except the app, plus `vercel.json` and the sitemap. Change the words there, not in the HTML, and change the date (`WHEN`) with the terms or privacy page. `security.txt` expires in December 2027.
+- The contact page names Tejith as grievance officer, with a reply in 24 hours and an answer in 7 days (India's IT Rules, as changed in February 2026).
 
 ## Tests
 `test-schema.mjs` tries to break the database rules. For the browser tests, start `serve.mjs` and `fake-server.mjs`, then run `test-app.py` (three people use everything) and `test-human.py`. Restart `fake-server.mjs` before each run. `storage-stub.sql` is only for tests. `make-universities.py` builds the list of university addresses.
