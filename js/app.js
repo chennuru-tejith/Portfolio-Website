@@ -1310,6 +1310,7 @@
     if (e.target.closest("[data-close-share]")) closeShare();
     if (e.target.closest("[data-cite]")) openCite();
     const pf = e.target.closest("[data-proof]"); if (pf) openProof(+pf.dataset.proof);
+    const sh = e.target.closest("[data-shot]"); if (sh) { $("#lbImg").src = sh.dataset.shot; $("#lbImg").alt = sh.querySelector("img").alt; $("#lbCap").textContent = sh.dataset.cap; $("#lightbox").hidden = false; $("#lightbox .share-x").focus(); }
     const ph = e.target.closest("[data-photo]"); if (ph) openPhoto(+ph.dataset.photo);
     if (e.target.closest("[data-close-lb]")) $("#lightbox").hidden = true;
     if (e.target.closest("[data-close-cite]")) $("#cite").hidden = true;
