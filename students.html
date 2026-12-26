@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="theme-color" content="#03071e" />
-<title>Student tools: CGPA, internship calculator, messages and tracker</title>
-<meta name="description" content="Free tools for students: a CGPA calculator, an internship calculator that compares two offers, message drafts, an application tracker and AI source checks." />
+<title>Student tools: internship messages, application tracker and AI source checks</title>
+<meta name="description" content="Free tools for students: internship message drafts, an application tracker, and five checks for the sources an AI gives you." />
 <meta name="author" content="Chennuru Tejith" />
 <link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html" />
-<meta property="og:title" content="Student tools: CGPA, internship calculator, messages and tracker" />
-<meta property="og:description" content="Free tools for students: a CGPA calculator, an internship calculator that compares two offers, message drafts, an application tracker and AI source checks." />
+<meta property="og:title" content="Student tools: internship messages, application tracker and AI source checks" />
+<meta property="og:description" content="Free tools for students: internship message drafts, an application tracker, and five checks for the sources an AI gives you." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html" />
 <meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
@@ -19,22 +19,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
 <script src="js/boot.js?v=438"></script>
 <link rel="stylesheet" href="css/geo-check.css?v=7" />
-<link rel="stylesheet" href="css/tools.css?v=4a878eedda" />
+<link rel="stylesheet" href="css/tools.css?v=2d219e6b76" />
 </head>
 <body>
 <header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="tools.html">Free tools</a><a href="./#contact">Contact</a></nav></header>
 <main>
-<section class="top"><h1>For students</h1><p class="lead">Five small tools for the things every student ends up doing by hand. What you type stays in this browser.</p></section>
-<nav class="jump" aria-label="On this page"><a href="#cgpa">CGPA</a><a href="#messages">Internship messages</a><a href="#worth">Is this internship worth it?</a><a href="#applications">Application tracker</a><a href="#sources">Check an AI's sources</a></nav>
-<noscript><p class="note">The first four tools need JavaScript. The guide to checking sources works without it.</p></noscript>
-
-<section class="tool" id="cgpa"><h2>CGPA calculator</h2><p>Add each semester with its credits and SGPA. Semesters with more credits count for more.</p>
-<div id="sems"></div><div class="btns"><button type="button" class="btn quiet" id="addSem">Add a semester</button></div>
-<div aria-live="polite"><p class="big" id="cg">0.00</p><p class="sub" id="cgNote">Fill in one semester to see your CGPA.</p></div>
-<h3>What do I need next?</h3>
-<div class="bar3"><p><label for="target">Target CGPA</label><input id="target" type="number" min="0" max="10" step="0.01" inputmode="decimal" /></p><p><label for="left">Credits still to come</label><input id="left" type="number" min="1" max="400" step="1" inputmode="numeric" /></p><p><label for="scale">Your grading scale</label><select id="scale"><option>10</option><option>8</option><option>7</option><option>5</option><option>4</option></select></p></div>
-<p class="msg" id="need" role="status"></p>
-<p class="hint">Some universities round or leave out certain courses, so check the final figure against your transcript.</p></section>
+<section class="top"><h1>For students</h1><p class="lead">Three small tools for finding an internship and using AI answers safely. What you type stays in this browser.</p></section>
+<nav class="jump" aria-label="On this page"><a href="#messages">Internship messages</a><a href="#applications">Application tracker</a><a href="#sources">Check an AI's sources</a></nav>
+<noscript><p class="note">The first two tools need JavaScript. The guide to checking sources works without it.</p></noscript>
 
 <section class="tool" id="messages"><h2>Internship messages</h2><p>Fill in what you can. The drafts update as you type. Edit them before sending, because a message that sounds like you works better than a perfect one.</p>
 <div class="pair"><p class="field"><label for="mName">Your name</label><input id="mName" type="text" maxlength="60" autocomplete="name" /></p><p class="field"><label for="mCourse">Course and university</label><input id="mCourse" type="text" maxlength="100" placeholder="second-year BBA student at …" /></p>
@@ -43,12 +35,6 @@
 <p class="field"><label for="mWhy">Why this company? One specific thing you noticed</label><input id="mWhy" type="text" maxlength="200" placeholder="your new plant in Pune" /></p>
 <p class="field"><label for="mProof">Your best proof, with a number if you have one</label><input id="mProof" type="text" maxlength="240" placeholder="tracked spending for a 40-person college fest and closed it under budget" /></p>
 <div id="drafts"></div></section>
-
-<section class="tool" id="worth"><h2>Is this internship worth it?</h2><p>See what you'd really keep after rent, travel and fees, and what you'd learn. Add a second offer to compare them.</p>
-<p class="field cur"><label for="wCur">Currency</label><select id="wCur"><option>₹</option><option>$</option><option>£</option><option>€</option></select></p>
-<div id="offers" class="offers"></div><div class="btns"><button type="button" class="btn quiet" id="addOffer">Compare with another offer</button></div>
-<div id="worthOut" aria-live="polite"></div>
-<p class="hint">Money is only part of it. Tax isn't included, and only you can say what the experience is worth to you.</p></section>
 
 <section class="tool" id="applications"><h2>Application tracker</h2><p>Add each application with the date you'll follow up. Ones that are due go to the top. The list is saved only in this browser, so download a copy now and then.</p>
 <form id="appForm" novalidate><div class="bar3"><p><label for="aCo">Company</label><input id="aCo" type="text" maxlength="80" /></p><p><label for="aRole">Role</label><input id="aRole" type="text" maxlength="80" /></p><p><label for="aNext">Follow up on</label><input id="aNext" type="date" /></p></div><div class="btns"><button class="btn">Add application</button></div><p class="msg" id="aMsg" role="status"></p></form>
@@ -63,7 +49,7 @@
 <p>Then follow your university's rules on using AI and declaring it.</p></section>
 <p class="meta"> By <a href="./">Chennuru Tejith</a>, BBA + MBA student at O.P. Jindal Global University. <time datetime="2026-12-23">Updated December 2026</time>.</p>
 </main>
-<script src="js/students.js?v=8886f70105"></script>
+<script src="js/students.js?v=9f7590843a"></script>
   <script src="js/guard.js?v=7c6184e331"></script>
 </body>
 </html>

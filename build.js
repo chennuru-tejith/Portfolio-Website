@@ -186,7 +186,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [India AI-Readiness Index](${abs("ai-index.html")}): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
 - [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
-- [Student tools](${abs("students.html")}): CGPA calculator, internship offer calculator, internship messages, application tracker
+- [Student tools](${abs("students.html")}): internship messages, application tracker, AI source checks
 - [Campazz](https://campazz.vercel.app/): an app where students with a university email find someone who has already done what they want to do next, such as an exchange, a master's, a startup or an internship, and ask them about it. It is open to students at more than 13,000 universities
 - [CV (PDF)](${abs(P.cv)})
 

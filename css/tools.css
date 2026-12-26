@@ -10,13 +10,11 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 .list { list-style: none; margin: 0; padding: 0; } .list > li { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto; gap: 6px 28px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line); } .list b { font: 400 25px/1.15 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; } .list p { margin: 0; color: var(--ink-2); max-width: 56ch; } .list a { padding: 8px 0; }
 .group { padding-top: 40px; } .group h2, .tool h2 { margin: 0 0 8px; font-size: 34px; line-height: 1.1; font-weight: 400; } .group > p, .tool > p { color: var(--ink-2); max-width: 66ch; margin: 0 0 20px; }
 .tool { padding: 44px 0 36px; border-top: 1px solid var(--line); scroll-margin-top: 16px; } .tool h3 { margin: 26px 0 8px; font-size: 20px; font-weight: 400; } .tool input, .tool select { height: 48px; font-size: 17px; width: 100%; } .jump { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 40px; } .jump a { padding: 10px 0; }
-.sem { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 12px; } .sem label { font-size: 15.5px; margin-bottom: 4px; } .sem + .sem label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .big { margin: 22px 0 4px; font: 400 58px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; } .bar3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .bar3 p, .pair p { margin: 0; }
 .draft { margin: 0 0 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-1); } .draft header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; } .draft h3 { margin: 0; } .draft pre { margin: 0; padding: 0; border: 0; background: none; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
 .late td, .late th { color: var(--bad); } .tool ol li { margin-bottom: 10px; color: var(--ink-2); max-width: 70ch; } .tool ol b { color: var(--ink); font-weight: 400; } .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 @media (max-width: 760px) {
   .facts { grid-template-columns: 1fr; gap: 20px; } .facts dd { font-size: 46px; } .list > li { grid-template-columns: 1fr; } .bar3 { grid-template-columns: 1fr; }
-  .sem { grid-template-columns: 1fr 1fr; padding-bottom: 14px; border-bottom: 1px solid var(--line); } .sem > :first-child { grid-column: 1 / -1; } .sem .del { grid-column: 1 / -1; justify-self: start; } .sem + .sem label { position: static; width: auto; height: auto; clip-path: none; }
   .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .index, .index tbody { display: block; } .index tr { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 2px 10px; padding: 16px 0; border-bottom: 1px solid var(--line); } .index td, .index th { border: 0; padding: 0; } .index .r { grid-row: 1 / span 4; width: auto; } .index tbody th { grid-column: 2 / -1; padding-bottom: 6px; } .index td[data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: 14.5px; } .index .n { white-space: normal; }
 }
 .tool p.field { max-width: none; margin: 0 0 18px; } .tool .pair { gap: 0 24px; }
@@ -32,10 +30,6 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 @media (max-width: 760px) { .four, .two-up { grid-template-columns: 1fr 1fr; } .two-up { gap: 20px; } .q { align-items: flex-start; } }
 @media (max-width: 480px) { .two-up { grid-template-columns: 1fr; } }
 
-/* Is this internship worth it? */
-.offers.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } .offers:not(.duo) { max-width: 620px; } .offers fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .offers legend { padding: 0; margin-bottom: 12px; font-size: 20px; } .offers .pair { align-items: end; } .offers label.own input { height: 20px; width: 20px; } .offers .own { color: var(--ink-2); } .cur { width: 120px; } #worthOut { margin: 24px 0; }
-.worth p { color: var(--ink-2); margin: 0 0 8px; } .worth .big { color: var(--ink); margin: 6px 0 4px; } .worth .err { color: var(--bad); } .worth ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); } .worth li { margin-bottom: 4px; }
-@media (max-width: 760px) { .offers.duo { grid-template-columns: minmax(0, 1fr); gap: 36px 0; } }
 
 /* recommendation form */
 .rec .tool { border-top: 0; padding-top: 12px; } .rec .field textarea { min-height: 220px; font-size: 19px; line-height: 1.6; } .rec .field .hint, .err { display: block; } .err { color: var(--bad); font-size: 16px; } .err:not(:empty) { margin-top: 6px; }
