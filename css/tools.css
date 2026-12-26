@@ -40,3 +40,5 @@ main > .top h1.long { font-size: clamp(44px, 7vw, 76px); }
 
 .go-ai { display: flex; align-items: center; justify-content: center; margin-bottom: 8px; padding: 0 8px !important; text-decoration: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+input[type="checkbox"] { width: 24px; height: 24px; }

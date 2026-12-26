@@ -220,7 +220,7 @@
   function renderResume() {
     const p = D.profile;
     $("#resume").innerHTML = `<div class="resume"><div class="r-sheet">
-      <header class="r-head"><p class="r-name">${esc(p.name)}</p><p class="r-role">${esc(p.title)} · BBA + MBA, O.P. Jindal Global University</p>
+      <header class="r-head"><p class="r-name" role="heading" aria-level="1">${esc(p.name)}</p><p class="r-role">${esc(p.title)} · BBA + MBA, O.P. Jindal Global University</p>
         <div class="r-links"><span>${I("pin", 15)} ${esc(p.location)}</span><a href="mailto:${esc(p.email)}">${I("mail", 15)} ${esc(p.email)}</a>
         <a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer">${I("linkedin", 15)} chennuru-tejith</a><a href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">${I("github", 15)} chennuru-tejith</a></div>
         <div class="r-actions"><a class="btn btn-primary btn-sm" href="${esc(p.cv)}" download>Download PDF</a><button class="btn btn-ghost btn-sm" data-print>Print / save</button><button class="btn btn-ghost btn-sm" data-hr>Copy summary for HR</button><a class="btn btn-ghost btn-sm" href="mailto:${esc(p.email)}">Email</a></div></header>

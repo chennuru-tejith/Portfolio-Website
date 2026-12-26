@@ -88,7 +88,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 h1, h2, .serif { font-family: "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -0.01em; line-height: 0.98; }
 h3, h4 { font-family: "Times New Roman", Tinos, Times, serif; letter-spacing: -0.02em; line-height: 1.2; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
-.mono, .kicker { font: 400 11.5px/1.4 "Times New Roman", Tinos, Times, serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+.mono, .kicker { font: 400 13px/1.4 "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
 .kicker { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 22px; color: var(--clay); }
 .kicker::before { content: ""; width: 28px; height: 1px; background: currentColor; }
 .kicker.light { color: var(--clay); }
@@ -99,7 +99,7 @@ h3, h4 { font-family: "Times New Roman", Tinos, Times, serif; letter-spacing: -0
 /* ---------- buttons & links ---------- */
 .btn {
   display: inline-flex; align-items: center; gap: 12px; height: 50px; padding: 0 26px; border-radius: 2px;
-  font: 500 11.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+  font: 500 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; text-decoration: none;
   transition: background 0.4s, color 0.4s, border-color 0.4s;
 }
 .btn span { transition: transform 0.5s cubic-bezier(.16, 1, .3, 1); }
@@ -108,7 +108,7 @@ h3, h4 { font-family: "Times New Roman", Tinos, Times, serif; letter-spacing: -0
 .btn-primary:hover, .btn-dark:hover { background: var(--acc-hi); }
 .btn-ghost { color: var(--ink); border: 1px solid var(--line-3); }
 .btn-ghost:hover { border-color: var(--ink); }
-.btn-sm { height: 40px; padding: 0 18px; font-size: 10.5px; }
+.btn-sm { height: 40px; padding: 0 18px; font-size: 12.5px; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--ink-2); transition: border-color 0.3s, color 0.3s; }
 .icon-btn:hover { border-color: var(--line-3); color: var(--ink); }
 
@@ -122,7 +122,7 @@ h3, h4 { font-family: "Times New Roman", Tinos, Times, serif; letter-spacing: -0
 .logo-name { font: italic 400 26px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -0.01em; }
 .logo-name::after { content: "."; color: var(--clay); font-style: normal; }
 .nav-links { display: flex; gap: 30px; margin: 0 auto; }
-.nav-links a { text-decoration: none; font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; position: relative; padding: 6px 0; }
+.nav-links a { text-decoration: none; font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; position: relative; padding: 6px 0; }
 .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(.16, 1, .3, 1); }
 .nav-links a:hover, .nav-links a.on { color: var(--ink); }
 .nav-links a.on::after, .nav-links a:hover::after { transform: scaleX(1); }
@@ -136,7 +136,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .blob.b1 { position: absolute; width: 1100px; height: 800px; right: -380px; top: -360px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 10%, transparent), transparent); }
 .blob.b2, .hero-bg .grid { display: none; }
 .hero-in { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: end; }
-.status { display: inline-flex; align-items: center; gap: 10px; font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
+.status { display: inline-flex; align-items: center; gap: 10px; font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-2); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 2.6s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
 .hero h1 { font-size: clamp(56px, 7.6vw, 118px); margin: 30px 0 30px; animation: rise 1.4s cubic-bezier(.16, 1, .3, 1) 0.15s both; }
@@ -146,7 +146,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .hero .lead strong { color: var(--ink); font-weight: 500; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; animation: rise 1.4s cubic-bezier(.16, 1, .3, 1) 0.5s both; }
 .hero-facts { display: flex; gap: 48px; margin: 0; padding-top: 22px; border-top: 1px solid var(--line-2); }
-.hero-facts dt { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 6px; }
+.hero-facts dt { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 6px; }
 .hero-facts dd { margin: 0; color: var(--ink-2); font-size: 14.5px; }
 
 /* hero documents */
@@ -157,16 +157,16 @@ body.resume-mode .nav-links { visibility: hidden; }
 .file-head { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start; margin-bottom: 26px; }
 .file-ic { display: none; }
 .file-head h3 { font: 400 26px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; margin-top: 8px; }
-.file-head .mono { font-size: 10px; }
-.pill { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; padding: 6px 10px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
+.file-head .mono { font-size: 12.5px; }
+.pill { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; padding: 6px 10px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
 .pill.ok { color: var(--ok); }
 .file-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin-bottom: 22px; }
 .file-grid div { padding: 16px 0 16px 16px; border-left: 1px solid var(--line); }
 .file-grid div:first-child { border-left: 0; padding-left: 0; }
-.file-grid span { display: block; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 6px; }
+.file-grid span { display: block; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 6px; }
 .file-grid b { font: 400 34px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 16px; }
-.weeks span { position: relative; padding-top: 12px; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; color: var(--ink-4); text-align: center; }
+.weeks span { position: relative; padding-top: 12px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; color: var(--ink-4); text-align: center; }
 .weeks span::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--acc); transform-origin: left; animation: fill 0.8s cubic-bezier(.16, 1, .3, 1) both; }
 .weeks span:nth-child(2)::before { animation-delay: 0.9s; } .weeks span:nth-child(3)::before { animation-delay: 1s; } .weeks span:nth-child(4)::before { animation-delay: 1.1s; }
 .weeks span:nth-child(5)::before { animation-delay: 1.2s; } .weeks span:nth-child(6)::before { animation-delay: 1.3s; } .weeks span:nth-child(7)::before { animation-delay: 1.4s; }
@@ -188,7 +188,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .hero.off .float-a, .hero.off .float-b, .hero.off .dot { animation-play-state: paused; }
 
 .trust { display: flex; align-items: baseline; gap: 36px; margin-top: 90px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.trust-label { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); white-space: nowrap; }
+.trust-label { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); white-space: nowrap; }
 .trust ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 44px; }
 .trust li { font: italic 400 22px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--ink-2); }
 
@@ -200,7 +200,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .prog-bar i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: linear-gradient(90deg, var(--acc), var(--clay)); animation: grow 1.6s cubic-bezier(.16, 1, .3, 1) 0.6s both; }
 .prog-bar i::after { content: ""; position: absolute; right: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }
 @keyframes grow { from { width: 0; } }
-.prog-ticks { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 10px; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.1em; color: var(--ink-4); }
+.prog-ticks { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 10px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.06em; color: var(--ink-4); }
 .prog-ticks span.on { color: var(--ink-2); }
 
 /* ---------- metrics & availability (open, no boxes) ---------- */
@@ -209,12 +209,12 @@ body.resume-mode .nav-links { visibility: hidden; }
 .metric { padding: 44px 28px 40px; border-left: 1px solid var(--line); }
 .metric:first-child { border-left: 0; padding-left: 0; }
 .metric b { display: block; font: 400 clamp(52px, 5.4vw, 76px)/0.9 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -0.01em; margin-bottom: 14px; color: var(--ink); }
-.metric span { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.metric span { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-3); }
 .avail { margin-top: 0; }
 .avail-card { display: grid; grid-template-columns: 170px repeat(4, 1fr) auto; border-bottom: 1px solid var(--line); }
-.av-head { display: flex; align-items: center; gap: 10px; padding: 26px 0; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ok); }
+.av-head { display: flex; align-items: center; gap: 10px; padding: 26px 0; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ok); }
 .av-cell { padding: 26px 22px; border-left: 1px solid var(--line); }
-.av-cell span { display: block; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 8px; }
+.av-cell span { display: block; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 8px; }
 .av-cell b { font-size: 14px; font-weight: 400; color: var(--ink-2); line-height: 1.55; }
 .av-cta { display: flex; align-items: center; padding: 20px 0 20px 22px; border-left: 1px solid var(--line); }
 
@@ -240,7 +240,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .dt[aria-selected="true"] svg.emb, .dt:hover svg.emb { opacity: 1; }
 .dt b { display: block; font-weight: 500; font-size: 15px; color: var(--ink-2); }
 .dt[aria-selected="true"] b { color: var(--ink); }
-.dt small { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); }
+.dt small { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-4); }
 .dt .no { font: italic 400 20px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--ink-4); }
 .dt[aria-selected="true"] .no { color: var(--clay); }
 .disc-panel { padding: 0 0 0 48px; }
@@ -250,16 +250,16 @@ body.resume-mode .nav-links { visibility: hidden; }
 .cred h3 { font: 400 clamp(36px, 3.6vw, 52px)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 12px; letter-spacing: 0; }
 .cred p { margin: 0; color: var(--ink-2); max-width: 560px; }
 .cred-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; }
-.cred-meta span { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.cred-meta span { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
 .cred-meta .verified { color: var(--ok); }
 .panel-body { padding: 30px 0 10px; display: grid; gap: 34px; }
-.panel-body h4 { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 14px; }
+.panel-body h4 { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 14px; }
 .ev { padding: 20px 0; border-top: 1px solid var(--line); }
 .ev:last-child { border-bottom: 1px solid var(--line); }
 .ev-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ev h5 { margin: 0; font-weight: 500; font-size: 16.5px; }
 .ev .org { color: var(--ink-3); font-size: 14px; }
-.ev .when { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; color: var(--ink-4); }
+.ev .when { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; color: var(--ink-4); }
 .ev ul { margin: 12px 0 0; padding-left: 18px; }
 .ev li { font-size: 14.5px; color: var(--ink-2); margin-bottom: 6px; }
 .ev li::marker { color: var(--clay); }
@@ -274,7 +274,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 /* ---------- abilities & tools ---------- */
 .am { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 64px; border-top: 1px solid var(--line-2); padding-top: 8px; }
 .am-col { padding: 0; }
-.am-h { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); margin: 22px 0 10px; }
+.am-h { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); margin: 22px 0 10px; }
 .abilities { list-style: none; margin: 0; padding: 0; }
 .abilities li { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .ab-ic { display: none; }
@@ -283,7 +283,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .abilities span { font-size: 14.5px; color: var(--ink-2); padding-top: 4px; }
 .moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; padding-top: 6px; }
 .moves li { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: 2px; font-size: 13.5px; color: var(--ink-2); }
-.moves li small { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--clay); }
+.moves li small { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.07em; text-transform: uppercase; color: var(--clay); }
 
 /* ---------- approach ---------- */
 .principles { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line-2); }
@@ -293,7 +293,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .principle h3 { font: 400 clamp(32px, 3vw, 42px)/1.05 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; }
 .pr-text { margin: 0; color: var(--ink-2); max-width: 46ch; }
 .pr-proof { margin-top: 8px; padding-left: 18px; border-left: 1px solid var(--clay); }
-.pr-proof b { display: block; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
+.pr-proof b { display: block; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
 .pr-proof p { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
 .pr-where { font-size: 12.5px; color: var(--ink-4); }
 
@@ -303,7 +303,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .quote blockquote { margin: 0 0 30px; font: 400 clamp(36px, 4.8vw, 68px)/1.08 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -0.01em; }
 .quote blockquote::before { content: "“"; display: block; font-size: 1.8em; line-height: 0.4; color: var(--clay); margin-bottom: 26px; }
 .quote em { font-style: italic; color: var(--acc); }
-.quote figcaption { font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-3); }
+.quote figcaption { font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3); }
 
 /* ---------- journey map ---------- */
 .map-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); }
@@ -327,10 +327,10 @@ body.resume-mode .nav-links { visibility: hidden; }
 .map .pin:focus-visible .core { stroke: var(--acc); }
 .map-side { padding: 36px 0 30px 40px; display: grid; gap: 22px; align-content: start; }
 .city-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--line); }
-.city-tabs button { padding: 0 0 12px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); border-bottom: 1px solid transparent; margin-bottom: -1px; }
+.city-tabs button { padding: 0 0 12px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); border-bottom: 1px solid transparent; margin-bottom: -1px; }
 .city-tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--clay); }
 .city h3 { font: 400 54px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; }
-.city p { margin: 8px 0 18px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.city p { margin: 8px 0 18px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-3); }
 .city ul { list-style: none; margin: 0; padding: 0; }
 .city li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
 .city li::before { content: ""; width: 10px; height: 1px; margin-top: 0.8em; background: var(--clay); flex: none; }
@@ -338,7 +338,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 /* ---------- experience ---------- */
 .timeline { border-top: 1px solid var(--line-2); }
 .step { display: grid; grid-template-columns: 220px 1fr; gap: 40px; padding: 40px 0; border-bottom: 1px solid var(--line); }
-.step-when { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); padding-top: 8px; }
+.step-when { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); padding-top: 8px; }
 .step-tag { display: inline-block; margin-top: 12px; font: italic 400 17px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--acc); }
 .step.lead .step-tag { color: var(--clay); }
 .step h3 { font: 400 clamp(28px, 2.8vw, 38px)/1.08 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; }
@@ -349,7 +349,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .ba { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; margin-top: 22px; border: 1px solid var(--line-2); max-width: 760px; }
 .ba div { padding: 16px 18px; font-size: 14px; color: var(--ink-2); }
 .ba .a { color: var(--ink); background: var(--ok-l); }
-.ba b { display: block; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 6px; }
+.ba b { display: block; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; margin-bottom: 6px; }
 .ba .b b { color: var(--ink-4); }
 .ba .a b { color: var(--ok); }
 .ba .arr { display: grid; place-items: center; color: var(--clay); padding: 0 6px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
@@ -362,21 +362,21 @@ body.resume-mode .nav-links { visibility: hidden; }
 .proj.feature .proj-main { display: grid; gap: 16px; align-content: start; }
 .proj-top { display: flex; justify-content: space-between; align-items: baseline; }
 .proj-no { font: italic 400 22px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--clay); }
-.proj-type { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); }
+.proj-type { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); }
 .proj h3 { font: 400 clamp(28px, 2.6vw, 36px)/1.08 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; }
 .proj.feature h3 { font-size: clamp(40px, 4.4vw, 64px); }
 .proj p { margin: 0; color: var(--ink-2); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { font-size: 12.5px; padding: 5px 11px; border: 1px solid var(--line-2); border-radius: 2px; color: var(--ink-3); }
 .proj-links { display: flex; gap: 26px; margin-top: 6px; }
-.proj-links a { display: inline-flex; gap: 8px; align-items: center; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--line-3); transition: border-color 0.3s, color 0.3s; }
+.proj-links a { display: inline-flex; gap: 8px; align-items: center; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--line-3); transition: border-color 0.3s, color 0.3s; }
 .proj-links a:hover { border-color: var(--clay); color: var(--clay); }
 .mock { align-self: center; border: 1px solid var(--line-2); display: grid; }
 .mock-row { display: grid; grid-template-columns: 30px 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
 .mock-row:last-child { border-bottom: 0; }
 .mock-av { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--acc); background: var(--acc-dim); }
 .mock-row small { display: block; color: var(--ink-3); font-size: 12px; }
-.mock-tag { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; color: var(--clay); }
+.mock-tag { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; color: var(--clay); }
 
 /* ---------- Q&A ---------- */
 .faq { border-top: 1px solid var(--line-2); max-width: 980px; }
@@ -389,11 +389,11 @@ body.resume-mode .nav-links { visibility: hidden; }
 
 /* ---------- writing & references ---------- */
 .filters { display: flex; gap: 22px; margin-bottom: 22px; }
-.filters button { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); padding-bottom: 6px; border-bottom: 1px solid transparent; }
+.filters button { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); padding-bottom: 6px; border-bottom: 1px solid transparent; }
 .filters button[aria-selected="true"] { color: var(--ink); border-color: var(--clay); }
 .writing { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line-2); }
 .paper { display: grid; gap: 12px; padding: 32px 40px 32px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.paper-top { display: flex; justify-content: space-between; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--clay); }
+.paper-top { display: flex; justify-content: space-between; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--clay); }
 .paper h3 { font: 400 30px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .paper p { margin: 0; color: var(--ink-2); }
 .paper-venue { font-size: 13px; color: var(--ink-3); }
@@ -409,7 +409,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .ref-init { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-3); font: italic 400 17px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .ref figcaption b { display: block; font-weight: 500; font-size: 14.5px; }
 .ref figcaption small { display: block; color: var(--ink-3); font-size: 12.5px; }
-.ref-verify { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--clay); text-decoration: none; }
+.ref-verify { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--clay); text-decoration: none; }
 .ref-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: 32px 0; border-bottom: 1px solid var(--line); }
 .ref-cta h3 { font: italic 400 28px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 6px; }
 .ref-cta p { margin: 0; color: var(--ink-3); font-size: 15px; max-width: 60ch; }
@@ -421,7 +421,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .honour b { font: italic 400 30px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--clay); font-weight: 400; }
 .honour p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .school { border-top: 1px solid var(--line-2); position: sticky; top: 100px; }
-.school h3 { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); padding: 22px 0 6px; }
+.school h3 { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); padding: 22px 0 6px; }
 .edu { padding: 18px 0; border-bottom: 1px solid var(--line); }
 .edu strong { display: block; font-weight: 500; }
 .edu span { display: block; color: var(--ink-3); font-size: 14px; }
@@ -437,8 +437,8 @@ body.resume-mode .nav-links { visibility: hidden; }
 .cta-card .kicker { justify-content: center; }
 .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .copy { display: inline-flex; gap: 12px; align-items: center; margin-top: 30px; color: var(--ink-2); font-size: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--line-3); }
-.copy-tag { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); }
-.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 40px; padding-bottom: 44px; border-top: 1px solid var(--line); font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); }
+.copy-tag { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--clay); }
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 40px; padding-bottom: 44px; border-top: 1px solid var(--line); font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); }
 .foot a { text-decoration: none; }
 .foot a:hover { color: var(--ink); }
 
@@ -448,13 +448,13 @@ body.resume-mode .nav-links { visibility: hidden; }
 .r-sheet { padding: 0; }
 .r-head { padding-bottom: 34px; border-bottom: 1px solid var(--line-2); }
 .r-head h1 { font-size: clamp(54px, 7vw, 92px); }
-.r-role { margin: 14px 0 18px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--clay); }
+.r-role { margin: 14px 0 18px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--clay); }
 .r-links { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--ink-3); font-size: 14px; }
 .r-links a, .r-links span { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
 .r-links a:hover { color: var(--ink); }
 .r-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .r-sec { display: grid; grid-template-columns: 170px 1fr; gap: 28px; padding: 30px 0; border-bottom: 1px solid var(--line); }
-.r-sec > h2 { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); padding-top: 5px; line-height: 1.6; }
+.r-sec > h2 { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); padding-top: 5px; line-height: 1.6; }
 .r-sec p { margin: 0; color: var(--ink-2); }
 .r-item + .r-item { margin-top: 22px; }
 .r-item h3 { font-size: 17px; font-weight: 500; }
@@ -467,7 +467,7 @@ body.resume-mode .nav-links { visibility: hidden; }
 .r-skills b { font-weight: 500; color: var(--ink); }
 .r-foot { margin-top: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; color: var(--ink-3); }
 
-.toast { position: fixed; left: 50%; bottom: 84px; z-index: 90; transform: translateX(-50%); padding: 12px 18px; border-radius: 2px; background: var(--btn); color: var(--btn-ink); font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: var(--shadow); animation: up 0.5s cubic-bezier(.16, 1, .3, 1); }
+.toast { position: fixed; left: 50%; bottom: 84px; z-index: 90; transform: translateX(-50%); padding: 12px 18px; border-radius: 2px; background: var(--btn); color: var(--btn-ink); font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.07em; text-transform: uppercase; box-shadow: var(--shadow); animation: up 0.5s cubic-bezier(.16, 1, .3, 1); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
@@ -532,13 +532,13 @@ html.js.still .rv { opacity: 1; transform: none; }
    off the clock, HR copy, cursor, curtain, print
    ============================================================ */
 .now { margin: 0 0 18px; font: italic 400 19px/1.3 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--ink-2); }
-.now b { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); margin-right: 10px; font-style: normal; }
+.now b { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--clay); margin-right: 10px; font-style: normal; }
 .now span + b { margin-left: 22px; }
 #clock { font-variant-numeric: tabular-nums; }
 #clock small { display: block; font-size: 12px; color: var(--ink-4); }
 
 /* case study entry point in experience */
-.case-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); padding-bottom: 4px; border-bottom: 1px solid var(--line-3); transition: color 0.3s, border-color 0.3s; }
+.case-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink); padding-bottom: 4px; border-bottom: 1px solid var(--line-3); transition: color 0.3s, border-color 0.3s; }
 .case-btn:hover { color: var(--clay); border-color: var(--clay); }
 
 /* case study reader */
@@ -552,7 +552,7 @@ html.js.still .rv { opacity: 1; transform: none; }
 .cs h2 { font-size: clamp(44px, 6vw, 72px); margin-bottom: 10px; }
 .cs .cs-org { color: var(--ink-3); margin: 0 0 36px; }
 .cs-block { padding: 26px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 150px 1fr; gap: 24px; }
-.cs-block h4 { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-4); padding-top: 4px; }
+.cs-block h4 { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-4); padding-top: 4px; }
 .cs-block p, .cs-block li { color: var(--ink-2); font-size: 15.5px; margin: 0; }
 .cs-block ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
 .cs-block li::marker { color: var(--clay); }
@@ -563,7 +563,7 @@ html.js.still .rv { opacity: 1; transform: none; }
 .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
 .books li { padding: 30px 32px 30px 0; border-bottom: 1px solid var(--line); }
 .books b { display: block; font: 400 26px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
-.books i { display: block; font-style: normal; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); margin: 8px 0 12px; }
+.books i { display: block; font-style: normal; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); margin: 8px 0 12px; }
 .books span { color: var(--ink-2); font-size: 14.5px; }
 
 /* documents */
@@ -571,7 +571,7 @@ html.js.still .rv { opacity: 1; transform: none; }
 .docs li { display: grid; grid-template-columns: 1fr auto auto; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .docs b { font: 400 26px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; font-weight: 400; }
 .docs .mono { color: var(--ink-4); }
-.docs a { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--line-3); }
+.docs a { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding-bottom: 4px; border-bottom: 1px solid var(--line-3); }
 .docs a:hover { color: var(--clay); border-color: var(--clay); }
 
 /* off the clock */
@@ -582,9 +582,9 @@ html.js.still .rv { opacity: 1; transform: none; }
 /* copy buttons */
 .copy-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 32px; margin-top: 30px; }
 .copy-row .copy { margin-top: 0; }
-.cert-verify { margin-left: 8px; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--clay); text-decoration: none; }
+.cert-verify { margin-left: 8px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--clay); text-decoration: none; }
 .paper.static { cursor: default; }
-.paper-status { display: inline-flex; align-items: center; gap: 8px; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ok); }
+.paper-status { display: inline-flex; align-items: center; gap: 8px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ok); }
 .paper-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pulse 2.6s infinite; }
 
 /* custom cursor (desktop only, enabled by script) */
@@ -635,7 +635,7 @@ body.has-cursor .cursor { opacity: 0.8; }
 /* hero: what's new + greeting */
 .news { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 26px; padding: 7px 14px 7px 8px; border: 1px solid var(--line-2); border-radius: 999px; text-decoration: none; font-size: 13px; color: var(--ink-2); transition: border-color 0.3s; animation: rise 1.2s cubic-bezier(.16, 1, .3, 1) both; }
 .news:hover { border-color: var(--line-3); }
-.news b { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bg); background: var(--clay); padding: 4px 8px; border-radius: 999px; }
+.news b { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--bg); background: var(--clay); padding: 4px 8px; border-radius: 999px; }
 .news i { font-style: normal; color: var(--ink-4); }
 .greet { margin: 0 0 30px; font: italic 400 22px/1.2 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--acc); }
 .hero h1 .w { display: inline-block; opacity: 0; transform: translateY(0.4em); animation: word 1.1s cubic-bezier(.16, 1, .3, 1) forwards; }
@@ -651,13 +651,13 @@ body.has-cursor .cursor { opacity: 0.8; }
 .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .frame-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; color: var(--ink-3); }
 .frame-mark { width: 96px; height: 96px; color: var(--ink-3); opacity: 0.7; }
-.frame-empty span { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-4); }
+.frame-empty span { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-4); }
 .pq { margin-top: 0; padding: 22px 0 0; border-top: 1px solid var(--line-2); }
 .pq blockquote { margin: 0 0 10px; font: 400 clamp(22px, 2.2vw, 30px)/1.2 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--ink); }
 .pq blockquote::before { content: "“"; color: var(--clay); margin-right: 2px; }
 .pq blockquote::after { content: "”"; color: var(--clay); }
 .pq em { font-style: italic; color: var(--acc); }
-.pq span { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-4); }
+.pq span { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); }
 
 /* metrics: hover / focus reveals the story behind a number */
 .metric { position: relative; cursor: default; outline: none; }
@@ -679,7 +679,7 @@ body.has-cursor .cursor { opacity: 0.8; }
 .st-weeks span.on::before { transform: scaleX(1); }
 .st-pill-ok { color: var(--ok) !important; }
 .st-steps { list-style: none; margin: 0; padding: 0; }
-.st-steps li { min-height: 62vh; padding: 56px 0; border-bottom: 1px solid var(--line); opacity: 0.32; transition: opacity 0.6s; display: flex; flex-direction: column; justify-content: center; }
+.st-steps li { min-height: 62vh; padding: 56px 0; border-bottom: 1px solid var(--line); opacity: 0.82; transition: opacity 0.6s; display: flex; flex-direction: column; justify-content: center; }
 .st-steps li.on { opacity: 1; }
 .st-steps li .mono { color: var(--clay); margin-bottom: 14px; }
 .st-steps h3 { font: 400 clamp(30px, 3vw, 44px)/1.08 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: 0; margin-bottom: 14px; }
@@ -722,7 +722,7 @@ body.has-cursor .cursor { opacity: 0.8; }
 .cta-actions .btn-primary { display: none; }
 
 /* hire tab */
-.hire { position: fixed; z-index: 61; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 20px; border-radius: 2px; background: var(--btn); color: var(--btn-ink); font: 500 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; box-shadow: var(--shadow); animation: hireIn 0.7s cubic-bezier(.16, 1, .3, 1); }
+.hire { position: fixed; z-index: 61; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 20px; border-radius: 2px; background: var(--btn); color: var(--btn-ink); font: 500 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; box-shadow: var(--shadow); animation: hireIn 0.7s cubic-bezier(.16, 1, .3, 1); }
 @keyframes hireIn { from { opacity: 0; transform: translateX(30px); } }
 body.resume-mode .hire { display: none !important; }
 
@@ -731,7 +731,7 @@ body.resume-mode .hire { display: none !important; }
 .detail.seen { background-image: linear-gradient(var(--clay), var(--clay)); }
 .detail .tip { position: absolute; left: 0; bottom: calc(100% + 10px); width: max-content; max-width: 280px; padding: 10px 14px; background: var(--btn); color: var(--btn-ink); font: 400 13px/1.45 "Times New Roman", Tinos, Times, serif; border-radius: 2px; box-shadow: var(--shadow); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 20; white-space: normal; }
 .detail:hover .tip, .detail:focus .tip { opacity: 1; transform: none; }
-.found { position: fixed; z-index: 61; left: 20px; bottom: 20px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 2px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); animation: up2 0.6s cubic-bezier(.16, 1, .3, 1); }
+.found { position: fixed; z-index: 61; left: 20px; bottom: 20px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 2px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-2); animation: up2 0.6s cubic-bezier(.16, 1, .3, 1); }
 .found b { color: var(--clay); font-weight: 400; }
 @keyframes up2 { from { opacity: 0; transform: translateY(12px); } }
 
@@ -776,7 +776,7 @@ html.still .map:not(.drawn) .land-dots, html.still .map:not(.drawn) .pin, html.s
 .name-pre { margin: 6px 0 0; font: 400 clamp(13px, 1.2vw, 16px) "Times New Roman", Tinos, Times, serif; letter-spacing: 0.62em; text-transform: uppercase; color: var(--ink-3); animation: rise 1.2s cubic-bezier(.16, 1, .3, 1) 0.1s both; }
 .hero h1.name .dot-c { color: var(--clay); }
 .hero .lead { max-width: 520px; font-size: 16.5px; }
-.status-inline { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ok); white-space: nowrap; vertical-align: 1px; }
+.status-inline { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ok); white-space: nowrap; vertical-align: 1px; }
 @media (max-width: 720px) { .name-pre { letter-spacing: 0.4em; } .status-inline { margin: 8px 0 0; display: flex; } }
 
 /* ============================================================
@@ -823,7 +823,7 @@ body { background-color: var(--bg); }
 @keyframes ink { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 
 /* voice + sound */
-.voice { display: inline-flex; align-items: center; gap: 10px; margin: -6px 0 22px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
+.voice { display: inline-flex; align-items: center; gap: 10px; margin: -6px 0 22px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-2); }
 .voice-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-3); font-size: 10px; color: var(--clay); transition: background 0.3s; }
 .voice:hover .voice-ic, .voice.playing .voice-ic { background: var(--acc-dim); }
 #soundBtn[aria-pressed="true"] { color: var(--clay); border-color: var(--clay); }
@@ -850,7 +850,7 @@ body { background-color: var(--bg); }
 .note h3 { font: 400 clamp(26px, 2.4vw, 34px)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin-bottom: 14px; }
 .note p { margin: 0; color: var(--ink-2); max-width: 66ch; }
 .geo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
-.geo span { position: relative; padding-top: 12px; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
+.geo span { position: relative; padding-top: 12px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); }
 .geo span::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--line-2); }
 .geo span.done::before { background: var(--acc); }
 .geo span.now { color: var(--ink); }
@@ -881,7 +881,7 @@ body { background-color: var(--bg); }
 .badgecase { display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
 .badgecase svg { width: 22px; height: 22px; opacity: 0.85; transition: transform 0.3s; }
 .badgecase:hover svg { transform: translateY(-2px); }
-.badgecase em { font: 400 10px "Times New Roman", Tinos, Times, serif; font-style: normal; letter-spacing: 0.16em; color: var(--ink-4); margin-left: 6px; }
+.badgecase em { font: 400 12.5px "Times New Roman", Tinos, Times, serif; font-style: normal; letter-spacing: 0.09em; color: var(--ink-4); margin-left: 6px; }
 
 /* one-pager (print only) */
 .onepager { display: none; }
@@ -917,10 +917,10 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .baf .sub { margin-bottom: 26px; }
 .baf-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
 .baf-list li { display: grid; grid-template-columns: 120px 1fr auto; gap: 24px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.baf-no { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--clay); padding-top: 5px; }
+.baf-no { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--clay); padding-top: 5px; }
 .baf-list b { display: block; font-weight: 700; margin-bottom: 4px; }
 .baf-list p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
-.baf-st { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; padding: 5px 9px; border: 1px solid var(--line-3); color: var(--ink-3); white-space: nowrap; }
+.baf-st { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; padding: 5px 9px; border: 1px solid var(--line-3); color: var(--ink-3); white-space: nowrap; }
 .baf-list li.done .baf-st { color: var(--ok); border-color: var(--ok); }
 @media (max-width: 720px) { .baf-list li { grid-template-columns: 1fr; gap: 6px; } .baf-st { justify-self: start; } }
 
@@ -939,7 +939,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .nav-links .nav-ask::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--acc); margin-right: 8px; vertical-align: 2px; }
 
 /* hero: the name, then straight to the point */
-.hero-ask { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: color 0.3s, border-color 0.3s; }
+.hero-ask { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; transition: color 0.3s, border-color 0.3s; }
 .hero-ask:hover { color: var(--ink); border-color: var(--acc); }
 .hero-ask-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 4px var(--acc-dim); }
 
@@ -971,7 +971,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .ch:not(:nth-child(3n+1)) { padding-left: 30px; border-left: 1px solid var(--line); }
 .ch b { font: 400 clamp(30px, 3vw, 42px)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .ch > span:last-child { color: var(--ink-2); font-size: 15px; max-width: 34ch; }
-.ch-no { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; color: var(--clay); }
+.ch-no { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; color: var(--clay); }
 .ch::after { content: "\2192"; position: absolute; right: 24px; top: 34px; color: var(--ink-4); transition: transform 0.5s cubic-bezier(.16, 1, .3, 1), color 0.3s; }
 .ch:hover::after { transform: translateX(6px); color: var(--ink); }
 .ch:hover { background: linear-gradient(180deg, var(--acc-dim), transparent); }
@@ -993,7 +993,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .bubble { max-width: 82%; padding: 14px 18px; font-size: 15.5px; line-height: 1.6; animation: up2 0.5s cubic-bezier(.16, 1, .3, 1) both; }
 .bubble.ai { justify-self: start; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); }
 .bubble.me { justify-self: end; background: var(--btn); color: var(--btn-ink); }
-.bubble-src { display: block; margin-top: 10px; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); }
+.bubble-src { display: block; margin-top: 10px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); }
 .typing { display: inline-flex; gap: 5px; padding: 4px 0; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: blink 1.2s infinite both; }
 .typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
@@ -1010,12 +1010,12 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .elsewhere-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .elsewhere-row a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line-3); padding-bottom: 2px; }
 .elsewhere-row a:hover { border-color: var(--acc); }
-.elsewhere-row .mono { font-size: 10px; color: var(--ink-4); letter-spacing: 0.12em; text-transform: none; }
+.elsewhere-row .mono { font-size: 12.5px; color: var(--ink-4); letter-spacing: 0.07em; text-transform: none; }
 .faq-h { margin: 70px 0 10px; font: 400 26px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 @media (max-width: 720px) { .chat-log { padding: 20px 16px 8px; } .chat .ask-chips, .chat-row, .chat-note { padding-left: 16px; padding-right: 16px; } .bubble { max-width: 92%; } }
 
 /* research: cite + press */
-.cite-btn { justify-self: start; margin-top: 6px; font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line-3); padding: 9px 14px; transition: border-color 0.3s, color 0.3s; }
+.cite-btn { justify-self: start; margin-top: 6px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line-3); padding: 9px 14px; transition: border-color 0.3s, color 0.3s; }
 .cite-btn:hover { color: var(--ink); border-color: var(--acc); }
 .cite-btn span { color: var(--clay); margin-left: 4px; }
 .cite-card { width: min(620px, 100%); padding: 34px 32px 26px; background: var(--bg-1); border: 1px solid var(--line-2); }
@@ -1028,14 +1028,14 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 /* about: change log */
 .clog { list-style: none; margin: 0; padding: 0; max-width: 860px; border-top: 1px solid var(--line-2); }
 .clog > li { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--line); }
-.clog b { font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); padding-top: 4px; }
+.clog b { font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--clay); padding-top: 4px; }
 .clog ul { margin: 0; padding-left: 18px; color: var(--ink-2); }
 .clog ul li + li { margin-top: 6px; }
 @media (max-width: 720px) { .clog > li { grid-template-columns: 1fr; gap: 10px; } }
 
 /* footer: GEO readiness */
 .geo-badge { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-3); }
-.geo-badge .mono { font-size: 10px; color: var(--acc); }
+.geo-badge .mono { font-size: 12.5px; color: var(--acc); }
 .geo-meter { display: inline-flex; gap: 3px; }
 .geo-meter i { width: 14px; height: 4px; background: var(--line-2); }
 .geo-meter i.on { background: var(--acc); }
@@ -1067,7 +1067,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .nav-right { position: relative; }
 .read-btn { font: 400 14px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .read-pop { position: absolute; top: 52px; right: 0; z-index: 60; width: 250px; padding: 18px; background: var(--bg-1); border: 1px solid var(--line-2); box-shadow: var(--shadow); animation: up2 0.35s cubic-bezier(.16, 1, .3, 1); }
-.read-pop .mono { font-size: 10px; margin: 0 0 8px; }
+.read-pop .mono { font-size: 12.5px; margin: 0 0 8px; }
 .read-pop .seg + .mono { margin-top: 16px; }
 .seg { display: flex; border: 1px solid var(--line-2); }
 .seg button { flex: 1; padding: 9px 6px; font-size: 13px; color: var(--ink-3); transition: background 0.3s, color 0.3s; }
@@ -1088,7 +1088,7 @@ html.still .car path, html.still .car circle { stroke-dashoffset: 0; }
 .tour-bar { height: 2px; background: var(--line); }
 .tour-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--clay)); }
 .tour-in { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 16px 18px; }
-.tour-in .mono { font-size: 10px; color: var(--clay); white-space: nowrap; }
+.tour-in .mono { font-size: 12.5px; color: var(--clay); white-space: nowrap; }
 .tour-in p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .tour-btns { display: flex; gap: 8px; }
 .tour-btns .icon-btn { width: 36px; height: 36px; font-size: 12px; }
@@ -1104,7 +1104,7 @@ body.touring .foot { padding-bottom: 150px; }
 .scrub { max-width: 980px; }
 .scrub-now { display: flex; align-items: baseline; gap: 16px; margin-bottom: 18px; }
 .scrub-now b { font: 400 clamp(48px, 7vw, 92px)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
-.scrub-now span { font: 400 10.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--clay); }
+.scrub-now span { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--clay); }
 .scrub-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
 .scrub-range::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--acc) var(--p), var(--line-2) var(--p)); }
 .scrub-range::-moz-range-track { height: 2px; background: var(--line-2); }
@@ -1113,13 +1113,13 @@ body.touring .foot { padding-bottom: 150px; }
 .scrub-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--acc); }
 .scrub-range:focus-visible { outline: 1px solid var(--acc); outline-offset: 6px; }
 .scrub-years { position: relative; height: 34px; margin: 4px 9px 0; }
-.scrub-years span { position: absolute; top: 8px; transform: translateX(-50%); font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.1em; color: var(--ink-4); }
+.scrub-years span { position: absolute; top: 8px; transform: translateX(-50%); font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.06em; color: var(--ink-4); }
 .scrub-years span::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 5px; background: var(--line-3); }
 .scrub-mark { position: absolute; top: -18px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--clay); }
 .scrub-today { position: absolute; top: -22px; width: 1px; height: 16px; background: var(--acc); }
 .scrub-list { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line-2); }
 .scrub-list li { display: grid; grid-template-columns: 130px 1fr auto; gap: 18px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--line); }
-.scrub-list .mono { font-size: 10px; color: var(--clay); }
+.scrub-list .mono { font-size: 12.5px; color: var(--clay); }
 .scrub-list b { font-weight: 400; color: var(--ink); }
 .scrub-list em { font-style: normal; color: var(--ink-3); font-size: 14px; text-align: right; }
 .scrub-list li.none { display: block; color: var(--ink-4); font-size: 14px; }
@@ -1132,8 +1132,8 @@ body.touring .foot { padding-bottom: 150px; }
 .proof-top { display: flex; justify-content: space-between; align-items: center; }
 .proof-ic { color: var(--acc); display: inline-flex; }
 .proof p { flex: 1; }
-.proof-req { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); }
-.proof-view { align-self: start; font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--acc); padding-bottom: 2px; }
+.proof-req { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); }
+.proof-view { align-self: start; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--acc); padding-bottom: 2px; }
 .lb { position: relative; margin: 0; width: min(900px, 100%); }
 .lb img { width: 100%; max-height: 80vh; object-fit: contain; background: var(--bg-1); border: 1px solid var(--line-2); }
 .lb figcaption { margin-top: 12px; color: var(--ink-2); font-size: 14px; text-align: center; }
@@ -1146,11 +1146,11 @@ body.touring .foot { padding-bottom: 150px; }
    next badges, pit wall
    ============================================================ */
 /* sources on the headline numbers */
-.src-btn { position: absolute; top: 16px; right: 18px; font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ok); opacity: 0.8; transition: opacity 0.3s; }
+.src-btn { position: absolute; top: 16px; right: 18px; font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ok); opacity: 0.8; transition: opacity 0.3s; }
 .metric:first-child .src-btn { right: 18px; }
 .src-btn:hover, .src-btn[aria-expanded="true"] { opacity: 1; }
 .src-pop { position: absolute; top: 40px; right: 10px; z-index: 20; width: min(250px, 90vw); padding: 14px 16px; background: var(--bg-1); border: 1px solid var(--line-2); box-shadow: var(--shadow); text-align: left; }
-.src-pop .mono { font-size: 9.5px; margin: 0 0 8px; }
+.src-pop .mono { font-size: 12.5px; margin: 0 0 8px; }
 .src-pop ul { list-style: none; margin: 0; padding: 0; }
 .src-pop li + li { margin-top: 6px; }
 .src-pop a { color: var(--ink); font-size: 14px; text-decoration: none; border-bottom: 1px solid var(--line-3); }
@@ -1161,18 +1161,18 @@ body.touring .foot { padding-bottom: 150px; }
 /* arena: next badge */
 .next-badge { display: grid; grid-template-columns: 54px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
 .next-badge svg.emb { width: 54px; height: 54px; filter: grayscale(1); opacity: 0.45; }
-.next-badge .mono { font-size: 9.5px; color: var(--clay); }
+.next-badge .mono { font-size: 12.5px; color: var(--clay); }
 .next-badge p { margin: 4px 0 0; font-size: 14.5px; color: var(--ink-2); }
-.nb-tag { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); border: 1px dashed var(--line-3); padding: 6px 9px; white-space: nowrap; }
+.nb-tag { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); border: 1px dashed var(--line-3); padding: 6px 9px; white-space: nowrap; }
 .referee a { color: var(--ink); }
 
 /* building now */
 .build-list { list-style: none; margin: 0; padding: 0; max-width: 980px; border-top: 1px solid var(--line-2); }
 .build-list li { display: grid; grid-template-columns: 60px 1fr auto; gap: 20px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); }
-.bl-no { font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; color: var(--clay); }
+.bl-no { font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; color: var(--clay); }
 .build-list b { font: 400 26px/1.15 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .build-list p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
-.bl-st { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); border: 1px solid var(--line-2); padding: 6px 10px; }
+.bl-st { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); border: 1px solid var(--line-2); padding: 6px 10px; }
 .bl-st.on { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 @media (max-width: 720px) { .build-list li { grid-template-columns: 40px 1fr; } .bl-st { grid-column: 2; justify-self: start; } }
 
@@ -1194,15 +1194,15 @@ body.touring .foot { padding-bottom: 150px; }
 .pit-head p { margin: 8px 0 22px; color: var(--ink-3); font-size: 15px; }
 .pit-data { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 22px; border-top: 1px solid var(--line); }
 .pit-data div { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--line); }
-.pit-data dt { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); }
+.pit-data dt { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-4); }
 .pit-data dd { margin: 4px 0 0; font-size: 15px; color: var(--ink); }
 .pit-opts { display: flex; flex-wrap: wrap; gap: 10px; }
-.pit-opts button { padding: 12px 18px; border: 1px solid var(--line-3); font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); transition: border-color 0.3s, background 0.3s, color 0.3s; }
+.pit-opts button { padding: 12px 18px; border: 1px solid var(--line-3); font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); transition: border-color 0.3s, background 0.3s, color 0.3s; }
 .pit-opts button:hover { border-color: var(--ink); color: var(--ink); }
 .pit-opts button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
 .pit-opts button.mine:not([aria-pressed="true"]) { border-color: var(--acc); color: var(--acc); }
 .pit-out p { margin: 20px 0 0; color: var(--ink-2); font-size: 15.5px; max-width: 760px; }
-.pit-out .mono { display: block; margin-bottom: 6px; font-size: 10px; color: var(--clay); }
+.pit-out .mono { display: block; margin-bottom: 6px; font-size: 12.5px; color: var(--clay); }
 .pit-out .pit-why { padding-left: 16px; border-left: 2px solid var(--acc); color: var(--ink); }
 @media (max-width: 720px) { .pit { padding: 20px 16px; } .pit-data { grid-template-columns: 1fr 1fr; } }
 
@@ -1212,7 +1212,7 @@ body.touring .foot { padding-bottom: 150px; }
    guestbook, room tone
    ============================================================ */
 .read-note { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-4); }
-.en-kind { display: block; margin-bottom: 12px; font-size: 9.5px; color: var(--clay); }
+.en-kind { display: block; margin-bottom: 12px; font-size: 12.5px; color: var(--clay); }
 
 /* LinkedIn posts */
 .li-posts { margin-top: 60px; }
@@ -1220,9 +1220,9 @@ body.touring .foot { padding-bottom: 150px; }
 .li-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .li-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--line-2); text-decoration: none; transition: border-color 0.3s, background 0.3s; }
 .li-card:hover { border-color: var(--line-3); background: var(--acc-dim); }
-.li-card .mono { font-size: 9.5px; color: var(--clay); }
+.li-card .mono { font-size: 12.5px; color: var(--clay); }
 .li-card p { margin: 0; flex: 1; color: var(--ink-2); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.li-more { font: 400 10px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); }
+.li-more { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink); }
 .li-empty { margin: 0; color: var(--ink-3); font-size: 15px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .li-empty a { color: var(--ink); }
 @media (max-width: 1100px) { .li-grid { grid-template-columns: 1fr; } }
@@ -1236,7 +1236,7 @@ body.touring .foot { padding-bottom: 150px; }
 .gb-form input:focus { outline: none; border-color: var(--acc); }
 .gb-form input::placeholder { color: var(--ink-4); }
 .gb-note { margin-bottom: 14px; }
-.gb-count { margin-left: auto; font-size: 10px; color: var(--ink-4); }
+.gb-count { margin-left: auto; font-size: 12.5px; color: var(--ink-4); }
 .gb-form .msg-actions { display: flex; align-items: center; gap: 12px; }
 .gb-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
 .gb-list li { padding: 20px 0; border-bottom: 1px solid var(--line); }
@@ -1266,9 +1266,9 @@ body.touring .foot { padding-bottom: 150px; }
 .feat h2 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; max-width: 16ch; }
 .feat-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 1px solid var(--line); }
 .feat-facts div { padding: 16px 18px 0 0; }
-.feat-facts dt { font: 400 9.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-4); }
+.feat-facts dt { font: 400 12.5px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); }
 .feat-facts dd { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
-.feat-go { font: 400 11px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.feat-go { font: 400 13px "Times New Roman", Tinos, Times, serif; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink); }
 .feat-go span { display: inline-block; transition: transform 0.5s cubic-bezier(.16, 1, .3, 1); }
 .feat:hover .feat-go span { transform: translateX(6px); }
 @media (max-width: 720px) { .feat { padding: 26px 20px; } .feat-facts { grid-template-columns: 1fr; } }
@@ -1292,7 +1292,7 @@ body.touring .foot { padding-bottom: 150px; }
 /* arena tabs on tablets and phones: drop the number that collided with the next tab */
 @media (max-width: 1100px) { .dt { grid-template-columns: 40px 1fr; padding-right: 28px; } .dt .no { display: none; } }
 /* pit wall headings keep their own type */
-.pit .kicker { font: 400 11.5px/1.4 "Times New Roman", Tinos, Times, serif; font-style: normal; }
+.pit .kicker { font: 400 13px/1.4 "Times New Roman", Tinos, Times, serif; font-style: normal; }
 .src-pop .src-story { margin: 0 0 12px !important; font-size: 14px !important; color: var(--ink) !important; }
 
 /* ============================================================
@@ -1382,9 +1382,9 @@ body.touring .foot { padding-bottom: 150px; }
 .kicker::before, .frame::after, .crest::after { background: var(--acc); }
 
 /* type: Times labels read as classical small capitals rather than code */
-.mono, .kicker, .btn, .nav-links a, .foot { letter-spacing: 0.16em; }
+.mono, .kicker, .btn, .nav-links a, .foot { letter-spacing: 0.1em; }
 .btn { font-weight: 400; font-size: 12.5px; }
-.btn-sm { font-size: 11.5px; }
+.btn-sm { font-size: 13px; }
 body { font-size: 17px; }
 
 /* calligraphy */
@@ -1720,7 +1720,7 @@ html.motion-off .f1 { display: none; }
 /* vertical caption running up the side, like a magazine cover */
 .portrait-tag { display: none; }
 .portrait.has-photo .portrait-tag { display: block; position: absolute; z-index: 3; right: -4px; top: 16%; writing-mode: vertical-rl; transform: rotate(180deg);
-  font: 400 11px "Times New Roman", Tinos, serif; letter-spacing: 0.32em; text-transform: uppercase; color: var(--ink-3); }
+  font: 400 13px "Times New Roman", Tinos, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
 .portrait.has-photo .portrait-tag::before { content: ""; display: inline-block; width: 1px; height: 36px; margin-bottom: 14px; background: var(--acc); vertical-align: middle; }
 /* entrance: the photo rises out of the arch */
 .hero.launch .portrait.has-photo .frame > img { animation: riseUp 1.1s cubic-bezier(.2, .9, .25, 1) 0.3s both; }
@@ -1867,7 +1867,7 @@ html.motion-off .f1 { display: none; }
 .nudge-btns { display: flex; gap: 8px; align-items: center; flex: none; }
 /* keyboard shortcuts */
 .keys { position: fixed; right: 24px; bottom: 24px; z-index: 95; width: 260px; padding: 18px 20px; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: var(--shadow); }
-.keys .mono { font-size: 10px; margin: 0 0 10px; }
+.keys .mono { font-size: 12.5px; margin: 0 0 10px; }
 .keys dl { margin: 0; display: grid; gap: 6px; }
 .keys dl div { display: flex; gap: 12px; align-items: center; }
 .keys dt { min-width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--line-3); border-radius: 6px; font: 400 12px "Times New Roman", serif; color: var(--ink); }
@@ -1946,7 +1946,7 @@ html.still .creed-q em { background-size: 100% 12px !important; }
 /* phone menu: all six links fit on one line, so Contact is never hidden */
 @media (max-width: 560px) {
   .nav .nav-links { justify-content: space-between; gap: 6px; padding: 0 0 2px; overflow: visible; }
-  .nav .nav-links a { font-size: clamp(9.5px, 2.85vw, 12px); letter-spacing: 0.04em; padding: 12px 0; }
+  .nav .nav-links a { font-size: clamp(11.5px, 3.1vw, 13px); letter-spacing: 0; padding: 14px 0; }
   .nav .nav-links a::after { bottom: 6px; }
   .hero-in > *, .hero-copy { min-width: 0; }
   .hero .status-inline { white-space: normal; }
@@ -1991,3 +1991,11 @@ html.still .creed-q em { background-size: 100% 12px !important; }
 @media (min-width: 861px) { .nav-links a { font-size: 12.5px !important; } }
 .hero-facts dt, .hero-links a, .hero-links button, .status-inline, .kicker { font-size: 12.5px !important; }
 .hero-facts dd { font-size: 16px; } .hero-facts dd small { font-size: 13.5px; }
+
+/* audit, 27 Dec: small labels are at least 12.5px, and everything you tap on a phone is big enough to hit */
+[data-theme="light"] .src-btn { color: #3f6a3b; opacity: 1; }
+.src-btn { opacity: 1; padding: 6px 0; margin-top: 6px !important; }
+@media (max-width: 860px), (pointer: coarse) {
+  .hero-ask, .proof-view, .cert-verify, .docs a, .ref-verify, .proj-links a, .cite-btn, .li-more, .case-btn, .foot a, .foot button, .geo-badge, .city-tabs button, .filters button, .refnote a, a[href="#refreq"] { min-height: 40px; display: inline-flex; align-items: center; }
+  .src-btn { min-height: 40px; padding: 0 14px 0 0; }
+}

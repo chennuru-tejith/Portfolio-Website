@@ -20,7 +20,7 @@ const light = { ...edits }; delete light.posts;
 const safeJson = JSON.stringify(light).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post)\.js|css\/(?:admin|tools|driver|blog)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post|app|awards|geo-check|geo-track)\.js|css\/(?:admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -71,7 +71,7 @@ const crumbs = (name, path) => `<script type="application/ld+json">${JSON.string
 
 // ---------- static résumé (inside #resume, replaced by the app on load) ----------
 const staticResume = `<div class="resume"><div class="r-sheet">
-<header class="r-head"><p class="r-name">${esc(P.name)}</p><p class="r-role">${esc(P.title)} · BBA + MBA, O.P. Jindal Global University</p><p>${esc(entity)}</p></header>
+<header class="r-head"><p class="r-name" role="heading" aria-level="1">${esc(P.name)}</p><p class="r-role">${esc(P.title)} · BBA + MBA, O.P. Jindal Global University</p><p>${esc(entity)}</p></header>
 <section class="r-sec"><h2>Experience</h2><div>${D.experience.map((e) => `<div class="r-item"><h3>${esc(e.role)}, ${esc(firstOrg(e.org))}</h3><p>${esc(e.when)}</p><ul>${e.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></section>
 <section class="r-sec"><h2>Leadership</h2><ul>${D.leadership.map((l) => `<li>${esc(l.role)}, ${esc(l.org)} (${esc(l.when)})</li>`).join("")}</ul></section>
 <section class="r-sec"><h2>Education</h2><ul>${D.education.map((e) => `<li>${esc(e.degree)}, ${esc(e.school)} (${esc(e.when)}, ${esc(e.score)})</li>`).join("")}</ul></section>
@@ -83,6 +83,12 @@ const staticResume = `<div class="resume"><div class="r-sheet">
 const emailSafe = P.email.replace("@", " [at] ").replace(/\./g, " [dot] ");
 const a = D.availability || {};
 const q = (h, body) => `<section><h2>${h}</h2>${body}</section>`;
+const og = (t, d, path) => `<meta property="og:title" content="${esc(t)}" />
+<meta property="og:description" content="${esc(d)}" />
+<meta property="og:type" content="profile" />
+<meta property="og:url" content="${esc(abs(path))}" />
+<meta property="og:image" content="${esc(abs("assets/og.png"))}" />
+<meta name="twitter:card" content="summary_large_image" />`;
 const pageStyle = (html) => html.match(/<style>[\s\S]*?<\/style>/)[0];
 const profile = `<!doctype html>
 <html lang="en">
@@ -90,8 +96,9 @@ const profile = `<!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
-<title>Chennuru Tejith | Profile | BBA + MBA, O.P. Jindal Global University</title>
-<meta name="description" content="${esc(entity)}" />
+<title>Chennuru Tejith | Profile</title>
+<meta name="description" content="Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page." />
+${og(`${P.name} | Profile`, "Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page.", "profile.html")}
 <meta name="author" content="${esc(P.name)}" />
 ${base ? `<link rel="canonical" href="${esc(abs("profile.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
@@ -213,7 +220,8 @@ const press = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Press kit</title>
-<meta name="description" content="${esc(bios.short || entity)}" />
+<meta name="description" content="Short and long bios, photo, crest and citation for anyone introducing or writing about Chennuru Tejith." />
+${og(`${P.name} | Press kit`, "Bios, photo, crest and citation.", "press.html")}
 ${base ? `<link rel="canonical" href="${esc(abs("press.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
@@ -365,7 +373,7 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
   fs.writeFileSync("ai-index.html", restamp(page));
 }
-for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html", "geo-check.html", "geo-track.html", "geo-tests.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
 
 // ---------- blog.html, blog/<post>.html and feed.xml: written on the admin page, kept in content/site.json ----------
 const POST = require("./js/post.js");
