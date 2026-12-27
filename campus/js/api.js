@@ -116,7 +116,7 @@
     // the Friday Drop, and a copy of your own data
     joinDrop: (seats) => rpc("join_drop", { seats }), leaveDrop: () => rpc("leave_drop"), answerDrop: (id, yes, hello) => rpc("answer_drop", { id, yes, hello }), myData: () => rpc("my_data"),
     // agreeing, alerts, sign-ins, complaints
-    agree: (what) => rpc("agree", { what }), here: () => rpc("here"), signins: () => rpc("my_signins"), alertsOn: (x) => rpc("alerts_on", x), alertsOff: () => rpc("alerts_off"), decide: (id, decision) => rpc("decide_complaint", { id, decision }), numbers: () => rpc("numbers"),
+    look: () => rpc("look"), agree: (what) => rpc("agree", { what }), here: () => rpc("here"), signins: () => rpc("my_signins"), alertsOn: (x) => rpc("alerts_on", x), alertsOff: () => rpc("alerts_off"), decide: (id, decision) => rpc("decide_complaint", { id, decision }), numbers: () => rpc("numbers"),
     complain: async (x) => call("/rest/v1/rpc/complain", "POST", x, me ? await token().catch(() => null) : null), complaintState: (ticket, email) => call("/rest/v1/rpc/complaint_state", "POST", { ticket, email }),
     outAll: async () => { await authed("/auth/v1/logout?scope=global", "POST"); me = null; urls.clear(); keep(); },
     older: (c) => all("posts", "created_at.desc", 200, "&circle=eq." + c),
