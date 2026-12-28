@@ -40,6 +40,7 @@ Chennuru Tejith is an integrated BBA (Hons.) + MBA student at O.P. Jindal Global
 - [Citation tracker](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-track.html): free tool that measures how often AI tools show a website, over repeated runs
 - [Test results](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/geo-tests.html): how reliable GEO Check is, including what went badly
 - [India AI-Readiness Index](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/ai-index.html): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
+- [AI Visibility League: MBA colleges in India](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/league.html): which MBA colleges ChatGPT, Gemini, Google AI Mode and Copilot name, counted across 120 answers
 - [Free tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/tools.html): everything here that anyone can use
 - [What does the internet say about me?](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/about-me.html): a self-check of your own pages and of what AI tools say about you
 - [Student tools](https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/students.html): internship messages, application tracker, AI source checks

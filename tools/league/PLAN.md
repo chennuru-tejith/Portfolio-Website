@@ -47,3 +47,6 @@ Each share is shown with a 95% range, made by resampling the ten questions, beca
 
 ## Change made during collection
 The collection service allows about 19 answers a day on a free plan, so the 120 answers are gathered over about a week from 23 December 2026 and not in one night. The questions, tools and rules are unchanged. When this was written, 17 answers had been collected. The opening of one of them, ChatGPT's first answer to question 1, had been read to check that collection worked, and nothing had been counted.
+
+## Result
+All 120 answers were in by 28 December 2026. Two answers timed out and were asked again once, as the rules allow. colleges.py holds the names and short forms, score.py makes data/ai-league.json, and build.js makes league.html. Plain XLRI counts for Jamshedpur; XLRI Delhi-NCR counts separately when named. ISB's two campuses count as one, because answers name them as one programme. On a hand check of 14 random answers, every college was found and none was wrong.

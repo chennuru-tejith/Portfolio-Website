@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta name="theme-color" content="#03071e" />
+<title>AI Visibility League: the MBA colleges AI names most</title>
+<meta name="description" content="Which MBA colleges in India do ChatGPT, Gemini, Google AI Mode and Copilot name? 10 questions, 120 answers, 86 colleges ranked. Find yours." />
+<meta name="author" content="Chennuru Tejith" />
+<link rel="canonical" href="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/league.html" />
+<meta property="og:title" content="AI Visibility League: the MBA colleges AI names most" />
+<meta property="og:description" content="Which MBA colleges in India do ChatGPT, Gemini, Google AI Mode and Copilot name? 10 questions, 120 answers, 86 colleges ranked. Find yours." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/league.html" />
+<meta property="og:image" content="https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/assets/og-research.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="assets/favicon-64.png" />
+<link rel="stylesheet" href="css/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"AI Visibility League: MBA colleges in India","description":"Which MBA colleges in India do ChatGPT, Gemini, Google AI Mode and Copilot name? 10 questions, 120 answers, 86 colleges ranked. Find yours.","url":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/league.html","dateModified":"{{ISO}}","license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Person","@id":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/#person","name":"Chennuru Tejith"},"distribution":{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://portfolio-website-ten-chi-dtuh5a5jog.vercel.app/data/ai-league.json"}}</script>
+<script src="js/boot.js?v=438"></script>
+<link rel="stylesheet" href="css/geo-check.css?v=7" />
+<link rel="stylesheet" href="css/tools.css" />
+</head>
+<body>
+<header class="bar"></header>
+<main>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html">Test results</a><a href="ai-index.html">India Index</a><a href="league.html" aria-current="page">MBA League</a></nav>
+<section class="top"><h1 class="long">Which MBA colleges does AI name?</h1>
+<p class="lead">I asked ChatGPT, Gemini, Google AI Mode and Copilot ten questions about MBA colleges in India, three times each, from {{DAYS}}. This counts who they named.</p></section>
+<dl class="facts">
+<div><dt>answers read, {{EACH}} from each of the four AI tools</dt><dd>{{ANSWERS}}</dd></div>
+<div><dt>colleges were named at least once</dt><dd>{{COLLEGES}}</dd></div>
+<div><dt>of them came up in half of the answers or more</dt><dd>{{HALF}}</dd></div>
+</dl>
+<p class="lg-note"><b>Before you read the ranking:</b> it counts mentions and doesn't measure quality. One of the ten questions asks only about private colleges, so the IIMs can't appear there. Without that question, {{NOPRIV}} lead. The places near the top are too close to separate.</p>
+<p class="lg-note">I study at O.P. Jindal Global University, which is in this list at {{JGU}}. The questions and the counting rules were fixed before any AI tool was asked.</p>
+<div class="find" id="find" hidden><p><label for="q">Find your college</label><input id="q" type="search" autocomplete="off" /></p></div>
+<p class="count" id="count" role="status"></p>
+<table class="index lg" id="league"><thead><tr><th scope="col">Rank</th><th scope="col">College</th><th scope="col">Named in</th><th scope="col">Likely range</th><th scope="col">ChatGPT</th><th scope="col">Gemini</th><th scope="col">AI Mode</th><th scope="col">Copilot</th></tr></thead><tbody>
+{{ROWS}}
+</tbody></table>
+<p class="lg-more" id="more" hidden><button type="button" class="btn quiet">Show all {{COLLEGES}} colleges</button></p>
+<section class="method">
+<h2>Who comes up for each question?</h2>
+<p>Each question got twelve answers. The number is how many of them named the college.</p>
+<dl class="lg-q">
+{{QUESTIONS}}
+</dl>
+<h2>What stands out?</h2>
+<ul>
+<li>An answer names {{PER}} colleges on average. {{ONCE}} of the {{COLLEGES}} colleges came up in only one answer.</li>
+<li>Ask the same tool the same question again and about {{OVERLAP}}% of all the names in the two answers appear in both. One answer on its own isn't a reliable list.</li>
+<li>The question matters more than the tool. {{PRIVGAP}}</li>
+<li>The website shown as a source most often was {{SRCONE}}, in {{SRCN}} of the {{WITHSRC}} answers that listed sources. After it came {{SRCNEXT}}.</li>
+</ul>
+<h2>How is the rank worked out?</h2>
+<p>A college scores one for every answer that names it, by its full name or a usual short form such as SIBM or FMS. Each tool counts equally. If two colleges are level, the one usually named earlier in the answer goes first.</p>
+<p>IIMs and IITs count one by one, and "the IIMs" on its own counts for none of them. A plain "XLRI" counts for Jamshedpur, because that is its main campus.</p>
+<p>The likely range shows how far the share could move with other questions of this kind. I got it by drawing ten questions at random from these ten, 10,000 times. If two ranges overlap a lot, don't read much into which college is higher.</p>
+<h2>What doesn't it show?</h2>
+<ul>
+<li><b>It isn't a ranking of colleges.</b> A college can be excellent and rarely named. Check fees, placements and approvals with the college itself.</li>
+<li><b>Praise and criticism count the same.</b> An answer that warns against a college counts the same as one that recommends it.</li>
+<li><b>It's ten questions in one week.</b> Other questions would bring up other colleges, and AI answers change.</li>
+<li><b>You may see different answers.</b> These were asked from India without an account, through a collection service. Your own history and settings can change what you get.</li>
+</ul>
+<h2>Is your college missing or wrong?</h2>
+<p>A college that isn't in the table wasn't named in any of the {{ANSWERS}} answers. If you think I've missed one or mixed two up, <a href="./#contact">write to me</a>.</p>
+<h2>Who made this?</h2>
+<p>I did, as a student project alongside my <a href="./#research">research paper</a>. No one paid for it. The <a href="data/ai-league.json">data</a>, with every college found in every answer, is free to use under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a> with a link to this page.</p>
+<p class="meta">By <a href="./">Chennuru Tejith</a>. <time datetime="{{ISO}}">Collected {{DAYS}}</time>.</p>
+</section>
+</main>
+<script src="js/league.js"></script>
+  <script src="js/guard.js"></script>
+</body>
+</html>

@@ -25,7 +25,7 @@
 <body>
 <header class="bar"><a class="logo" href="./">Tejith</a><nav aria-label="Site"><a href="./#work">Work</a><a href="./#research">Research</a><a href="tools.html">Free tools</a><a href="./#contact">Contact</a></nav></header>
 <main>
-<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html">Test results</a><a href="ai-index.html" aria-current="page">India Index</a></nav>
+<nav class="tabs" aria-label="GEO tools"><a href="geo-check.html">Check a page</a><a href="geo-track.html">Track citations</a><a href="geo-tests.html">Test results</a><a href="ai-index.html" aria-current="page">India Index</a><a href="league.html">MBA League</a></nav>
 <section class="top"><h1 class="long">India AI-Readiness Index</h1>
 <p class="lead">Can AI search read the websites of India's biggest companies and top-ranked universities? I checked the home pages of the NIFTY 50 and NIRF's top 50 universities on {{DAY}}.</p></section>
 <dl class="facts">

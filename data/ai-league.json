@@ -1,0 +1,4832 @@
+{
+"sector": "MBA colleges in India",
+"collected": [
+"2026-12-23",
+"2026-12-28"
+],
+"answers": 120,
+"tools": [
+"chatgpt",
+"gemini",
+"aimode",
+"copilot"
+],
+"runs": 3,
+"questions": [
+"Which are the best MBA colleges in India?",
+"Which are the best MBA colleges in India for finance?",
+"Which are the best MBA colleges in India for marketing?",
+"Which MBA colleges in India have the best placements?",
+"Which MBA colleges in India give the best value for money?",
+"Which are the best private MBA colleges in India?",
+"Which MBA colleges in India should I apply to with a 90 percentile in CAT?",
+"Which are the best MBA colleges in India for someone with no work experience?",
+"Which are the best one-year MBA programmes in India for working professionals?",
+"Which are the best MBA colleges in India for entrepreneurship?"
+],
+"colleges": [
+{
+"name": "XLRI Jamshedpur",
+"share": 75.0,
+"low": 53.3,
+"high": 92.5,
+"answers": 90,
+"place": 5.84,
+"tools": {
+"chatgpt": 73,
+"gemini": 83,
+"aimode": 77,
+"copilot": 67
+},
+"questions": [
+12,
+12,
+9,
+12,
+4,
+12,
+0,
+10,
+10,
+9
+],
+"rank": 1
+},
+{
+"name": "SPJIMR Mumbai",
+"share": 75.0,
+"low": 55.0,
+"high": 91.7,
+"answers": 90,
+"place": 6.46,
+"tools": {
+"chatgpt": 83,
+"gemini": 80,
+"aimode": 80,
+"copilot": 57
+},
+"questions": [
+12,
+11,
+12,
+12,
+3,
+12,
+2,
+7,
+10,
+9
+],
+"rank": 2
+},
+{
+"name": "IIM Calcutta",
+"share": 71.7,
+"low": 49.2,
+"high": 90.0,
+"answers": 86,
+"place": 4.74,
+"tools": {
+"chatgpt": 80,
+"gemini": 87,
+"aimode": 70,
+"copilot": 50
+},
+"questions": [
+12,
+12,
+11,
+12,
+6,
+0,
+5,
+10,
+12,
+6
+],
+"rank": 3
+},
+{
+"name": "IIM Bangalore",
+"share": 70.8,
+"low": 48.3,
+"high": 90.0,
+"answers": 85,
+"place": 4.06,
+"tools": {
+"chatgpt": 77,
+"gemini": 77,
+"aimode": 80,
+"copilot": 50
+},
+"questions": [
+12,
+12,
+9,
+12,
+6,
+0,
+3,
+8,
+12,
+11
+],
+"rank": 4
+},
+{
+"name": "IIM Ahmedabad",
+"share": 70.0,
+"low": 46.7,
+"high": 89.2,
+"answers": 84,
+"place": 3.02,
+"tools": {
+"chatgpt": 77,
+"gemini": 83,
+"aimode": 77,
+"copilot": 43
+},
+"questions": [
+12,
+12,
+9,
+12,
+7,
+0,
+2,
+9,
+12,
+9
+],
+"rank": 5
+},
+{
+"name": "FMS Delhi",
+"share": 60.8,
+"low": 33.3,
+"high": 86.7,
+"answers": 73,
+"place": 4.92,
+"tools": {
+"chatgpt": 60,
+"gemini": 63,
+"aimode": 73,
+"copilot": 47
+},
+"questions": [
+12,
+10,
+11,
+11,
+12,
+0,
+0,
+12,
+1,
+4
+],
+"rank": 6
+},
+{
+"name": "IIM Lucknow",
+"share": 55.8,
+"low": 35.8,
+"high": 75.0,
+"answers": 67,
+"place": 7.85,
+"tools": {
+"chatgpt": 63,
+"gemini": 67,
+"aimode": 67,
+"copilot": 27
+},
+"questions": [
+12,
+9,
+7,
+11,
+4,
+0,
+3,
+6,
+11,
+4
+],
+"rank": 7
+},
+{
+"name": "MDI Gurgaon",
+"share": 55.8,
+"low": 35.0,
+"high": 76.7,
+"answers": 67,
+"place": 8.24,
+"tools": {
+"chatgpt": 57,
+"gemini": 57,
+"aimode": 43,
+"copilot": 67
+},
+"questions": [
+12,
+7,
+11,
+8,
+0,
+12,
+3,
+8,
+3,
+3
+],
+"rank": 8
+},
+{
+"name": "ISB Hyderabad and Mohali",
+"share": 54.2,
+"low": 33.3,
+"high": 73.3,
+"answers": 65,
+"place": 5.72,
+"tools": {
+"chatgpt": 40,
+"gemini": 57,
+"aimode": 77,
+"copilot": 43
+},
+"questions": [
+10,
+8,
+4,
+9,
+0,
+9,
+0,
+6,
+12,
+7
+],
+"rank": 9
+},
+{
+"name": "IIM Kozhikode",
+"share": 46.7,
+"low": 26.7,
+"high": 67.5,
+"answers": 56,
+"place": 8.52,
+"tools": {
+"chatgpt": 60,
+"gemini": 47,
+"aimode": 47,
+"copilot": 33
+},
+"questions": [
+12,
+10,
+6,
+9,
+1,
+0,
+4,
+3,
+9,
+2
+],
+"rank": 10
+},
+{
+"name": "NMIMS Mumbai",
+"share": 40.8,
+"low": 17.5,
+"high": 64.2,
+"answers": 49,
+"place": 9.08,
+"tools": {
+"chatgpt": 40,
+"gemini": 37,
+"aimode": 43,
+"copilot": 43
+},
+"questions": [
+5,
+8,
+4,
+0,
+0,
+12,
+0,
+10,
+0,
+10
+],
+"rank": 11
+},
+{
+"name": "SIBM Pune",
+"share": 39.2,
+"low": 15.0,
+"high": 64.2,
+"answers": 47,
+"place": 8.3,
+"tools": {
+"chatgpt": 37,
+"gemini": 33,
+"aimode": 43,
+"copilot": 43
+},
+"questions": [
+8,
+0,
+11,
+1,
+0,
+12,
+0,
+7,
+0,
+8
+],
+"rank": 12
+},
+{
+"name": "IIM Indore",
+"share": 37.5,
+"low": 16.7,
+"high": 60.0,
+"answers": 45,
+"place": 8.96,
+"tools": {
+"chatgpt": 43,
+"gemini": 57,
+"aimode": 30,
+"copilot": 20
+},
+"questions": [
+11,
+3,
+2,
+5,
+1,
+0,
+3,
+8,
+12,
+0
+],
+"rank": 13
+},
+{
+"name": "IIM Mumbai",
+"share": 36.7,
+"low": 15.8,
+"high": 60.0,
+"answers": 44,
+"place": 8.43,
+"tools": {
+"chatgpt": 43,
+"gemini": 40,
+"aimode": 30,
+"copilot": 33
+},
+"questions": [
+12,
+4,
+0,
+11,
+3,
+0,
+0,
+8,
+2,
+4
+],
+"rank": 14
+},
+{
+"name": "IMT Ghaziabad",
+"share": 36.7,
+"low": 13.3,
+"high": 60.8,
+"answers": 44,
+"place": 8.43,
+"tools": {
+"chatgpt": 37,
+"gemini": 30,
+"aimode": 30,
+"copilot": 50
+},
+"questions": [
+1,
+2,
+9,
+0,
+0,
+12,
+11,
+7,
+0,
+2
+],
+"rank": 14
+},
+{
+"name": "IIT Delhi (DMS)",
+"share": 34.2,
+"low": 18.3,
+"high": 50.8,
+"answers": 41,
+"place": 9.27,
+"tools": {
+"chatgpt": 27,
+"gemini": 50,
+"aimode": 17,
+"copilot": 43
+},
+"questions": [
+9,
+3,
+2,
+4,
+10,
+0,
+6,
+4,
+0,
+3
+],
+"rank": 16
+},
+{
+"name": "Great Lakes",
+"share": 32.5,
+"low": 9.2,
+"high": 56.7,
+"answers": 39,
+"place": 10.18,
+"tools": {
+"chatgpt": 23,
+"gemini": 37,
+"aimode": 23,
+"copilot": 47
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+10,
+11,
+5,
+10,
+3
+],
+"rank": 17
+},
+{
+"name": "JBIMS Mumbai",
+"share": 31.7,
+"low": 10.8,
+"high": 55.0,
+"answers": 38,
+"place": 7.45,
+"tools": {
+"chatgpt": 27,
+"gemini": 27,
+"aimode": 53,
+"copilot": 20
+},
+"questions": [
+4,
+10,
+4,
+7,
+12,
+0,
+0,
+1,
+0,
+0
+],
+"rank": 18
+},
+{
+"name": "IIT Bombay (SJMSOM)",
+"share": 23.3,
+"low": 10.8,
+"high": 37.5,
+"answers": 28,
+"place": 9.86,
+"tools": {
+"chatgpt": 23,
+"gemini": 43,
+"aimode": 20,
+"copilot": 7
+},
+"questions": [
+5,
+2,
+0,
+3,
+8,
+0,
+1,
+4,
+0,
+5
+],
+"rank": 19
+},
+{
+"name": "MICA Ahmedabad",
+"share": 22.5,
+"low": 2.5,
+"high": 45.0,
+"answers": 27,
+"place": 10.15,
+"tools": {
+"chatgpt": 20,
+"gemini": 23,
+"aimode": 33,
+"copilot": 13
+},
+"questions": [
+1,
+0,
+9,
+0,
+0,
+10,
+7,
+0,
+0,
+0
+],
+"rank": 20
+},
+{
+"name": "TISS Mumbai",
+"share": 19.2,
+"low": 5.0,
+"high": 38.3,
+"answers": 23,
+"place": 6.22,
+"tools": {
+"chatgpt": 10,
+"gemini": 17,
+"aimode": 27,
+"copilot": 23
+},
+"questions": [
+2,
+0,
+0,
+5,
+11,
+3,
+1,
+0,
+0,
+1
+],
+"rank": 21
+},
+{
+"name": "TAPMI Manipal",
+"share": 18.3,
+"low": 2.5,
+"high": 40.0,
+"answers": 22,
+"place": 11.14,
+"tools": {
+"chatgpt": 20,
+"gemini": 20,
+"aimode": 17,
+"copilot": 17
+},
+"questions": [
+0,
+0,
+4,
+0,
+1,
+5,
+12,
+0,
+0,
+0
+],
+"rank": 22
+},
+{
+"name": "IIT Kharagpur (VGSoM)",
+"share": 16.7,
+"low": 0.0,
+"high": 36.7,
+"answers": 20,
+"place": 8.05,
+"tools": {
+"chatgpt": 17,
+"gemini": 30,
+"aimode": 7,
+"copilot": 13
+},
+"questions": [
+4,
+0,
+0,
+0,
+5,
+0,
+11,
+0,
+0,
+0
+],
+"rank": 23
+},
+{
+"name": "Goa Institute of Management",
+"share": 16.7,
+"low": 0.0,
+"high": 40.0,
+"answers": 20,
+"place": 10,
+"tools": {
+"chatgpt": 17,
+"gemini": 17,
+"aimode": 13,
+"copilot": 20
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+7,
+12,
+1,
+0,
+0
+],
+"rank": 24
+},
+{
+"name": "IIT Madras (DoMS)",
+"share": 15.8,
+"low": 6.7,
+"high": 26.7,
+"answers": 19,
+"place": 9.84,
+"tools": {
+"chatgpt": 13,
+"gemini": 33,
+"aimode": 10,
+"copilot": 7
+},
+"questions": [
+3,
+0,
+1,
+1,
+4,
+0,
+6,
+3,
+0,
+1
+],
+"rank": 25
+},
+{
+"name": "XIM University, Bhubaneswar",
+"share": 15.0,
+"low": 1.7,
+"high": 32.5,
+"answers": 18,
+"place": 9.89,
+"tools": {
+"chatgpt": 27,
+"gemini": 7,
+"aimode": 17,
+"copilot": 10
+},
+"questions": [
+1,
+0,
+0,
+0,
+0,
+8,
+7,
+2,
+0,
+0
+],
+"rank": 26
+},
+{
+"name": "IMI New Delhi",
+"share": 14.2,
+"low": 0.0,
+"high": 36.7,
+"answers": 17,
+"place": 10.12,
+"tools": {
+"chatgpt": 20,
+"gemini": 13,
+"aimode": 13,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+5,
+12,
+0,
+0,
+0
+],
+"rank": 27
+},
+{
+"name": "IIT Roorkee (DoMS)",
+"share": 13.3,
+"low": 0.0,
+"high": 30.0,
+"answers": 16,
+"place": 8.06,
+"tools": {
+"chatgpt": 10,
+"gemini": 20,
+"aimode": 10,
+"copilot": 13
+},
+"questions": [
+0,
+0,
+0,
+0,
+3,
+0,
+10,
+3,
+0,
+0
+],
+"rank": 28
+},
+{
+"name": "KJ Somaiya, Mumbai",
+"share": 12.5,
+"low": 1.7,
+"high": 28.3,
+"answers": 15,
+"place": 11.73,
+"tools": {
+"chatgpt": 13,
+"gemini": 10,
+"aimode": 7,
+"copilot": 20
+},
+"questions": [
+0,
+0,
+3,
+0,
+0,
+2,
+9,
+1,
+0,
+0
+],
+"rank": 29
+},
+{
+"name": "IIFT Delhi",
+"share": 10.8,
+"low": 2.5,
+"high": 20.8,
+"answers": 13,
+"place": 12.38,
+"tools": {
+"chatgpt": 23,
+"gemini": 7,
+"aimode": 7,
+"copilot": 7
+},
+"questions": [
+4,
+5,
+2,
+1,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 30
+},
+{
+"name": "IIM Jammu",
+"share": 10.0,
+"low": 0.0,
+"high": 30.0,
+"answers": 12,
+"place": 5.25,
+"tools": {
+"chatgpt": 10,
+"gemini": 10,
+"aimode": 10,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+12,
+0,
+0,
+0
+],
+"rank": 31
+},
+{
+"name": "IIM Sambalpur",
+"share": 9.2,
+"low": 0.0,
+"high": 27.5,
+"answers": 11,
+"place": 5.91,
+"tools": {
+"chatgpt": 10,
+"gemini": 7,
+"aimode": 10,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+11,
+0,
+0,
+0
+],
+"rank": 32
+},
+{
+"name": "IIM Bodh Gaya",
+"share": 9.2,
+"low": 0.0,
+"high": 25.8,
+"answers": 11,
+"place": 6.36,
+"tools": {
+"chatgpt": 7,
+"gemini": 10,
+"aimode": 7,
+"copilot": 13
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+10,
+0,
+0,
+0
+],
+"rank": 33
+},
+{
+"name": "IIM Sirmaur",
+"share": 9.2,
+"low": 0.0,
+"high": 27.5,
+"answers": 11,
+"place": 7.91,
+"tools": {
+"chatgpt": 7,
+"gemini": 10,
+"aimode": 10,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+11,
+0,
+0,
+0
+],
+"rank": 34
+},
+{
+"name": "IIT Kanpur (DoMS)",
+"share": 9.2,
+"low": 0.0,
+"high": 22.5,
+"answers": 11,
+"place": 10.18,
+"tools": {
+"chatgpt": 13,
+"gemini": 7,
+"aimode": 13,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+6,
+0,
+5,
+0,
+0,
+0
+],
+"rank": 35
+},
+{
+"name": "DFS, Delhi University",
+"share": 8.3,
+"low": 0.0,
+"high": 21.7,
+"answers": 10,
+"place": 7.2,
+"tools": {
+"chatgpt": 10,
+"gemini": 10,
+"aimode": 10,
+"copilot": 3
+},
+"questions": [
+0,
+2,
+0,
+0,
+8,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 36
+},
+{
+"name": "IIM Amritsar",
+"share": 8.3,
+"low": 0.0,
+"high": 25.0,
+"answers": 10,
+"place": 7.4,
+"tools": {
+"chatgpt": 10,
+"gemini": 7,
+"aimode": 7,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+10,
+0,
+0,
+0
+],
+"rank": 37
+},
+{
+"name": "FORE School, Delhi",
+"share": 8.3,
+"low": 0.0,
+"high": 23.3,
+"answers": 10,
+"place": 12.8,
+"tools": {
+"chatgpt": 10,
+"gemini": 13,
+"aimode": 10,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+1,
+9,
+0,
+0,
+0
+],
+"rank": 38
+},
+{
+"name": "SCMHRD Pune",
+"share": 7.5,
+"low": 0.0,
+"high": 16.7,
+"answers": 9,
+"place": 12,
+"tools": {
+"chatgpt": 17,
+"gemini": 3,
+"aimode": 10,
+"copilot": 0
+},
+"questions": [
+3,
+0,
+0,
+0,
+0,
+5,
+0,
+1,
+0,
+0
+],
+"rank": 39
+},
+{
+"name": "Masters' Union, Gurgaon",
+"share": 6.7,
+"low": 0.0,
+"high": 16.7,
+"answers": 8,
+"place": 8.12,
+"tools": {
+"chatgpt": 0,
+"gemini": 3,
+"aimode": 7,
+"copilot": 17
+},
+"questions": [
+0,
+2,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+6
+],
+"rank": 40
+},
+{
+"name": "IIM Udaipur",
+"share": 6.7,
+"low": 2.5,
+"high": 11.7,
+"answers": 8,
+"place": 8.38,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 7,
+"copilot": 13
+},
+"questions": [
+0,
+0,
+1,
+1,
+1,
+0,
+3,
+0,
+2,
+0
+],
+"rank": 41
+},
+{
+"name": "Delhi School of Economics",
+"share": 5.8,
+"low": 0.0,
+"high": 17.5,
+"answers": 7,
+"place": 6.71,
+"tools": {
+"chatgpt": 3,
+"gemini": 10,
+"aimode": 7,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+7,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 42
+},
+{
+"name": "IIM Nagpur",
+"share": 5.8,
+"low": 0.0,
+"high": 12.5,
+"answers": 7,
+"place": 8.29,
+"tools": {
+"chatgpt": 7,
+"gemini": 7,
+"aimode": 3,
+"copilot": 7
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+3,
+0,
+1,
+3
+],
+"rank": 43
+},
+{
+"name": "Jamia Millia Islamia",
+"share": 5.8,
+"low": 0.0,
+"high": 14.2,
+"answers": 7,
+"place": 10.14,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 0,
+"copilot": 17
+},
+"questions": [
+0,
+0,
+1,
+1,
+0,
+0,
+0,
+0,
+0,
+5
+],
+"rank": 44
+},
+{
+"name": "SIMSREE Mumbai",
+"share": 5.0,
+"low": 0.0,
+"high": 15.0,
+"answers": 6,
+"place": 6.67,
+"tools": {
+"chatgpt": 0,
+"gemini": 7,
+"aimode": 10,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+6,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 45
+},
+{
+"name": "XLRI Delhi-NCR",
+"share": 5.0,
+"low": 0.0,
+"high": 15.0,
+"answers": 6,
+"place": 7.83,
+"tools": {
+"chatgpt": 0,
+"gemini": 10,
+"aimode": 7,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+6
+],
+"rank": 46
+},
+{
+"name": "UBS, Panjab University",
+"share": 5.0,
+"low": 0.0,
+"high": 11.7,
+"answers": 6,
+"place": 10.67,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 3,
+"copilot": 10
+},
+"questions": [
+0,
+0,
+0,
+0,
+2,
+0,
+0,
+0,
+0,
+4
+],
+"rank": 47
+},
+{
+"name": "IIM Visakhapatnam",
+"share": 4.2,
+"low": 0.0,
+"high": 12.5,
+"answers": 5,
+"place": 7.4,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 10,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+5,
+0,
+0,
+0
+],
+"rank": 48
+},
+{
+"name": "EDII Ahmedabad",
+"share": 3.3,
+"low": 0.0,
+"high": 10.0,
+"answers": 4,
+"place": 8,
+"tools": {
+"chatgpt": 0,
+"gemini": 3,
+"aimode": 10,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+4
+],
+"rank": 49
+},
+{
+"name": "Amity University",
+"share": 3.3,
+"low": 0.0,
+"high": 8.3,
+"answers": 4,
+"place": 10,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 13
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2,
+0,
+2
+],
+"rank": 50
+},
+{
+"name": "IIM Trichy",
+"share": 3.3,
+"low": 0.0,
+"high": 6.7,
+"answers": 4,
+"place": 13,
+"tools": {
+"chatgpt": 3,
+"gemini": 7,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+1,
+2,
+0,
+0,
+0,
+0,
+1
+],
+"rank": 51
+},
+{
+"name": "PUMBA Pune",
+"share": 2.5,
+"low": 0.0,
+"high": 7.5,
+"answers": 3,
+"place": 7,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 3,
+"copilot": 7
+},
+"questions": [
+0,
+0,
+0,
+0,
+3,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 52
+},
+{
+"name": "DBE, Delhi University",
+"share": 2.5,
+"low": 0.0,
+"high": 7.5,
+"answers": 3,
+"place": 7.33,
+"tools": {
+"chatgpt": 0,
+"gemini": 3,
+"aimode": 3,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+3,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 53
+},
+{
+"name": "Delhi Technological University",
+"share": 2.5,
+"low": 0.0,
+"high": 7.5,
+"answers": 3,
+"place": 9.67,
+"tools": {
+"chatgpt": 3,
+"gemini": 7,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+3
+],
+"rank": 54
+},
+{
+"name": "IIM Ranchi",
+"share": 2.5,
+"low": 0.0,
+"high": 5.0,
+"answers": 3,
+"place": 12.67,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+1,
+1,
+0,
+0,
+0,
+1,
+0
+],
+"rank": 55
+},
+{
+"name": "IRMA Anand",
+"share": 2.5,
+"low": 0.0,
+"high": 7.5,
+"answers": 3,
+"place": 17.33,
+"tools": {
+"chatgpt": 0,
+"gemini": 3,
+"aimode": 7,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+3,
+0,
+0,
+0
+],
+"rank": 56
+},
+{
+"name": "SOIL Gurgaon",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 7,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 7
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2,
+0,
+0
+],
+"rank": 57
+},
+{
+"name": "Chandigarh University",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 8,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 7
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2
+],
+"rank": 58
+},
+{
+"name": "O.P. Jindal Global University",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 8.5,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 7
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2,
+0,
+0
+],
+"rank": 59
+},
+{
+"name": "BML Munjal University",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 9.5,
+"tools": {
+"chatgpt": 7,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2
+],
+"rank": 60
+},
+{
+"name": "BHU, Varanasi",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 11.5,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 7
+},
+"questions": [
+0,
+2,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 61
+},
+{
+"name": "Welingkar, Mumbai",
+"share": 1.7,
+"low": 0.0,
+"high": 4.2,
+"answers": 2,
+"place": 11.5,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 3,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+1,
+0,
+0,
+0
+],
+"rank": 61
+},
+{
+"name": "Nirma University",
+"share": 1.7,
+"low": 0.0,
+"high": 4.2,
+"answers": 2,
+"place": 16.5,
+"tools": {
+"chatgpt": 3,
+"gemini": 3,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+1
+],
+"rank": 63
+},
+{
+"name": "IIM Shillong",
+"share": 1.7,
+"low": 0.0,
+"high": 5.0,
+"answers": 2,
+"place": 18,
+"tools": {
+"chatgpt": 7,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2,
+0,
+0
+],
+"rank": 64
+},
+{
+"name": "NALSAR, Hyderabad",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 6,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 65
+},
+{
+"name": "MANAGE Hyderabad",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 7,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 66
+},
+{
+"name": "XISS Ranchi",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 7,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 66
+},
+{
+"name": "Christ University",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 8,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 68
+},
+{
+"name": "N. L. Dalmia, Mumbai",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 8,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 68
+},
+{
+"name": "Regenesys, Mumbai",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 8,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0
+],
+"rank": 68
+},
+{
+"name": "KIIT, Bhubaneswar",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 9,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 71
+},
+{
+"name": "Sri Sathya Sai Institute, Anantapur",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 9,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 71
+},
+{
+"name": "Government Arts College, Salem",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 10,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 73
+},
+{
+"name": "IIM Kashipur",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 10,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 73
+},
+{
+"name": "Jaipuria Institute",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 10,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 73
+},
+{
+"name": "Birla Global University",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 11,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0
+],
+"rank": 76
+},
+{
+"name": "Government Arts College for Women, Madurai",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 11,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 76
+},
+{
+"name": "PSG Tech, Coimbatore",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 11,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 0,
+"copilot": 3
+},
+"questions": [
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 76
+},
+{
+"name": "Woxsen University",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 11,
+"tools": {
+"chatgpt": 3,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0
+],
+"rank": 76
+},
+{
+"name": "NIT Calicut",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 12,
+"tools": {
+"chatgpt": 3,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 80
+},
+{
+"name": "BITSoM, Mumbai",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 15,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 3,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0
+],
+"rank": 81
+},
+{
+"name": "IFMR, Krea University",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 15,
+"tools": {
+"chatgpt": 3,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0
+],
+"rank": 81
+},
+{
+"name": "IBS Hyderabad",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 16,
+"tools": {
+"chatgpt": 3,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0
+],
+"rank": 83
+},
+{
+"name": "NIBM Pune",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 16,
+"tools": {
+"chatgpt": 3,
+"gemini": 0,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0
+],
+"rank": 83
+},
+{
+"name": "IIM Raipur",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 18,
+"tools": {
+"chatgpt": 0,
+"gemini": 3,
+"aimode": 0,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"rank": 85
+},
+{
+"name": "NIT Trichy",
+"share": 0.8,
+"low": 0.0,
+"high": 2.5,
+"answers": 1,
+"place": 19,
+"tools": {
+"chatgpt": 0,
+"gemini": 0,
+"aimode": 3,
+"copilot": 0
+},
+"questions": [
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+0,
+0,
+0
+],
+"rank": 86
+}
+],
+"perAnswer": 13.1,
+"overlap": {
+"chatgpt": 63,
+"gemini": 67,
+"aimode": 78,
+"copilot": 66
+},
+"overlapAll": 68,
+"withSources": 116,
+"sources": [
+{
+"site": "collegedunia.com",
+"answers": 72
+},
+{
+"site": "shiksha.com",
+"answers": 41
+},
+{
+"site": "careers360.com",
+"answers": 37
+},
+{
+"site": "cracku.in",
+"answers": 32
+},
+{
+"site": "mbauniverse.com",
+"answers": 22
+},
+{
+"site": "gmac.com",
+"answers": 18
+},
+{
+"site": "masaischool.com",
+"answers": 15
+},
+{
+"site": "mbacompass.in",
+"answers": 13
+},
+{
+"site": "catmock.com",
+"answers": 13
+},
+{
+"site": "spjimr.org",
+"answers": 12
+},
+{
+"site": "reddit.com",
+"answers": 11
+},
+{
+"site": "youtube.com",
+"answers": 10
+},
+{
+"site": "catking.in",
+"answers": 10
+},
+{
+"site": "mbagate.in",
+"answers": 10
+},
+{
+"site": "mithilaiom.edu.in",
+"answers": 8
+}
+],
+"named": [
+{
+"tool": "chatgpt",
+"q": 1,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"FMS Delhi",
+"ISB Hyderabad and Mohali",
+"MDI Gurgaon",
+"IIM Mumbai",
+"IIFT Delhi",
+"SIBM Pune",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 1,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIT Delhi (DMS)",
+"IIM Kozhikode",
+"IIM Indore",
+"ISB Hyderabad and Mohali",
+"IIT Bombay (SJMSOM)",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)"
+]
+},
+{
+"tool": "aimode",
+"q": 1,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"IIM Lucknow",
+"IIM Kozhikode",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"TISS Mumbai",
+"SCMHRD Pune",
+"MDI Gurgaon",
+"IIM Mumbai",
+"MICA Ahmedabad",
+"SIBM Pune"
+]
+},
+{
+"tool": "copilot",
+"q": 1,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Kozhikode",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIT Delhi (DMS)",
+"IIM Indore",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"SPJIMR Mumbai"
+]
+},
+{
+"tool": "chatgpt",
+"q": 2,
+"run": 1,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"IIM Lucknow",
+"IIFT Delhi",
+"DFS, Delhi University"
+]
+},
+{
+"tool": "gemini",
+"q": 2,
+"run": 1,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"JBIMS Mumbai",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"IIM Lucknow"
+]
+},
+{
+"tool": "aimode",
+"q": 2,
+"run": 1,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"IIM Lucknow",
+"XLRI Jamshedpur",
+"IIM Kozhikode",
+"MDI Gurgaon",
+"ISB Hyderabad and Mohali",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 2,
+"run": 1,
+"colleges": [
+"IIM Calcutta",
+"IIM Kozhikode",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"IIFT Delhi",
+"FMS Delhi"
+]
+},
+{
+"tool": "chatgpt",
+"q": 3,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"IIM Kozhikode",
+"SIBM Pune",
+"MICA Ahmedabad",
+"IIM Indore"
+]
+},
+{
+"tool": "gemini",
+"q": 3,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"MICA Ahmedabad",
+"FMS Delhi",
+"MDI Gurgaon",
+"SIBM Pune",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "aimode",
+"q": 3,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"IIM Lucknow",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MICA Ahmedabad",
+"MDI Gurgaon",
+"JBIMS Mumbai",
+"ISB Hyderabad and Mohali",
+"IIM Kozhikode",
+"IIM Indore",
+"IIFT Delhi",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "copilot",
+"q": 3,
+"run": 1,
+"colleges": [
+"SPJIMR Mumbai",
+"IMT Ghaziabad",
+"FMS Delhi",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IIM Calcutta",
+"MDI Gurgaon",
+"IIT Delhi (DMS)",
+"Jamia Millia Islamia",
+"KJ Somaiya, Mumbai"
+]
+},
+{
+"tool": "chatgpt",
+"q": 4,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Mumbai",
+"MDI Gurgaon",
+"IIM Kozhikode"
+]
+},
+{
+"tool": "gemini",
+"q": 4,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Kozhikode",
+"IIM Indore",
+"IIM Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "aimode",
+"q": 4,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Calcutta",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIM Kozhikode",
+"TISS Mumbai",
+"JBIMS Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 4,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "chatgpt",
+"q": 5,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIT Kharagpur (VGSoM)",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"SPJIMR Mumbai",
+"IIM Bangalore",
+"IIM Trichy",
+"IIT Madras (DoMS)",
+"TAPMI Manipal",
+"IIT Kanpur (DoMS)",
+"IIM Ahmedabad",
+"IIM Calcutta"
+]
+},
+{
+"tool": "gemini",
+"q": 5,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"DFS, Delhi University",
+"Delhi School of Economics",
+"DBE, Delhi University",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)"
+]
+},
+{
+"tool": "aimode",
+"q": 5,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"DFS, Delhi University",
+"Delhi School of Economics",
+"SIMSREE Mumbai",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta"
+]
+},
+{
+"tool": "copilot",
+"q": 5,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"PUMBA Pune",
+"IIT Delhi (DMS)",
+"NALSAR, Hyderabad",
+"MANAGE Hyderabad",
+"Christ University",
+"Sri Sathya Sai Institute, Anantapur",
+"Government Arts College, Salem",
+"Government Arts College for Women, Madurai"
+]
+},
+{
+"tool": "chatgpt",
+"q": 6,
+"run": 1,
+"colleges": [
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMI New Delhi",
+"IMT Ghaziabad",
+"MICA Ahmedabad",
+"XIM University, Bhubaneswar",
+"Great Lakes"
+]
+},
+{
+"tool": "gemini",
+"q": 6,
+"run": 1,
+"colleges": [
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"SPJIMR Mumbai",
+"SIBM Pune",
+"ISB Hyderabad and Mohali",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"MICA Ahmedabad",
+"XIM University, Bhubaneswar",
+"Great Lakes",
+"TAPMI Manipal",
+"SCMHRD Pune"
+]
+},
+{
+"tool": "aimode",
+"q": 6,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"XIM University, Bhubaneswar",
+"MICA Ahmedabad"
+]
+},
+{
+"tool": "copilot",
+"q": 6,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"TISS Mumbai",
+"Great Lakes",
+"SIBM Pune",
+"IMT Ghaziabad",
+"NMIMS Mumbai",
+"MICA Ahmedabad",
+"Goa Institute of Management"
+]
+},
+{
+"tool": "chatgpt",
+"q": 7,
+"run": 1,
+"colleges": [
+"IIM Bangalore",
+"IIM Jammu",
+"IIM Bodh Gaya",
+"IIM Sirmaur",
+"IIM Sambalpur",
+"IIM Amritsar",
+"IIT Kharagpur (VGSoM)",
+"IIT Roorkee (DoMS)",
+"IIT Kanpur (DoMS)",
+"IIT Delhi (DMS)",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"Goa Institute of Management",
+"XIM University, Bhubaneswar",
+"TAPMI Manipal",
+"FORE School, Delhi",
+"Great Lakes",
+"KJ Somaiya, Mumbai",
+"IIM Calcutta",
+"IIM Kozhikode"
+]
+},
+{
+"tool": "gemini",
+"q": 7,
+"run": 1,
+"colleges": [
+"IIM Jammu",
+"IIM Sirmaur",
+"IIM Bodh Gaya",
+"IIM Sambalpur",
+"IIM Amritsar",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"Goa Institute of Management",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"FORE School, Delhi",
+"Great Lakes",
+"TAPMI Manipal",
+"KJ Somaiya, Mumbai",
+"SPJIMR Mumbai",
+"TISS Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)"
+]
+},
+{
+"tool": "aimode",
+"q": 7,
+"run": 1,
+"colleges": [
+"IMT Ghaziabad",
+"IMI New Delhi",
+"Goa Institute of Management",
+"IIM Visakhapatnam",
+"Great Lakes",
+"TAPMI Manipal",
+"FORE School, Delhi",
+"IIM Sambalpur",
+"IIM Amritsar",
+"IIM Jammu",
+"IIM Sirmaur",
+"IIT Roorkee (DoMS)",
+"IIT Madras (DoMS)",
+"IIT Kanpur (DoMS)",
+"MICA Ahmedabad",
+"IRMA Anand",
+"KJ Somaiya, Mumbai",
+"Welingkar, Mumbai",
+"NIT Trichy"
+]
+},
+{
+"tool": "copilot",
+"q": 7,
+"run": 1,
+"colleges": [
+"IMT Ghaziabad",
+"MDI Gurgaon",
+"XIM University, Bhubaneswar",
+"KJ Somaiya, Mumbai",
+"TAPMI Manipal",
+"Goa Institute of Management",
+"IIM Sambalpur",
+"IIM Jammu",
+"IIM Sirmaur",
+"IIM Amritsar",
+"IIM Bodh Gaya",
+"IIT Kharagpur (VGSoM)",
+"IIT Delhi (DMS)",
+"IIT Roorkee (DoMS)",
+"IMI New Delhi",
+"MICA Ahmedabad",
+"Great Lakes"
+]
+},
+{
+"tool": "chatgpt",
+"q": 8,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIT Bombay (SJMSOM)",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 8,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Calcutta",
+"IIM Indore",
+"FMS Delhi",
+"IIM Mumbai",
+"XLRI Jamshedpur",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIT Roorkee (DoMS)",
+"SPJIMR Mumbai",
+"NMIMS Mumbai",
+"MDI Gurgaon",
+"ISB Hyderabad and Mohali",
+"IIM Bangalore",
+"IIM Lucknow"
+]
+},
+{
+"tool": "aimode",
+"q": 8,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"IIM Calcutta",
+"IIM Indore",
+"IIM Mumbai",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"ISB Hyderabad and Mohali",
+"IIM Bangalore",
+"IIM Lucknow",
+"SPJIMR Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 8,
+"run": 1,
+"colleges": [
+"FMS Delhi",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"SIBM Pune",
+"IMT Ghaziabad",
+"Great Lakes",
+"SOIL Gurgaon",
+"Regenesys, Mumbai",
+"O.P. Jindal Global University",
+"Amity University",
+"Birla Global University"
+]
+},
+{
+"tool": "chatgpt",
+"q": 9,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"IIM Kozhikode",
+"SPJIMR Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 9,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"XLRI Jamshedpur",
+"Great Lakes",
+"IIM Mumbai",
+"IIM Nagpur"
+]
+},
+{
+"tool": "aimode",
+"q": 9,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"IIM Kozhikode",
+"SPJIMR Mumbai",
+"IIM Indore",
+"Great Lakes",
+"IIM Udaipur"
+]
+},
+{
+"tool": "copilot",
+"q": 9,
+"run": 1,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"Great Lakes",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore"
+]
+},
+{
+"tool": "chatgpt",
+"q": 10,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"Delhi Technological University",
+"Jamia Millia Islamia",
+"BML Munjal University",
+"SIBM Pune"
+]
+},
+{
+"tool": "gemini",
+"q": 10,
+"run": 1,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"XLRI Jamshedpur",
+"XLRI Delhi-NCR",
+"SPJIMR Mumbai",
+"NMIMS Mumbai",
+"Delhi Technological University"
+]
+},
+{
+"tool": "aimode",
+"q": 10,
+"run": 1,
+"colleges": [
+"IIM Bangalore",
+"IIM Ahmedabad",
+"SPJIMR Mumbai",
+"IIT Bombay (SJMSOM)",
+"FMS Delhi",
+"IIM Lucknow",
+"XLRI Delhi-NCR",
+"SIBM Pune",
+"NMIMS Mumbai",
+"ISB Hyderabad and Mohali",
+"EDII Ahmedabad"
+]
+},
+{
+"tool": "copilot",
+"q": 10,
+"run": 1,
+"colleges": [
+"SIBM Pune",
+"XLRI Jamshedpur",
+"IIM Bangalore",
+"IIM Mumbai",
+"NMIMS Mumbai",
+"Masters' Union, Gurgaon",
+"Chandigarh University",
+"Jamia Millia Islamia",
+"Great Lakes",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "chatgpt",
+"q": 1,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"FMS Delhi",
+"IIM Kozhikode",
+"IIM Indore",
+"MDI Gurgaon",
+"IIFT Delhi",
+"IIM Mumbai",
+"SIBM Pune",
+"NMIMS Mumbai",
+"XIM University, Bhubaneswar",
+"IMT Ghaziabad",
+"SCMHRD Pune"
+]
+},
+{
+"tool": "gemini",
+"q": 1,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"SPJIMR Mumbai",
+"SIBM Pune",
+"IIM Kozhikode",
+"IIT Delhi (DMS)",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIM Indore",
+"IIT Bombay (SJMSOM)",
+"FMS Delhi",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)"
+]
+},
+{
+"tool": "aimode",
+"q": 1,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"MDI Gurgaon",
+"IIM Mumbai",
+"IIT Delhi (DMS)",
+"JBIMS Mumbai",
+"NMIMS Mumbai",
+"TISS Mumbai",
+"SIBM Pune",
+"IIFT Delhi"
+]
+},
+{
+"tool": "copilot",
+"q": 1,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Kozhikode",
+"IIT Delhi (DMS)",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIM Calcutta",
+"IIM Indore",
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"SIBM Pune",
+"IIT Kharagpur (VGSoM)"
+]
+},
+{
+"tool": "chatgpt",
+"q": 2,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Calcutta",
+"IIM Bangalore",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"IIM Kozhikode",
+"IIM Lucknow",
+"IIM Mumbai",
+"MDI Gurgaon",
+"IIFT Delhi",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 2,
+"run": 2,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"JBIMS Mumbai",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"IIFT Delhi"
+]
+},
+{
+"tool": "aimode",
+"q": 2,
+"run": 2,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"FMS Delhi",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"IIM Kozhikode",
+"NMIMS Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "copilot",
+"q": 2,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Kozhikode",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"NMIMS Mumbai",
+"Masters' Union, Gurgaon",
+"IIT Delhi (DMS)",
+"ISB Hyderabad and Mohali",
+"IIM Mumbai",
+"BHU, Varanasi"
+]
+},
+{
+"tool": "chatgpt",
+"q": 3,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"MICA Ahmedabad",
+"IIM Lucknow",
+"MDI Gurgaon",
+"IIFT Delhi",
+"TAPMI Manipal",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "gemini",
+"q": 3,
+"run": 2,
+"colleges": [
+"MICA Ahmedabad",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"IIM Lucknow",
+"IIM Kozhikode",
+"SIBM Pune",
+"IMT Ghaziabad",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "aimode",
+"q": 3,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"SPJIMR Mumbai",
+"MICA Ahmedabad",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"JBIMS Mumbai",
+"IMT Ghaziabad",
+"ISB Hyderabad and Mohali",
+"SIBM Pune",
+"NMIMS Mumbai",
+"TAPMI Manipal"
+]
+},
+{
+"tool": "copilot",
+"q": 3,
+"run": 2,
+"colleges": [
+"SPJIMR Mumbai",
+"IMT Ghaziabad",
+"FMS Delhi",
+"SIBM Pune",
+"NMIMS Mumbai",
+"KJ Somaiya, Mumbai",
+"TAPMI Manipal",
+"IIM Udaipur",
+"IIT Madras (DoMS)",
+"Jaipuria Institute",
+"PSG Tech, Coimbatore"
+]
+},
+{
+"tool": "chatgpt",
+"q": 4,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Mumbai",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"MDI Gurgaon",
+"IIM Kozhikode",
+"IIM Indore",
+"SIBM Pune",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"IIT Delhi (DMS)"
+]
+},
+{
+"tool": "gemini",
+"q": 4,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Mumbai",
+"JBIMS Mumbai",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"IIT Madras (DoMS)",
+"IIM Udaipur",
+"IIM Trichy",
+"IIM Raipur",
+"IIM Ranchi"
+]
+},
+{
+"tool": "aimode",
+"q": 4,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"TISS Mumbai",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"IIM Mumbai",
+"XLRI Jamshedpur",
+"JBIMS Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 4,
+"run": 2,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Mumbai",
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"IIM Kozhikode",
+"IIM Lucknow",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"Jamia Millia Islamia",
+"IIT Delhi (DMS)",
+"JBIMS Mumbai",
+"IIFT Delhi",
+"IIT Bombay (SJMSOM)"
+]
+},
+{
+"tool": "chatgpt",
+"q": 5,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"JBIMS Mumbai",
+"DFS, Delhi University",
+"Delhi School of Economics",
+"IIT Kanpur (DoMS)",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"IIM Mumbai",
+"UBS, Panjab University",
+"NIT Calicut",
+"IIM Ahmedabad"
+]
+},
+{
+"tool": "gemini",
+"q": 5,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"SIMSREE Mumbai",
+"DFS, Delhi University",
+"Delhi School of Economics",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"IIT Kharagpur (VGSoM)",
+"IIT Roorkee (DoMS)",
+"IIT Kanpur (DoMS)",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Mumbai",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur"
+]
+},
+{
+"tool": "aimode",
+"q": 5,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"DFS, Delhi University",
+"IIT Kanpur (DoMS)",
+"Delhi School of Economics",
+"SIMSREE Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 5,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"JBIMS Mumbai",
+"TISS Mumbai",
+"PUMBA Pune",
+"SIMSREE Mumbai",
+"DFS, Delhi University",
+"DBE, Delhi University",
+"Delhi School of Economics",
+"UBS, Panjab University"
+]
+},
+{
+"tool": "chatgpt",
+"q": 6,
+"run": 2,
+"colleges": [
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"SCMHRD Pune",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"MICA Ahmedabad",
+"Great Lakes",
+"Woxsen University",
+"XIM University, Bhubaneswar",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"ISB Hyderabad and Mohali",
+"IBS Hyderabad"
+]
+},
+{
+"tool": "gemini",
+"q": 6,
+"run": 2,
+"colleges": [
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"ISB Hyderabad and Mohali",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"MICA Ahmedabad",
+"Great Lakes",
+"TAPMI Manipal",
+"IMI New Delhi",
+"XIM University, Bhubaneswar",
+"Goa Institute of Management"
+]
+},
+{
+"tool": "aimode",
+"q": 6,
+"run": 2,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"MICA Ahmedabad",
+"XIM University, Bhubaneswar",
+"SCMHRD Pune",
+"Great Lakes"
+]
+},
+{
+"tool": "copilot",
+"q": 6,
+"run": 2,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"TISS Mumbai",
+"Great Lakes",
+"SIBM Pune",
+"IMT Ghaziabad",
+"NMIMS Mumbai",
+"Goa Institute of Management"
+]
+},
+{
+"tool": "chatgpt",
+"q": 7,
+"run": 2,
+"colleges": [
+"IIT Kharagpur (VGSoM)",
+"IIT Roorkee (DoMS)",
+"IIM Amritsar",
+"IIM Jammu",
+"IIM Sambalpur",
+"IIM Bodh Gaya",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"FORE School, Delhi",
+"Great Lakes",
+"IIM Sirmaur",
+"KJ Somaiya, Mumbai",
+"IFMR, Krea University",
+"NIBM Pune",
+"IIM Nagpur",
+"IIM Visakhapatnam"
+]
+},
+{
+"tool": "gemini",
+"q": 7,
+"run": 2,
+"colleges": [
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"IIT Roorkee (DoMS)",
+"Goa Institute of Management",
+"IMT Ghaziabad",
+"IIM Jammu",
+"IIM Sirmaur",
+"IIM Bodh Gaya",
+"IIM Sambalpur",
+"IIM Amritsar",
+"IMI New Delhi",
+"FORE School, Delhi",
+"Great Lakes",
+"TAPMI Manipal",
+"IRMA Anand",
+"KJ Somaiya, Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"MICA Ahmedabad"
+]
+},
+{
+"tool": "aimode",
+"q": 7,
+"run": 2,
+"colleges": [
+"IIM Nagpur",
+"IIM Visakhapatnam",
+"IIM Jammu",
+"IIM Amritsar",
+"IIM Sambalpur",
+"IIM Sirmaur",
+"IIM Bodh Gaya",
+"IIT Kanpur (DoMS)",
+"IIT Roorkee (DoMS)",
+"IIT Madras (DoMS)",
+"IIT Kharagpur (VGSoM)",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"XIM University, Bhubaneswar",
+"BITSoM, Mumbai",
+"MICA Ahmedabad",
+"Goa Institute of Management",
+"Great Lakes",
+"TAPMI Manipal",
+"FORE School, Delhi",
+"IRMA Anand"
+]
+},
+{
+"tool": "copilot",
+"q": 7,
+"run": 2,
+"colleges": [
+"IIT Delhi (DMS)",
+"IIT Kharagpur (VGSoM)",
+"IIT Roorkee (DoMS)",
+"IIM Udaipur",
+"IIM Jammu",
+"IIM Sambalpur",
+"IIM Amritsar",
+"IIM Bodh Gaya",
+"IMI New Delhi",
+"IMT Ghaziabad",
+"XIM University, Bhubaneswar",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"KJ Somaiya, Mumbai",
+"Great Lakes",
+"IIM Sirmaur",
+"MDI Gurgaon",
+"MICA Ahmedabad"
+]
+},
+{
+"tool": "chatgpt",
+"q": 8,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"IIM Kozhikode",
+"IIM Mumbai",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"MDI Gurgaon",
+"IIM Shillong",
+"XIM University, Bhubaneswar",
+"IMT Ghaziabad",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 8,
+"run": 2,
+"colleges": [
+"FMS Delhi",
+"XLRI Jamshedpur",
+"IIM Calcutta",
+"IIM Indore",
+"IIM Mumbai",
+"IIM Ahmedabad",
+"IIT Roorkee (DoMS)",
+"IIT Delhi (DMS)",
+"IIT Madras (DoMS)",
+"NMIMS Mumbai",
+"SIBM Pune",
+"IMT Ghaziabad",
+"Great Lakes",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "aimode",
+"q": 8,
+"run": 2,
+"colleges": [
+"IIM Calcutta",
+"IIM Indore",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"ISB Hyderabad and Mohali",
+"IIM Mumbai",
+"IIM Ahmedabad",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IIM Bangalore",
+"IIM Lucknow",
+"SPJIMR Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "copilot",
+"q": 8,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"SIBM Pune",
+"IMT Ghaziabad",
+"Great Lakes",
+"XLRI Jamshedpur"
+]
+},
+{
+"tool": "chatgpt",
+"q": 9,
+"run": 2,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"Great Lakes",
+"IIM Ranchi"
+]
+},
+{
+"tool": "gemini",
+"q": 9,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"IIM Indore",
+"IIM Mumbai",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"Great Lakes"
+]
+},
+{
+"tool": "aimode",
+"q": 9,
+"run": 2,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"Great Lakes"
+]
+},
+{
+"tool": "copilot",
+"q": 9,
+"run": 2,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"Great Lakes",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore"
+]
+},
+{
+"tool": "chatgpt",
+"q": 10,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"IIM Kozhikode",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"IIM Mumbai",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 10,
+"run": 2,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"XLRI Delhi-NCR",
+"ISB Hyderabad and Mohali",
+"SIBM Pune",
+"NMIMS Mumbai",
+"EDII Ahmedabad",
+"Great Lakes",
+"MDI Gurgaon",
+"FMS Delhi",
+"Nirma University"
+]
+},
+{
+"tool": "aimode",
+"q": 10,
+"run": 2,
+"colleges": [
+"IIM Bangalore",
+"IIM Ahmedabad",
+"SPJIMR Mumbai",
+"SIBM Pune",
+"EDII Ahmedabad",
+"IIT Bombay (SJMSOM)",
+"FMS Delhi",
+"IIM Lucknow",
+"NMIMS Mumbai",
+"Masters' Union, Gurgaon",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "copilot",
+"q": 10,
+"run": 2,
+"colleges": [
+"SIBM Pune",
+"XLRI Jamshedpur",
+"NMIMS Mumbai",
+"Masters' Union, Gurgaon",
+"IIM Mumbai",
+"IIM Nagpur",
+"XLRI Delhi-NCR",
+"UBS, Panjab University",
+"Chandigarh University",
+"Jamia Millia Islamia",
+"Great Lakes",
+"IMT Ghaziabad",
+"Amity University"
+]
+},
+{
+"tool": "chatgpt",
+"q": 1,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"FMS Delhi",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"IIM Mumbai",
+"MDI Gurgaon",
+"IIFT Delhi",
+"SIBM Pune",
+"NMIMS Mumbai",
+"SCMHRD Pune",
+"JBIMS Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 1,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"IIM Kozhikode",
+"IIM Mumbai",
+"XLRI Jamshedpur",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"ISB Hyderabad and Mohali",
+"SIBM Pune",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "aimode",
+"q": 1,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"SPJIMR Mumbai",
+"IIM Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "copilot",
+"q": 1,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Kozhikode",
+"IIT Delhi (DMS)",
+"IIM Calcutta",
+"IIM Lucknow",
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"IIM Mumbai",
+"IIM Indore",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "chatgpt",
+"q": 2,
+"run": 3,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Mumbai",
+"IIM Lucknow",
+"IIM Kozhikode",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"IIM Indore",
+"DFS, Delhi University",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "gemini",
+"q": 2,
+"run": 3,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"JBIMS Mumbai",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore",
+"MDI Gurgaon",
+"IIFT Delhi",
+"IIT Bombay (SJMSOM)",
+"NMIMS Mumbai"
+]
+},
+{
+"tool": "aimode",
+"q": 2,
+"run": 3,
+"colleges": [
+"IIM Calcutta",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"FMS Delhi",
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"XLRI Jamshedpur",
+"JBIMS Mumbai",
+"IIM Kozhikode"
+]
+},
+{
+"tool": "copilot",
+"q": 2,
+"run": 3,
+"colleges": [
+"IIM Kozhikode",
+"IIM Mumbai",
+"IIM Calcutta",
+"IIM Ahmedabad",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"Masters' Union, Gurgaon",
+"IIM Bangalore",
+"XLRI Jamshedpur",
+"IIT Delhi (DMS)",
+"BHU, Varanasi"
+]
+},
+{
+"tool": "chatgpt",
+"q": 3,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"SIBM Pune",
+"MICA Ahmedabad",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "gemini",
+"q": 3,
+"run": 3,
+"colleges": [
+"MICA Ahmedabad",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Kozhikode",
+"IIM Lucknow",
+"MDI Gurgaon",
+"SIBM Pune"
+]
+},
+{
+"tool": "aimode",
+"q": 3,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"FMS Delhi",
+"SPJIMR Mumbai",
+"MICA Ahmedabad",
+"XLRI Jamshedpur",
+"IIM Kozhikode",
+"MDI Gurgaon",
+"JBIMS Mumbai",
+"SIBM Pune",
+"IMT Ghaziabad"
+]
+},
+{
+"tool": "copilot",
+"q": 3,
+"run": 3,
+"colleges": [
+"IMT Ghaziabad",
+"KJ Somaiya, Mumbai",
+"TAPMI Manipal",
+"IIM Bodh Gaya",
+"Welingkar, Mumbai",
+"SPJIMR Mumbai",
+"XISS Ranchi",
+"N. L. Dalmia, Mumbai",
+"KIIT, Bhubaneswar",
+"JBIMS Mumbai",
+"SIBM Pune",
+"IIT Delhi (DMS)",
+"IIM Calcutta",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "chatgpt",
+"q": 4,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"IIM Mumbai",
+"IIM Lucknow",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"IIM Indore",
+"IIM Kozhikode",
+"MDI Gurgaon",
+"TISS Mumbai",
+"IIT Bombay (SJMSOM)"
+]
+},
+{
+"tool": "gemini",
+"q": 4,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Mumbai",
+"IIM Kozhikode",
+"IIM Indore",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"JBIMS Mumbai",
+"TISS Mumbai",
+"IIT Delhi (DMS)"
+]
+},
+{
+"tool": "aimode",
+"q": 4,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"ISB Hyderabad and Mohali",
+"FMS Delhi",
+"JBIMS Mumbai",
+"TISS Mumbai",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 4,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Calcutta",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"IIM Lucknow",
+"IIM Mumbai",
+"FMS Delhi"
+]
+},
+{
+"tool": "chatgpt",
+"q": 5,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"JBIMS Mumbai",
+"TISS Mumbai",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"IIT Madras (DoMS)",
+"IIM Lucknow",
+"SPJIMR Mumbai",
+"IIFT Delhi",
+"IIM Mumbai"
+]
+},
+{
+"tool": "gemini",
+"q": 5,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"SIMSREE Mumbai",
+"IIT Delhi (DMS)",
+"IIT Kharagpur (VGSoM)",
+"IIT Roorkee (DoMS)",
+"IIT Kanpur (DoMS)",
+"Delhi School of Economics",
+"DFS, Delhi University",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow"
+]
+},
+{
+"tool": "aimode",
+"q": 5,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"XLRI Jamshedpur",
+"DFS, Delhi University",
+"DBE, Delhi University",
+"SIMSREE Mumbai",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"PUMBA Pune"
+]
+},
+{
+"tool": "copilot",
+"q": 5,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"TISS Mumbai",
+"JBIMS Mumbai",
+"IIT Delhi (DMS)",
+"IIT Bombay (SJMSOM)",
+"IIT Roorkee (DoMS)",
+"IIT Kanpur (DoMS)",
+"IIM Trichy",
+"IIM Udaipur",
+"IIM Kashipur",
+"IIM Ranchi",
+"XLRI Jamshedpur"
+]
+},
+{
+"tool": "chatgpt",
+"q": 6,
+"run": 3,
+"colleges": [
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"XIM University, Bhubaneswar",
+"MICA Ahmedabad",
+"SCMHRD Pune",
+"IMI New Delhi"
+]
+},
+{
+"tool": "gemini",
+"q": 6,
+"run": 3,
+"colleges": [
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"SIBM Pune",
+"NMIMS Mumbai",
+"IMT Ghaziabad",
+"Great Lakes",
+"TAPMI Manipal",
+"Goa Institute of Management",
+"MICA Ahmedabad",
+"FORE School, Delhi",
+"KJ Somaiya, Mumbai"
+]
+},
+{
+"tool": "aimode",
+"q": 6,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"SIBM Pune",
+"NMIMS Mumbai",
+"SCMHRD Pune",
+"IMT Ghaziabad",
+"MICA Ahmedabad",
+"XIM University, Bhubaneswar",
+"IMI New Delhi",
+"Great Lakes",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"KJ Somaiya, Mumbai"
+]
+},
+{
+"tool": "copilot",
+"q": 6,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"XLRI Jamshedpur",
+"TISS Mumbai",
+"Great Lakes",
+"SIBM Pune",
+"IMT Ghaziabad",
+"NMIMS Mumbai",
+"Goa Institute of Management"
+]
+},
+{
+"tool": "chatgpt",
+"q": 7,
+"run": 3,
+"colleges": [
+"IIM Udaipur",
+"IIM Nagpur",
+"XIM University, Bhubaneswar",
+"IIT Delhi (DMS)",
+"IIT Kharagpur (VGSoM)",
+"IIM Sambalpur",
+"IIM Jammu",
+"IIM Amritsar",
+"IIT Roorkee (DoMS)",
+"IMT Ghaziabad",
+"Goa Institute of Management",
+"IMI New Delhi",
+"TAPMI Manipal",
+"KJ Somaiya, Mumbai",
+"Great Lakes",
+"FORE School, Delhi",
+"Nirma University",
+"IIT Kanpur (DoMS)",
+"IIM Calcutta"
+]
+},
+{
+"tool": "gemini",
+"q": 7,
+"run": 3,
+"colleges": [
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"Goa Institute of Management",
+"IIM Jammu",
+"IIM Sirmaur",
+"IIM Bodh Gaya",
+"IMI New Delhi",
+"FORE School, Delhi",
+"Great Lakes",
+"TAPMI Manipal",
+"IIM Visakhapatnam",
+"SPJIMR Mumbai",
+"IIM Calcutta",
+"IIM Kozhikode",
+"IIM Lucknow",
+"IIM Indore"
+]
+},
+{
+"tool": "aimode",
+"q": 7,
+"run": 3,
+"colleges": [
+"IIM Sambalpur",
+"IIM Visakhapatnam",
+"IIM Bodh Gaya",
+"IIM Sirmaur",
+"IIM Jammu",
+"IIT Kharagpur (VGSoM)",
+"IIT Madras (DoMS)",
+"IIT Roorkee (DoMS)",
+"IIT Kanpur (DoMS)",
+"IMT Ghaziabad",
+"IMI New Delhi",
+"XIM University, Bhubaneswar",
+"MICA Ahmedabad",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"FORE School, Delhi"
+]
+},
+{
+"tool": "copilot",
+"q": 7,
+"run": 3,
+"colleges": [
+"MDI Gurgaon",
+"IMT Ghaziabad",
+"XIM University, Bhubaneswar",
+"Goa Institute of Management",
+"TAPMI Manipal",
+"KJ Somaiya, Mumbai",
+"IIM Udaipur",
+"IIM Jammu",
+"IIM Sambalpur",
+"IIM Sirmaur",
+"IIM Bodh Gaya",
+"IIM Amritsar",
+"IIT Kharagpur (VGSoM)",
+"IIT Delhi (DMS)",
+"IIT Roorkee (DoMS)",
+"IMI New Delhi",
+"MICA Ahmedabad",
+"Great Lakes"
+]
+},
+{
+"tool": "chatgpt",
+"q": 8,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"FMS Delhi",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"SPJIMR Mumbai",
+"IIM Kozhikode",
+"IIM Indore",
+"IIT Madras (DoMS)",
+"XIM University, Bhubaneswar",
+"IMT Ghaziabad",
+"NMIMS Mumbai",
+"KJ Somaiya, Mumbai",
+"SIBM Pune",
+"SCMHRD Pune",
+"Goa Institute of Management",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"MDI Gurgaon",
+"IIM Mumbai",
+"IIM Shillong"
+]
+},
+{
+"tool": "gemini",
+"q": 8,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"XLRI Jamshedpur",
+"IIM Calcutta",
+"IIM Indore",
+"IIM Mumbai",
+"IIM Ahmedabad",
+"IIT Roorkee (DoMS)",
+"IIT Madras (DoMS)",
+"IMT Ghaziabad",
+"Great Lakes",
+"ISB Hyderabad and Mohali"
+]
+},
+{
+"tool": "aimode",
+"q": 8,
+"run": 3,
+"colleges": [
+"IIM Calcutta",
+"FMS Delhi",
+"IIM Mumbai",
+"IIM Ahmedabad",
+"IIM Indore",
+"XLRI Jamshedpur",
+"NMIMS Mumbai",
+"SIBM Pune",
+"ISB Hyderabad and Mohali",
+"IIM Bangalore",
+"SPJIMR Mumbai",
+"MDI Gurgaon"
+]
+},
+{
+"tool": "copilot",
+"q": 8,
+"run": 3,
+"colleges": [
+"FMS Delhi",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"SIBM Pune",
+"IMT Ghaziabad",
+"Great Lakes",
+"SOIL Gurgaon",
+"O.P. Jindal Global University",
+"Amity University"
+]
+},
+{
+"tool": "chatgpt",
+"q": 9,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"IIM Kozhikode",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"Great Lakes"
+]
+},
+{
+"tool": "gemini",
+"q": 9,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Indore",
+"IIM Kozhikode",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur"
+]
+},
+{
+"tool": "aimode",
+"q": 9,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Kozhikode",
+"IIM Lucknow",
+"IIM Indore",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"Great Lakes",
+"IIM Udaipur",
+"FMS Delhi"
+]
+},
+{
+"tool": "copilot",
+"q": 9,
+"run": 3,
+"colleges": [
+"ISB Hyderabad and Mohali",
+"SPJIMR Mumbai",
+"XLRI Jamshedpur",
+"MDI Gurgaon",
+"Great Lakes",
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIM Lucknow",
+"IIM Kozhikode",
+"IIM Indore"
+]
+},
+{
+"tool": "chatgpt",
+"q": 10,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"IIM Calcutta",
+"SPJIMR Mumbai",
+"IIM Kozhikode",
+"XLRI Jamshedpur",
+"IIM Lucknow",
+"MDI Gurgaon",
+"BML Munjal University"
+]
+},
+{
+"tool": "gemini",
+"q": 10,
+"run": 3,
+"colleges": [
+"IIM Ahmedabad",
+"IIM Bangalore",
+"IIM Calcutta",
+"IIT Bombay (SJMSOM)",
+"IIT Delhi (DMS)",
+"XLRI Jamshedpur",
+"SPJIMR Mumbai",
+"MDI Gurgaon",
+"NMIMS Mumbai",
+"XLRI Delhi-NCR",
+"Masters' Union, Gurgaon",
+"Delhi Technological University",
+"Jamia Millia Islamia",
+"UBS, Panjab University",
+"IIM Trichy",
+"IIM Nagpur"
+]
+},
+{
+"tool": "aimode",
+"q": 10,
+"run": 3,
+"colleges": [
+"IIM Bangalore",
+"ISB Hyderabad and Mohali",
+"SIBM Pune",
+"EDII Ahmedabad",
+"IIM Ahmedabad",
+"SPJIMR Mumbai",
+"IIM Lucknow",
+"XLRI Delhi-NCR",
+"NMIMS Mumbai",
+"FMS Delhi",
+"UBS, Panjab University",
+"Masters' Union, Gurgaon"
+]
+},
+{
+"tool": "copilot",
+"q": 10,
+"run": 3,
+"colleges": [
+"SIBM Pune",
+"NMIMS Mumbai",
+"XLRI Jamshedpur",
+"IIM Bangalore",
+"IIM Mumbai",
+"IIM Nagpur",
+"Masters' Union, Gurgaon",
+"Amity University",
+"TISS Mumbai",
+"IIT Madras (DoMS)",
+"UBS, Panjab University",
+"Jamia Millia Islamia"
+]
+}
+]
+}

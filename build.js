@@ -20,7 +20,7 @@ const light = { ...edits }; delete light.posts;
 const safeJson = JSON.stringify(light).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post|app|awards|geo-check|geo-track|boot)\.js|css\/(?:site|admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|league|about-me|driver|play|guard|post|app|awards|geo-check|geo-track|boot)\.js|css\/(?:site|admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -40,7 +40,7 @@ const footLinks = (up = "./") => {
   const r = up === "/" ? "/" : "";
   const group = (title, links) => `<nav aria-label="${title}"><p class="sf-h">${title}</p>${links.map(([h, t]) => `<a href="${h}"${/^https?:/.test(h) ? ' rel="me noopener" target="_blank"' : ""}>${t}</a>`).join("")}</nav>`;
   return `<div class="sf-who"><p class="sf-name">${esc(P.name)}</p><p>I study business at O.P. Jindal Global University and check every fact on this site myself. Found a mistake? <a href="mailto:${esc(P.email)}?subject=${encodeURIComponent("A mistake on your website")}">Tell me</a>.</p></div>
-${group("Free tools", [["geo-check.html", "Check a website"], ["about-me.html", "What AI says about you"], ["ai-index.html", "India AI index"], ["students.html", "For students"]].map(([h, t]) => [r + h, t]))}
+${group("Free tools", [["geo-check.html", "Check a website"], ["about-me.html", "What AI says about you"], ["ai-index.html", "India AI index"], ["league.html", "MBA college league"], ["students.html", "For students"]].map(([h, t]) => [r + h, t]))}
 ${group("About me", [["profile.html", "Profile as text"], ["press.html", "Press kit"], ["blog.html", "Blog"], ["recommend.html", "Write a recommendation"]].map(([h, t]) => [r + h, t]))}
 ${group("Elsewhere", [[esc(P.linkedin), "LinkedIn"], [esc(P.github), "GitHub"], [`mailto:${esc(P.email)}`, "Email"]])}`;
 };
@@ -217,6 +217,7 @@ ${(D.geoBaf || []).map((b, i) => `${i + 1}. ${b.phase} (${b.status}): ${b.detail
 - [Citation tracker](${abs("geo-track.html")}): free tool that measures how often AI tools show a website, over repeated runs
 - [Test results](${abs("geo-tests.html")}): how reliable GEO Check is, including what went badly
 - [India AI-Readiness Index](${abs("ai-index.html")}): whether AI search can read the home pages of the NIFTY 50 and India's top 50 universities
+- [AI Visibility League: MBA colleges in India](${abs("league.html")}): which MBA colleges ChatGPT, Gemini, Google AI Mode and Copilot name, counted across 120 answers
 - [Free tools](${abs("tools.html")}): everything here that anyone can use
 - [What does the internet say about me?](${abs("about-me.html")}): a self-check of your own pages and of what AI tools say about you
 - [Student tools](${abs("students.html")}): internship messages, application tracker, AI source checks
@@ -401,6 +402,26 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
   fs.writeFileSync("ai-index.html", restamp(dress(page, "tool")));
 }
+// ---------- AI Visibility League (data/ai-league.json, made by tools/league/score.py) ----------
+{
+  const X = JSON.parse(fs.readFileSync("data/ai-league.json", "utf8")), C = X.colleges, N = X.answers, per = X.tools.length * X.runs;
+  const slug = (n) => n.toLowerCase().replace(/&/g, "and").replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const day = (d, o) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...o }), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+  // other names people may search for
+  const AKA = { "XLRI Jamshedpur": "Xavier School of Management", "SPJIMR Mumbai": "SP Jain Institute of Management and Research", "FMS Delhi": "Faculty of Management Studies, Delhi University", "MDI Gurgaon": "Management Development Institute Gurugram", "ISB Hyderabad and Mohali": "Indian School of Business", "NMIMS Mumbai": "Narsee Monjee Institute of Management Studies", "SIBM Pune": "Symbiosis Institute of Business Management", "SCMHRD Pune": "Symbiosis Centre for Management and Human Resource Development", "IIM Mumbai": "formerly NITIE", "IMT Ghaziabad": "Institute of Management Technology", "Great Lakes": "Institute of Management, Chennai and Gurgaon", "JBIMS Mumbai": "Jamnalal Bajaj Institute of Management Studies", "MICA Ahmedabad": "formerly Mudra Institute of Communications", "TISS Mumbai": "Tata Institute of Social Sciences", "TAPMI Manipal": "T. A. Pai Management Institute", "XIM University, Bhubaneswar": "formerly XIMB", "IMI New Delhi": "International Management Institute", "IIFT Delhi": "Indian Institute of Foreign Trade", "Goa Institute of Management": "GIM", "DFS, Delhi University": "Department of Financial Studies", "DBE, Delhi University": "Department of Business Economics", "SIMSREE Mumbai": "Sydenham Institute of Management Studies", "UBS, Panjab University": "University Business School, Chandigarh", "EDII Ahmedabad": "Entrepreneurship Development Institute of India", "PUMBA Pune": "Savitribai Phule Pune University", "IRMA Anand": "Institute of Rural Management", "Delhi Technological University": "DTU", "O.P. Jindal Global University": "JGU, Sonipat", "BHU, Varanasi": "Banaras Hindu University", "XISS Ranchi": "Xavier Institute of Social Service" };
+  const pc = (n) => Math.round(n) + "%", bar = (c) => `<span class="lg-bar" aria-hidden="true"><i style="left:${c.low}%;width:${Math.max(c.high - c.low, 1)}%"></i><b style="left:${c.share}%"></b></span>`;
+  const row = (c) => `<tr id="${slug(c.name)}"><td class="r">${c.rank}</td><th scope="row">${esc(c.name)}${AKA[c.name] ? `<span>${esc(AKA[c.name])}</span>` : ""}</th><td class="n" data-l="Named in">${c.answers} of ${N}</td><td class="lg-r" data-l="Likely range">${bar(c)}${Math.round(c.low)} to ${pc(c.high)}</td>${[["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["aimode", "AI Mode"], ["copilot", "Copilot"]].map(([t, n]) => `<td class="n" data-l="${n}">${pc(c.tools[t])}</td>`).join("")}</tr>`;
+  const top = (q) => { const s = [...C].sort((a, b) => b.questions[q] - a.questions[q]), cut = s[4].questions[q]; return s.filter((c) => c.questions[q] >= cut); };
+  const priv = X.questions.findIndex((q) => /private/.test(q)), rest = [...C].map((c) => [c.name, c.answers - c.questions[priv]]).sort((a, b) => b[1] - a[1]);
+  const q90 = X.questions.findIndex((q) => /percentile/.test(q)), jam = C.find((c) => c.name === "IIM Jammu"), jgu = C.find((c) => c.name.startsWith("O.P. Jindal")), S = X.sources;
+  if (jam.questions[q90] !== per || jam.answers !== per) throw new Error("league: rewrite the line about IIM Jammu");
+  const T = { DAYS: `${day(X.collected[0], { day: "numeric" })} to ${day(X.collected[1], { day: "numeric", month: "long", year: "numeric" })}`, ISO: X.collected[1], ANSWERS: N, EACH: N / X.tools.length, COLLEGES: C.length, HALF: C.filter((c) => c.answers >= N / 2).length, ONCE: C.filter((c) => c.answers === 1).length, PER: Math.round(X.perAnswer), OVERLAP: X.overlapAll,
+    NOPRIV: list(rest.slice(0, 3).map((r) => r[0])), JGU: `number ${jgu.rank}, named in ${jgu.answers} answers`, PRIVGAP: `IIM Jammu was in all ${per} answers about a 90 percentile in CAT and in none of the other ${N - per}.`,
+    SRCONE: esc(S[0].site), SRCN: S[0].answers, WITHSRC: X.withSources, SRCNEXT: list(S.slice(1, 4).map((s) => `${esc(s.site)} (${s.answers})`)),
+    QUESTIONS: X.questions.map((q, i) => `<div><dt>${esc(q)}</dt><dd>${top(i).map((c) => `${esc(c.name)}&nbsp;<b>${c.questions[i]}</b>`).join(", ")}</dd></div>`).join("\n"), ROWS: C.map(row).join("\n") };
+  const page = fs.readFileSync("data/league.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("league: no value for " + k); return T[k]; });
+  fs.writeFileSync("league.html", restamp(dress(page, "tool")));
+}
 for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html", "geo-check.html", "geo-track.html", "geo-tests.html"]) fs.writeFileSync(f, restamp(dress(fs.readFileSync(f, "utf8"), f === "tools.html" ? "tools" : f === "recommend.html" ? "" : "tool")));
 
 // ---------- blog.html, blog/<post>.html and feed.xml: written on the admin page, kept in content/site.json ----------
@@ -482,6 +503,7 @@ if (base) {
   <url><loc>${base}/geo-track.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/geo-tests.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/ai-index.html</loc><lastmod>${iso}</lastmod></url>
+  <url><loc>${base}/league.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/tools.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/students.html</loc><lastmod>${iso}</lastmod></url>
   <url><loc>${base}/about-me.html</loc><lastmod>${iso}</lastmod></url>
