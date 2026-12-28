@@ -108,7 +108,7 @@
         ${emblem(g)}
         <div>
           <p class="mono">CREDENTIAL ${pad(i + 1)} OF ${pad(G.length)}</p>
-          <h3>${esc(g.domain)}</h3>
+          <h3 aria-level="2">${esc(g.domain)}</h3>
           <p>${esc(g.intro)}</p>
           <div class="cred-meta"><span class="verified">Backed by real work</span><span>${g.battles.length} record${g.battles.length > 1 ? "s" : ""}</span><span>${esc(yearsOf(g))}</span></div>
         </div>
@@ -195,7 +195,7 @@
     $$("button", bar).forEach((b) => b.addEventListener("click", () => renderWriting(b.dataset.kind)));
     box.innerHTML = items.filter((w) => filter === "All" || w.kind === filter).map((w) => {
       const inner = `<div class="paper-top"><span>${esc(w.kind)}</span><span>${esc(w.date)}</span></div>
-        <h3>${esc(w.title)}</h3><p>${esc(w.summary)}</p>
+        <h3 aria-level="2">${esc(w.title)}</h3><p>${esc(w.summary)}</p>
         ${w.status ? `<span class="paper-status">${esc(w.status)}</span>${geoTrack()}` : `<span class="paper-venue">${esc(w.venue)}${w.url ? " ↗" : ""}</span>`}
         ${w === D.writing[0] ? `<button class="cite-btn" data-cite>Cite this <span aria-hidden="true">“ ”</span></button>` : ""}`;
       return w.url ? `<a class="paper" href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="paper static">${inner}</div>`;
@@ -648,14 +648,6 @@
     $("#citeText").innerHTML = apa();
     $("#cite").hidden = false; $("#citeCopy").focus();
   }
-  function geoBadge() {
-    const b = D.geoBaf || []; if (!b.length) return;
-    const done = b.filter((x) => x.status === "done").length;
-    const el = $("#geoBadge");
-    el.innerHTML = `<span class="mono">GEO</span><span class="geo-meter" aria-hidden="true">${b.map((x) => `<i class="${x.status === "done" ? "on" : ""}"></i>`).join("")}</span><span>${done} of ${b.length} phases</span>`;
-    el.setAttribute("aria-label", `GEO readiness: ${done} of ${b.length} framework phases done`);
-    el.hidden = false;
-  }
 
   // ---------- smart contact + booking ----------
   function renderContact() {
@@ -1080,8 +1072,6 @@
       b.appendChild(s); setTimeout(() => s.remove(), 650);
     });
 
-    // 6. the top bar slims down once you scroll
-    addEventListener("scroll", () => $("#nav").classList.toggle("slim", scrollY > 120), { passive: true });
 
     // 7. idle on Home for 25 seconds: a handwritten nudge toward the tour, once per visit
     let idleT;
@@ -1149,8 +1139,8 @@
     const el = document.getElementById(id); if (el) setTimeout(() => el.classList.add("tour-focus"), 300);
     $("#tourStep").textContent = `Stop ${i + 1} of ${TOUR.length}`;
     $("#tourText").textContent = text;
-    const f = $("#tourFill"); f.style.transition = "none"; f.style.width = (i / TOUR.length) * 100 + "%"; void f.offsetWidth;
-    f.style.transition = `width ${STEP}ms linear`; f.style.width = ((i + 1) / TOUR.length) * 100 + "%";
+    const f = $("#tourFill"); f.style.transition = "none"; f.style.transform = `scaleX(${i / TOUR.length})`; void f.offsetWidth;
+    f.style.transition = `transform ${STEP}ms linear`; f.style.transform = `scaleX(${(i + 1) / TOUR.length})`;
     tour.left = STEP; tour.started = Date.now();
     tour.t = setTimeout(() => tourGo(i + 1), STEP);
   }
@@ -1158,11 +1148,11 @@
     const f = $("#tourFill");
     if (!tour.paused) {
       clearTimeout(tour.t); tour.left -= Date.now() - tour.started; tour.paused = true;
-      f.style.transition = "none"; f.style.width = getComputedStyle(f).width;
+      f.style.transition = "none"; f.style.transform = getComputedStyle(f).transform;
       $("#tourPause").innerHTML = "▶"; $("#tourPause").setAttribute("aria-label", "Resume tour");
     } else {
       tour.paused = false; tour.started = Date.now();
-      f.style.transition = `width ${tour.left}ms linear`; f.style.width = ((tour.i + 1) / TOUR.length) * 100 + "%";
+      f.style.transition = `transform ${tour.left}ms linear`; f.style.transform = `scaleX(${(tour.i + 1) / TOUR.length})`;
       tour.t = setTimeout(() => tourGo(tour.i + 1), tour.left);
       $("#tourPause").innerHTML = "❚❚"; $("#tourPause").setAttribute("aria-label", "Pause tour");
     }
@@ -1295,7 +1285,7 @@
   // ---------- boot ----------
   applyTheme(state.theme);
   $("#year").textContent = new Date().getFullYear();
-  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); geoBadge(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
+  renderDisciplines(); renderSections(); renderProgress(); renderAvail(); renderMap(); renderFaq(); renderExtras(); renderResume(); renderHeroExtras(); renderAsk(); renderScrub(); wireSources(); renderBuilding(); renderRefReq(); renderPit(); renderEndorse(); renderPosts(); renderSlots(); renderGuestbook(); wireTour(); wireReading(); smoothScroll(); creed(); handwrite(); reactKit(); revLights(); gauge(); pitBoards(); tilt(); renderContact(); wireShare(); renderThinking(); renderBaf(); docsActions(); voice(); signature(); season(); carDraw();
   clock(); motion(); countUps(); scrollStory(); mapReveal(); views(); reveal();
 
   document.addEventListener("click", (e) => {

@@ -18,3 +18,9 @@
  addEventListener('keydown',e=>{if(!box)return;if(e.key==='Escape'){e.stopPropagation();return shut()}const d={ArrowDown:1,ArrowUp:-1}[e.key];if(e.key==='Tab')return shut();if(!d)return;e.preventDefault();const k=[...box.children],i=k.indexOf(document.activeElement);k[(i+d+k.length)%k.length].focus()},true);
  addEventListener('dragstart',e=>{if(e.target instanceof Element&&e.target.closest('img')&&!e.target.closest('#admin'))e.preventDefault()});
 })();
+// the light and dark switch, and the quick website check, on the pages outside the home page
+(()=>{const t=document.querySelector('.sb-theme'),q=document.querySelector('[data-quick]'),K='tejith-pro-v1',d=document.documentElement;
+ if(t){const name=()=>t.setAttribute('aria-label',d.dataset.theme==='light'?'Switch to dark mode':'Switch to light mode');name();
+  t.addEventListener('click',()=>{d.dataset.theme=d.dataset.theme==='light'?'dark':'light';name();try{const s=JSON.parse(localStorage.getItem(K))||{};s.theme=d.dataset.theme;localStorage.setItem(K,JSON.stringify(s))}catch(e){}})}
+ if(q)q.addEventListener('submit',e=>{e.preventDefault();const i=q.querySelector('input'),v=i.value.trim();if(!/\.[a-z]{2,}/i.test(v)){q.querySelector('.msg').textContent='Enter a web address, such as example.com.';i.setAttribute('aria-invalid','true');return i.focus()}location.href='/geo-check.html?url='+encodeURIComponent(v)});
+})();

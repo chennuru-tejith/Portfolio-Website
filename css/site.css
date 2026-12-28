@@ -1,0 +1,61 @@
+/* Shared by every page: the fonts, the header on the tool, blog and press pages, and the footer.
+   Colours come from the page's own tokens (style.css or geo-check.css). */
+@font-face { font-family: "Libre Caslon Display"; src: url(../assets/fonts/caslon.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Libre Caslon Display"; src: url(../assets/fonts/rupee-d.woff2) format("woff2"); font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: Tinos; src: url(../assets/fonts/tinos.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Tinos; src: url(../assets/fonts/rupee.woff2) format("woff2"); font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: Tinos; font-style: italic; src: url(../assets/fonts/tinos-i.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Tinos; font-weight: 700; src: url(../assets/fonts/tinos-b.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Pinyon Script"; src: url(../assets/fonts/pinyon.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Caveat; font-weight: 500; src: url(../assets/fonts/caveat.woff2) format("woff2"); font-display: swap; }
+
+:root { --frame: min(1176px, 100% - 64px); --inset: 24px; }
+@media (max-width: 720px) { :root { --frame: calc(100% - 40px); --inset: 20px; } }
+
+.sb { border-bottom: 1px solid var(--line); }
+.sb-in { display: flex; align-items: center; gap: 32px; width: var(--frame); min-height: 76px; margin: 0 auto; }
+.sb-logo { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.sb-crest { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-3); border-radius: 10px; font: 400 19px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.sb-crest::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--line); border-radius: 10px; }
+.sb-crest::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 1px; margin-left: -7px; background: var(--acc); }
+.sb-crest b { margin-top: -4px; font-weight: 400; }
+.sb-name { font: italic 400 26px/1 "Times New Roman", Tinos, Times, serif; letter-spacing: -.01em; }
+.sb-nav { display: flex; gap: 26px; margin: 0 auto; }
+.sb-nav a { padding: 14px 0; border-bottom: 1px solid transparent; color: var(--ink-3); font-size: 12.5px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.sb-nav a:hover, .sb-nav a[aria-current] { color: var(--ink); border-color: var(--acc); }
+.sb-right { display: flex; align-items: center; gap: 12px; }
+.sb-theme { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line-3); border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.sb-theme:hover { color: var(--ink); border-color: var(--ink); }
+.sb-theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sb-theme .moon, [data-theme="light"] .sb-theme .sun { display: none; } [data-theme="light"] .sb-theme .moon { display: block; }
+.sb-cv { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.sb-cv:hover { background: var(--clay); }
+
+.sf { border-top: 1px solid var(--line); color: var(--ink-2); font: 400 16px/1.5 "Times New Roman", Tinos, Times, serif; }
+.sf-in { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 40px 48px; width: var(--frame); margin: 0 auto; padding: 56px 0 32px; }
+.sf-who { max-width: 34ch; }
+.sf-name { margin: 0 0 12px; color: var(--ink); font: 400 30px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.sf p { margin-top: 0; }
+.sf-h { margin: 0 0 6px; color: var(--ink-3); }
+.sf nav a { display: block; width: fit-content; padding: 6px 0; color: var(--ink); text-decoration: none; }
+.sf nav a:hover { text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
+.sf-end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px; }
+.sf-end p { margin: 0; } .sf-end p:first-child { margin-right: auto; }
+.sf-end button { padding: 10px 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.sf-end button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1000px) {
+  .sb-name { display: none; } .sb-in { gap: 20px; }
+  .sf-in { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sf-who { grid-column: 1 / -1; max-width: 56ch; }
+}
+@media (max-width: 860px) {
+  .sb-in { flex-wrap: wrap; justify-content: space-between; row-gap: 0; padding-top: 14px; }
+  .sb-nav { order: 3; justify-content: space-between; gap: 6px; width: 100%; } .sb-nav a { padding: 14px 0 10px; font-size: clamp(11.5px, 3.1vw, 13px); letter-spacing: 0; }
+}
+@media (max-width: 640px) {
+  .sf-in { grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 44px 0 28px; } .sf nav a { padding: 9px 0; }
+  .sf-end p:first-child { flex-basis: 100%; }
+}
+@media (max-width: 480px) { .wide-only { display: none; } .sb-nav:has(a[href$="blog.html"]) a:first-child { display: none; } }
+@media (max-width: 340px) { .sb-nav a:first-child, .nav-links a[href="#home"] { display: none; } }
+@media print { .sb, .sf { display: none; } }

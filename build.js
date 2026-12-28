@@ -20,13 +20,35 @@ const light = { ...edits }; delete light.posts;
 const safeJson = JSON.stringify(light).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post|app|awards|geo-check|geo-track)\.js|css\/(?:admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|about-me|driver|play|guard|post|app|awards|geo-check|geo-track|boot)\.js|css\/(?:site|admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const strip = (s) => String(s ?? "").replace(/\*([^*]+)\*/g, "$1");
 const base = (D.siteUrl || "").replace(/\/+$/, "");
 const abs = (path) => (base ? `${base}/${path.replace(/^\.?\//, "")}` : path);
+// ---------- the header and footer every page outside the home page shares ----------
+const hasBlog = (D.posts || []).some((p) => p && !p.draft && p.title && p.body);
+const siteHead = (cur, up = "./") => {
+  const r = up === "/" ? "/" : "";
+  const item = (href, label, on) => `<a href="${href}"${on ? ` aria-current="${on}"` : ""}>${label}</a>`;
+  return `<header class="sb"><div class="sb-in"><a class="sb-logo" href="${up}" aria-label="${esc(P.name)}, home"><span class="sb-crest" aria-hidden="true"><b>CT</b></span><span class="sb-name">${esc(P.name)}</span></a>
+<nav class="sb-nav" aria-label="Site">${item(up, "Home")}${item(up + "#about", "About")}${item(up + "#work", "Work")}${item(up + "#research", "Research")}${item(r + "tools.html", `<span class="wide-only">Free </span>tools`, cur === "tools" ? "page" : cur === "tool" ? "true" : "")}${hasBlog ? item(r + "blog.html", "Blog", cur === "blog" ? "page" : cur === "post" ? "true" : "") : ""}${item(up + "#contact", "Contact")}</nav>
+<div class="sb-right"><button type="button" class="sb-theme" aria-label="Switch between dark and light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button><a class="sb-cv" href="${up}?view=resume">Résumé</a></div></div></header>`;
+};
+const footLinks = (up = "./") => {
+  const r = up === "/" ? "/" : "";
+  const group = (title, links) => `<nav aria-label="${title}"><p class="sf-h">${title}</p>${links.map(([h, t]) => `<a href="${h}"${/^https?:/.test(h) ? ' rel="me noopener" target="_blank"' : ""}>${t}</a>`).join("")}</nav>`;
+  return `<div class="sf-who"><p class="sf-name">${esc(P.name)}</p><p>I study business at O.P. Jindal Global University and check every fact on this site myself. Found a mistake? <a href="mailto:${esc(P.email)}?subject=${encodeURIComponent("A mistake on your website")}">Tell me</a>.</p></div>
+${group("Free tools", [["geo-check.html", "Check a website"], ["about-me.html", "What AI says about you"], ["ai-index.html", "India AI index"], ["students.html", "For students"]].map(([h, t]) => [r + h, t]))}
+${group("About me", [["profile.html", "Profile as text"], ["press.html", "Press kit"], ["blog.html", "Blog"], ["recommend.html", "Write a recommendation"]].map(([h, t]) => [r + h, t]))}
+${group("Elsewhere", [[esc(P.linkedin), "LinkedIn"], [esc(P.github), "GitHub"], [`mailto:${esc(P.email)}`, "Email"]])}`;
+};
+const siteFoot = (up) => `<footer class="sf"><div class="sf-in">${footLinks(up)}
+<div class="sf-end"><p>© ${new Date().getFullYear()} ${esc(P.name)}</p></div></div></footer>`;
+const dress = (html, cur) => html
+  .replace(/<header class="(?:bar|sb)">[\s\S]*?<\/header>/, () => siteHead(cur))
+  .replace(/<\/main>\s*(?:<footer class="sf">[\s\S]*?<\/footer>)?/, () => `</main>\n${siteFoot()}\n`);
 const today = new Date();
 const iso = today.toISOString().slice(0, 10);
 const human = today.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -79,7 +101,7 @@ const staticResume = `<div class="resume"><div class="r-sheet">
 <p><a href="profile.html">Full text profile</a></p>
 </div></div>`;
 
-// ---------- profile.html (no JavaScript at all) ----------
+// ---------- profile.html (the text needs no JavaScript; scripts only handle the theme and menu) ----------
 const emailSafe = P.email.replace("@", " [at] ").replace(/\./g, " [dot] ");
 const a = D.availability || {};
 const q = (h, body) => `<section><h2>${h}</h2>${body}</section>`;
@@ -91,33 +113,35 @@ const og = (t, d, path) => `<meta property="og:title" content="${esc(t)}" />
 <meta name="twitter:card" content="summary_large_image" />`;
 const pageStyle = (html) => html.match(/<style>[\s\S]*?<\/style>/)[0];
 const profile = `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Profile</title>
 <meta name="description" content="Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page." />
 ${og(`${P.name} | Profile`, "Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page.", "profile.html")}
 <meta name="author" content="${esc(P.name)}" />
 ${base ? `<link rel="canonical" href="${esc(abs("profile.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/site.css" />
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/geo-check.css" />
 ${jsonld}
 ${crumbs("Text profile", "profile.html")}
 <style>
-:root { color-scheme: dark; }
-body { margin: 0; background: #03071e; color: #eadcc5; font: 17px/1.7 "Times New Roman", Tinos, Times, serif; }
-main { max-width: 760px; margin: 0 auto; padding: 64px 24px 80px; }
-h1 { font: 400 56px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin: 0 0 18px; }
-h2 { font: 400 28px/1.15 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; margin: 44px 0 12px; padding-top: 22px; border-top: 1px solid rgba(234, 220, 197,.16); }
-h3 { font-size: 18px; margin: 18px 0 4px; }
-p, li { color: #c9bea9; } a { color: #b58a57; }
-.meta { font-size: 13px; color: #9c9384; }
-@media (prefers-color-scheme: light) { body { background: #f4ede1; color: #03071e; } p, li { color: #1f2a4d; } a { color: #7a5530; } .meta { color: #4a5373; } h2 { border-color: rgba(3, 7, 30,.15); } }
+article { max-width: 760px; padding: 64px 0 96px; }
+h2 { margin: 48px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 30px; line-height: 1.15; }
+h3 { margin: 20px 0 4px; font-size: 19px; }
+article p, article li { color: var(--ink-2); } .meta { margin-top: 0; color: var(--ink-3); }
+.kit { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 160px) 1fr; gap: 24px; align-items: center; }
+.kit img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line-3); }
+blockquote, article pre { margin: 0; padding: 18px var(--inset); background: var(--bg-1); border: 1px solid var(--line); border-radius: 4px; white-space: pre-wrap; font: inherit; }
+@media (max-width: 640px) { .kit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .kit > :last-child { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
+${siteHead()}
 <main>
 <article>
 <h1>Chennuru Tejith</h1>
@@ -152,10 +176,12 @@ ${q("Frequently asked questions", (D.faq || []).map((f) => `<h3>${esc(f.q)}</h3>
 ${q("How can I contact Chennuru Tejith?", `<p>LinkedIn: <a href="${esc(P.linkedin)}">${esc(P.linkedin)}</a><br />GitHub: <a href="${esc(P.github)}">${esc(P.github)}</a><br />Email: ${esc(emailSafe)}</p>`)}
 </article>
 </main>
+${siteFoot()}
+<script src="js/guard.js"></script>
 </body>
 </html>
 `;
-fs.writeFileSync("profile.html", profile);
+fs.writeFileSync("profile.html", restamp(profile));
 
 // ---------- llms.txt ----------
 const llms = `# Chennuru Tejith
@@ -214,25 +240,24 @@ const apa = paper ? `${family}, ${given[0]}. (${paper.date}). ${paper.title}${pa
 // ---------- press.html (press kit, no JavaScript) ----------
 const bios = D.bios || {};
 const press = `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Press kit</title>
 <meta name="description" content="Short and long bios, photo, crest and citation for anyone introducing or writing about Chennuru Tejith." />
 ${og(`${P.name} | Press kit`, "Bios, photo, crest and citation.", "press.html")}
 ${base ? `<link rel="canonical" href="${esc(abs("press.html"))}" />` : ""}
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/site.css" />
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/geo-check.css" />
 ${crumbs("Press kit", "press.html")}
-${pageStyle(profile).replace("</style>", `.kit { display: grid; grid-template-columns: 160px 1fr; gap: 24px; align-items: center; }
-.kit img { width: 160px; height: 160px; border: 1px solid rgba(234, 220, 197,.2); }
-blockquote, pre { margin: 0; padding: 16px 18px; border-left: 2px solid #d8c3a0; background: rgba(234, 220, 197,.04); white-space: pre-wrap; font: inherit; }
-@media (max-width: 560px) { .kit { grid-template-columns: 1fr; } }
-</style>`)}
+${pageStyle(profile)}
 </head>
 <body>
+${siteHead()}
 <main>
 <article>
 <h1>Press kit</h1>
@@ -252,10 +277,12 @@ ${apa ? q("How to cite his research", `<pre>${esc(apa)}</pre>`) : ""}
 ${q("Contact", `<p>LinkedIn: <a href="${esc(P.linkedin)}">${esc(P.linkedin)}</a><br />Email: ${esc(emailSafe)}</p>`)}
 </article>
 </main>
+${siteFoot()}
+<script src="js/guard.js"></script>
 </body>
 </html>
 `;
-fs.writeFileSync("press.html", press);
+fs.writeFileSync("press.html", restamp(press));
 
 // ---------- share pages: one per section, so link previews show that page's own card ----------
 const SHARE = {
@@ -264,7 +291,7 @@ const SHARE = {
   about: ["About", "Where the work happened, a slider through the years, honours and documents."],
   contact: ["Contact", "Internships, projects, or a conversation. Replies within 48 hours."],
 };
-const stubCss = `body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03071e;color:#eadcc5;font:17px/1.6 Georgia,"Times New Roman",serif}a{color:#b58a57}`;
+const stubCss = `body{margin:0;min-height:100svh;display:grid;place-items:center;background:#03071e;color:#eadcc5;font:17px/1.6 Georgia,"Times New Roman",serif}a{color:#b58a57}`;
 for (const [slug, [name, desc]] of Object.entries(SHARE)) {
   const title = `${name} | ${P.name}`;
   fs.writeFileSync(`${slug}.html`, `<!doctype html>
@@ -299,32 +326,32 @@ fs.writeFileSync("404.html", `<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'" />
 <meta name="robots" content="noindex" />
 <title>Page not found | ${esc(P.name)}</title>
 <link rel="icon" type="image/png" href="/assets/favicon-64.png" />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/site.css" />
 <style>
 :root { --bg: #03071e; --ink: #eadcc5; --ink2: #c9bea9; --ink4: #8f877a; --acc: #b58a57; --clay: #d8c3a0; --line: rgba(234, 220, 197,.17); color-scheme: dark; }
 @media (prefers-color-scheme: light) { :root { --bg: #f4ede1; --ink: #03071e; --ink2: #1f2a4d; --ink4: #545c7c; --acc: #7a5530; --clay: #8a5a2b; --line: rgba(3, 7, 30,.18); color-scheme: light; } }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; background: var(--bg); color: var(--ink); font: 17px/1.65 "Times New Roman", Tinos, Times, serif; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 40px 20px; background: var(--bg); color: var(--ink); font: 17px/1.65 "Times New Roman", Tinos, Times, serif; }
 main { width: min(760px, 100%); }
-.crest { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink4); font: 24px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; text-decoration: none; color: var(--ink); }
-.k { margin: 40px 0 14px; font: 11px "Times New Roman", Tinos, Times, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--clay); }
+.crest { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink4); border-radius: 10px; font: 24px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; text-decoration: none; color: var(--ink); }
+.k { margin: 40px 0 14px; font: 17px "Times New Roman", Tinos, Times, serif; color: var(--ink2); }
 h1 { margin: 0 0 18px; font: 400 clamp(56px, 10vw, 120px)/.95 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -.02em; }
-h1 span { color: var(--clay); }
 p { color: var(--ink2); margin: 0 0 34px; }
 nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 1px solid var(--line); }
 nav a { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 400 22px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 nav a:hover { color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
 <a class="crest" href="/" aria-label="Home">CT</a>
 <p class="k">Error 404</p>
-<h1>This page took a wrong turn<span>.</span></h1>
+<h1>This page took a wrong turn.</h1>
 <p>The link may be old, or the address mistyped. Everything is still here:</p>
 <nav aria-label="Pages">${["Home", ...Object.values(SHARE).map((x) => x[0])].map((n) => `<a href="/${n === "Home" ? "" : "#" + n.toLowerCase()}">${n}</a>`).join("")}</nav>
 </main>
@@ -351,6 +378,7 @@ const swap = (html, tag, content) => {
 idx = swap(idx, "JSONLD", jsonld);
 idx = swap(idx, "META", base ? `<link rel="canonical" href="${esc(base)}/" /><meta property="og:url" content="${esc(base)}/" />` : "");
 idx = swap(idx, "RESUME", staticResume);
+idx = swap(idx, "FOOT", footLinks());
 idx = swap(idx, "UPDATED", `<time datetime="${iso}">Updated ${esc(human)}</time>`);
 if (base) idx = idx.replace(/content="assets\/og\.png"/g, `content="${esc(base)}/assets/og.png"`);
 fs.writeFileSync("index.html", restamp(idx));
@@ -371,9 +399,9 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const T = { TOTAL: X.rows.length, SCORED: ok.length, DAY: esc(day), ISO: X.checked, OPEN: n(ok, (r) => r.bots === "open"), SHUT: n(ok, (r) => r.bots === "blocked"), UNREAD: n(ok, (r) => r.read === "no"), PARTLY: n(ok, (r) => r.read === "partly"), MEDC: med(C), MEDU: med(U), NC: C.length, NU: U.length, NSKIP: out.length, SCHEMA: n(ok, (r) => r.schema > 0), LLMS: n(ok, (r) => r.llms), DATED: n(ok, (r) => r.items[4] === "2"),
     ROWS: ok.map(row).join("\n"), SKIP: out.map((r) => `<li>${esc(r.name)} (${esc(r.host)}): ${esc(r.skip)}</li>`).join("\n") };
   const page = fs.readFileSync("data/ai-index.template.txt", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => { if (!(k in T)) throw new Error("ai-index: no value for " + k); return T[k]; });
-  fs.writeFileSync("ai-index.html", restamp(page));
+  fs.writeFileSync("ai-index.html", restamp(dress(page, "tool")));
 }
-for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html", "geo-check.html", "geo-track.html", "geo-tests.html"]) fs.writeFileSync(f, restamp(fs.readFileSync(f, "utf8")));
+for (const f of ["tools.html", "students.html", "about-me.html", "recommend.html", "geo-check.html", "geo-track.html", "geo-tests.html"]) fs.writeFileSync(f, restamp(dress(fs.readFileSync(f, "utf8"), f === "tools.html" ? "tools" : f === "recommend.html" ? "" : "tool")));
 
 // ---------- blog.html, blog/<post>.html and feed.xml: written on the admin page, kept in content/site.json ----------
 const POST = require("./js/post.js");
@@ -381,12 +409,12 @@ const posts = (D.posts || []).filter((p) => p && !p.draft && p.title && p.body).
 {
   const pic = (p) => (/^assets\/uploads\/[\w.-]+$/.test(p || "") ? p : ""), day = (d) => { const t = new Date(d + "T00:00:00Z"); return isNaN(t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
   const sum = (p) => { const first = String(p.body).split(/\n{2,}/).find((s) => /^[^#>!\-*\d\s]/.test(s.trim())), t = p.summary || POST.plain(first || p.body); return t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, "") + "…" : t; }, mins = (p) => Math.max(1, Math.round(POST.words(p.body) / 220));
-  const top = (title, desc, path, image, extra = "") => `<!doctype html>
+  const top = (title, desc, path, image, extra = "", cur = "blog") => `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="theme-color" content="#03071e" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
@@ -399,15 +427,16 @@ const posts = (D.posts || []).filter((p) => p && !p.draft && p.title && p.body).
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="application/rss+xml" title="${esc(P.name)}" href="/feed.xml" />
 <link rel="icon" type="image/png" href="/assets/favicon-64.png" />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/site.css" />
 <script src="/js/boot.js?v=438"></script>
 <link rel="stylesheet" href="/css/geo-check.css?v=7" />
 <link rel="stylesheet" href="/css/blog.css" />
 ${extra}</head>
 <body>
-<header class="bar"><a class="logo" href="/">Tejith</a><nav aria-label="Site"><a href="/#work">Work</a><a href="/#research">Research</a><a href="/tools.html">Free tools</a><a href="/blog.html">Blog</a><a href="/#contact">Contact</a></nav></header>
+${siteHead(cur, "/")}
 <main>
 `, end = `</main>
+${siteFoot("/")}
 <script src="/js/guard.js"></script>
 </body>
 </html>
@@ -420,7 +449,7 @@ ${posts.length ? `<ul class="posts">\n${posts.map((p) => `<li><a href="/blog/${p
   posts.forEach((p, i) => {
     const path = `blog/${p.slug}.html`, ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: sum(p), datePublished: p.date, author: { "@type": "Person", "@id": abs("#person"), name: P.name, url: base || undefined }, mainEntityOfPage: abs(path), image: pic(p.image) ? abs(pic(p.image)) : undefined, wordCount: POST.words(p.body) };
     const newer = posts[i - 1], older = posts[i + 1];
-    fs.writeFileSync(path, restamp(top(`${p.title} | ${P.name}`, sum(p), path, pic(p.image), `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`) + `<article class="post">
+    fs.writeFileSync(path, restamp(top(`${p.title} | ${P.name}`, sum(p), path, pic(p.image), `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`, "post") + `<article class="post">
 <header><h1>${esc(p.title)}</h1><p class="by"><time datetime="${esc(p.date)}">${day(p.date)}</time>, ${mins(p)} minute read</p></header>
 ${pic(p.image) ? `<img class="cover" src="/${pic(p.image)}" alt="${esc(p.alt || "")}" />\n` : ""}<div class="words">
 ${POST.render(p.body)}
@@ -436,11 +465,10 @@ ${posts.slice(0, 20).map((p) => `<item><title>${esc(p.title)}</title><link>${esc
 </channel></rss>
 `);
   // links to the blog appear by themselves once there is something to read
-  const LINK = posts.length ? `<a href="blog.html">Blog</a>` : "";
+  const LINK = hasBlog ? `<a href="blog.html">Blog</a>` : "";
   let h = swap(fs.readFileSync("index.html", "utf8"), "BLOGNAV", LINK);
   h = swap(h, "BLOG", posts.length ? `<section class="sec wrap" id="blog" data-page="home"><header class="sec-head"><p class="kicker">Blog</p><h2>Latest posts.</h2><p class="sub"><a href="blog.html">All posts</a></p></header><ul class="lately">${posts.slice(0, 3).map((p) => `<li><a href="blog/${p.slug}.html"><time datetime="${esc(p.date)}">${day(p.date)}</time><h3>${esc(p.title)}</h3><p>${esc(sum(p))}</p></a></li>`).join("")}</ul></section>` : "");
   fs.writeFileSync("index.html", restamp(h));
-  for (const f of ["tools", "students", "about-me", "recommend", "geo-check", "geo-track", "geo-tests", "ai-index"]) { const t = fs.readFileSync(f + ".html", "utf8"); fs.writeFileSync(f + ".html", t.replace(/<a href="blog\.html">Blog<\/a>/g, "").replace(/(<header class="bar">.*?<a href="tools\.html"[^>]*>Free tools<\/a>)/s, `$1${LINK}`)); }
 }
 
 // ---------- sitemap.xml (needs the live domain) ----------
