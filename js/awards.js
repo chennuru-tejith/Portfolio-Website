@@ -1,4 +1,4 @@
-/* Two University Days, a year apart. The folder lifts out of the photo and opens on the real certificates. */
+/* University Day awards. The folder lifts out of the photo and opens on the real certificates. */
 (() => {
   const root = document.getElementById("twoyears"); if (!root) return;
   const A = "assets/awards/", $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -110,11 +110,4 @@
     const b = e.target.closest("[data-fold]"); if (!b) return;
     const y = +b.dataset.year; open(y, +b.dataset.fold, $(`.ty[data-year="${y}"]`, root));
   });
-
-  // the two photos drift against each other as the cursor crosses them
-  const stage = $(".ty-stage", root), ins = $$(".ty-in", root);
-  let mx = 0, cx = 0, r2 = 0;
-  const drift = () => { cx += (mx - cx) * .1; ins.forEach((el, i) => { el.style.transform = `translate3d(${(cx * (i ? 1 : -1) * 9).toFixed(2)}px,0,0) scale(1.035)`; }); r2 = Math.abs(mx - cx) > .004 ? requestAnimationFrame(drift) : 0; };
-  stage.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width - .5) * 2; if (!r2) r2 = requestAnimationFrame(drift); });
-  stage.addEventListener("pointerleave", () => { mx = 0; if (!r2) r2 = requestAnimationFrame(drift); });
 })();
