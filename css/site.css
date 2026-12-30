@@ -9,51 +9,85 @@
 @font-face { font-family: "Pinyon Script"; src: url(../assets/fonts/pinyon.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Caveat; font-weight: 500; src: url(../assets/fonts/caveat.woff2) format("woff2"); font-display: swap; }
 
-:root { --frame: min(1176px, 100% - 64px); --inset: 24px; }
-@media (max-width: 720px) { :root { --frame: calc(100% - 40px); --inset: 20px; } }
+/* One type scale (each step about 4:3 of the last), one 8-point grid (4 inside small parts), three layers of glass.
+   Sizes: 1 label, 2 small text, 3 text, 4 lead and card title, 5 sub-heading, 6 block heading, 7 section, 8 page, 9 cover. */
+:root {
+  --t1: 13px; --t2: 16px; --t3: 18px; --t4: clamp(21px, 1.9vw, 24px); --t5: clamp(26px, 2.5vw, 32px); --t6: clamp(30px, 3.2vw, 40px);
+  --t7: clamp(36px, 4.4vw, 56px); --t8: clamp(42px, 5.7vw, 72px); --t9: clamp(48px, 7.5vw, 96px);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px; --s8: 64px; --s12: 96px;
+  --frame: min(1176px, 100% - 64px); --inset: 24px;
+  /* glass: 1 lies on the page, 2 stands on it, 3 floats above everything */
+  --g1: linear-gradient(165deg, rgba(160, 180, 255, .085), rgba(160, 180, 255, .045) 42%, rgba(234, 220, 197, .03));
+  --g2: linear-gradient(165deg, rgba(160, 180, 255, .15), rgba(160, 180, 255, .08) 42%, rgba(234, 220, 197, .055));
+  --g3: linear-gradient(165deg, rgba(24, 38, 92, .8), rgba(10, 20, 58, .84));
+  --rim: rgba(200, 212, 255, .14); --rim-2: rgba(200, 212, 255, .22); --lit: rgba(226, 233, 255, .2);
+  --lift-1: inset 0 1px 0 rgba(226, 233, 255, .1), 0 16px 32px -24px rgba(1, 3, 16, .8);
+  --lift-2: inset 0 1px 0 var(--lit), 0 24px 48px -24px rgba(1, 3, 16, .9);
+  --lift-3: inset 0 1px 0 var(--lit), 0 32px 64px -24px rgba(1, 3, 16, .95);
+  --glow-a: 38, 66, 178; --glow-b: 181, 138, 87; --glow-c: 24, 40, 120; --ga: .42; --gb: .17; --gc: .4;
+}
+[data-theme="light"] {
+  --g1: linear-gradient(165deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .46) 45%, rgba(255, 252, 245, .4));
+  --g2: linear-gradient(165deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .74) 45%, rgba(255, 252, 245, .66));
+  --g3: linear-gradient(165deg, rgba(255, 255, 255, .88), rgba(250, 245, 236, .86));
+  --rim: rgba(3, 7, 30, .13); --rim-2: rgba(3, 7, 30, .2); --lit: rgba(255, 255, 255, .95);
+  --lift-1: inset 0 1px 0 rgba(255, 255, 255, .9), 0 16px 32px -24px rgba(60, 44, 20, .28);
+  --lift-2: inset 0 1px 0 #fff, 0 24px 48px -24px rgba(60, 44, 20, .36);
+  --lift-3: inset 0 1px 0 #fff, 0 32px 64px -24px rgba(60, 44, 20, .42);
+  --glow-a: 122, 142, 214; --glow-b: 214, 168, 104; --glow-c: 150, 164, 220; --ga: .26; --gb: .3; --gc: .2;
+}
+@media (max-width: 720px) { :root { --frame: calc(100% - 32px); --inset: 16px; } }
+
+/* ambient light: three soft lamps painted once behind the page (no blur filter, so scrolling costs nothing) */
+:root { --ambient:
+    radial-gradient(60vmax 52vmax at 86% -6%, rgba(var(--glow-a), var(--ga)), rgba(var(--glow-a), calc(var(--ga) * .62)) 24%, rgba(var(--glow-a), calc(var(--ga) * .26)) 48%, rgba(var(--glow-a), calc(var(--ga) * .07)) 72%, rgba(var(--glow-a), 0)),
+    radial-gradient(48vmax 44vmax at -6% 44%, rgba(var(--glow-b), var(--gb)), rgba(var(--glow-b), calc(var(--gb) * .6)) 26%, rgba(var(--glow-b), calc(var(--gb) * .24)) 52%, rgba(var(--glow-b), calc(var(--gb) * .06)) 76%, rgba(var(--glow-b), 0)),
+    radial-gradient(70vmax 46vmax at 62% 112%, rgba(var(--glow-c), var(--gc)), rgba(var(--glow-c), calc(var(--gc) * .6)) 26%, rgba(var(--glow-c), calc(var(--gc) * .24)) 52%, rgba(var(--glow-c), calc(var(--gc) * .06)) 76%, rgba(var(--glow-c), 0)),
+    var(--bg);
+}
 
 .sb { border-bottom: 1px solid var(--line); }
-.sb-in { display: flex; align-items: center; gap: 32px; width: var(--frame); min-height: 76px; margin: 0 auto; }
+.sb-in { display: flex; align-items: center; gap: 32px; width: var(--frame); min-height: 80px; margin: 0 auto; }
 .sb-logo { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
-.sb-crest { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-3); border-radius: 10px; font: 400 19px/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
-.sb-crest::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--line); border-radius: 10px; }
-.sb-crest::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 1px; margin-left: -7px; background: var(--acc); }
+.sb-crest { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line-3); border-radius: 8px; font: 400 var(--t3)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.sb-crest::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--line); border-radius: 8px; }
+.sb-crest::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 1px; margin-left: -8px; background: var(--acc); }
 .sb-crest b { margin-top: -4px; font-weight: 400; }
-.sb-name { font: italic 400 26px/1 "Times New Roman", Tinos, Times, serif; letter-spacing: -.01em; }
-.sb-nav { display: flex; gap: 26px; margin: 0 auto; }
-.sb-nav a { padding: 14px 0; border-bottom: 1px solid transparent; color: var(--ink-3); font-size: 12.5px; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.sb-name { font: italic 400 var(--t4)/1 "Times New Roman", Tinos, Times, serif; letter-spacing: -.01em; }
+.sb-nav { display: flex; gap: 24px; margin: 0 auto; }
+.sb-nav a { padding: 16px 0; border-bottom: 1px solid transparent; color: var(--ink-3); font-size: var(--t1); line-height: 16px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .sb-nav a:hover, .sb-nav a[aria-current] { color: var(--ink); border-color: var(--acc); }
 .sb-right { display: flex; align-items: center; gap: 12px; }
 .sb-theme { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line-3); border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
 .sb-theme:hover { color: var(--ink); border-color: var(--ink); }
 .sb-theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .sb-theme .moon, [data-theme="light"] .sb-theme .sun { display: none; } [data-theme="light"] .sb-theme .moon { display: block; }
-.sb-cv { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.sb-cv { display: inline-flex; align-items: center; height: 40px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: var(--t1); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .sb-cv:hover { background: var(--clay); }
 
-.sf { border-top: 1px solid var(--line); color: var(--ink-2); font: 400 16px/1.5 "Times New Roman", Tinos, Times, serif; }
+.sf { border-top: 1px solid var(--line); color: var(--ink-2); font: 400 var(--t2)/1.5 "Times New Roman", Tinos, Times, serif; }
 .sf-in { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 40px 48px; width: var(--frame); margin: 0 auto; padding: 56px 0 32px; }
 .sf-who { max-width: 34ch; }
-.sf-name { margin: 0 0 12px; color: var(--ink); font: 400 30px/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.sf-name { margin: 0 0 12px; color: var(--ink); font: 400 var(--t5)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
 .sf p { margin-top: 0; }
-.sf-h { margin: 0 0 6px; color: var(--ink-3); }
-.sf nav a { display: block; width: fit-content; padding: 6px 0; color: var(--ink); text-decoration: none; }
+.sf-h { margin: 0 0 8px; color: var(--ink-3); }
+.sf nav a { display: block; width: fit-content; padding: 8px 0; color: var(--ink); text-decoration: none; }
 .sf nav a:hover { text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
-.sf-end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px; }
+.sf-end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t2); }
 .sf-end p { margin: 0; } .sf-end p:first-child { margin-right: auto; }
-.sf-end button { padding: 10px 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.sf-end button { padding: 12px 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
 .sf-end button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1000px) {
-  .sb-name { display: none; } .sb-in { gap: 20px; }
+  .sb-name { display: none; } .sb-in { gap: 24px; }
   .sf-in { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sf-who { grid-column: 1 / -1; max-width: 56ch; }
 }
 @media (max-width: 860px) {
-  .sb-in { flex-wrap: wrap; justify-content: space-between; row-gap: 0; padding-top: 14px; }
-  .sb-nav { order: 3; justify-content: space-between; gap: 6px; width: 100%; } .sb-nav a { padding: 14px 0 10px; font-size: clamp(11.5px, 3.1vw, 13px); letter-spacing: 0; }
+  .sb-in { flex-wrap: wrap; justify-content: space-between; row-gap: 0; padding-top: 16px; }
+  .sb-nav { order: 3; justify-content: space-between; gap: 6px; width: 100%; } .sb-nav a { padding: 16px 0 12px; font-size: clamp(11.5px, 3.1vw, 13px); letter-spacing: 0; }
 }
 @media (max-width: 640px) {
-  .sf-in { grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 44px 0 28px; } .sf nav a { padding: 9px 0; }
+  .sf-in { grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 48px 0 24px; } .sf nav a { padding: 8px 0; }
   .sf-end p:first-child { flex-basis: 100%; }
 }
 @media (max-width: 480px) { .wide-only { display: none; } .sb-nav:has(a[href$="blog.html"]) a:first-child { display: none; } }
