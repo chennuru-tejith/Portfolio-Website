@@ -1,0 +1,3 @@
+// Runs only for the admin page, on a device where the owner turned alerts on. It shows that someone wrote, never what they wrote.
+self.addEventListener("push", (e) => e.waitUntil(self.registration.showNotification("Someone wrote to you", { body: "Open your site's admin page to read it.", icon: "/assets/crest-512.png", badge: "/assets/favicon-64.png", tag: "knock", renotify: true })));
+self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil(clients.matchAll({ type: "window" }).then((l) => { const w = l.find((c) => new URL(c.url).pathname === "/admin.html"); return w ? w.focus() : clients.openWindow("/admin.html"); })); });

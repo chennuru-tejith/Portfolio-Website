@@ -38,6 +38,10 @@
 }
 @media (max-width: 720px) { :root { --frame: calc(100% - 32px); --inset: 16px; } }
 
+/* skip link: shows only when a keyboard reaches it */
+.skip { position: absolute; left: 16px; top: -80px; z-index: 500; padding: 12px 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 400 var(--t2)/1.2 "Times New Roman", Tinos, Times, serif; text-decoration: none; } .skip:focus { top: 12px; }
+main:focus { outline: none; }
+
 /* ambient light: three soft lamps painted once behind the page (no blur filter, so scrolling costs nothing) */
 :root { --ambient:
     radial-gradient(60vmax 52vmax at 86% -6%, rgba(var(--glow-a), var(--ga)), rgba(var(--glow-a), calc(var(--ga) * .62)) 24%, rgba(var(--glow-a), calc(var(--ga) * .26)) 48%, rgba(var(--glow-a), calc(var(--ga) * .07)) 72%, rgba(var(--glow-a), 0)),
@@ -62,6 +66,14 @@
 .sb-theme:hover { color: var(--ink); border-color: var(--ink); }
 .sb-theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .sb-theme .moon, [data-theme="light"] .sb-theme .sun { display: none; } [data-theme="light"] .sb-theme .moon { display: block; }
+.sb-right { position: relative; } .sb-read { font: 400 var(--t2)/1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
+.sb-pop { position: absolute; top: 52px; right: 0; z-index: 60; width: 256px; padding: 16px; border: 1px solid var(--rim-2); border-radius: 16px; background: var(--g3); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: var(--lift-3); }
+.sb-pop p { margin: 0 0 8px; color: var(--ink-2); font-size: var(--t2); } .sb-pop .sb-seg + p { margin-top: 16px; }
+.sb-seg { display: flex; border: 1px solid var(--line-3); border-radius: 8px; overflow: hidden; } .sb-seg button { flex: 1; min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--ink-2); font: 400 var(--t2)/1 "Times New Roman", Tinos, Times, serif; cursor: pointer; }
+.sb-seg button + button { border-left: 1px solid var(--line-3); } .sb-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .sb-seg button:focus-visible { outline-offset: -4px; }
+.sb ~ main { zoom: var(--zoom, 1); }
+html[data-contrast="high"] { --ink-2: #ece7de; --ink-3: #d6d0c6; --line: rgba(234, 220, 197, .22); --line-3: rgba(234, 220, 197, .6); }
+html[data-theme="light"][data-contrast="high"] { --ink-2: #03071e; --ink-3: #2e2a24; --line: rgba(3, 7, 30, .24); --line-3: rgba(3, 7, 30, .65); }
 .sb-cv { display: inline-flex; align-items: center; height: 40px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: var(--t1); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .sb-cv:hover { background: var(--clay); }
 

@@ -76,7 +76,7 @@ Ctrl+P (or "Print / save" on the résumé) always prints the clean one-page rés
 - Portrait: `python tools/make-portrait.py photo.jpg` removes a plain white background.
 
 ## Security & speed
-- Content-Security-Policy in `index.html`; `_headers` (Netlify) and `vercel.json` (Vercel) add HSTS, clickjacking protection, nosniff and caching.
+- Content-Security-Policy in `index.html`; `vercel.json` adds HSTS, clickjacking protection, nosniff and caching.
 - External links use `rel="noopener noreferrer"`; all content is HTML-escaped; the email address is assembled at runtime.
 - India map: simplified from DataMeet `india-composite` (CC-0, official boundary incl. J&K and Ladakh).
 

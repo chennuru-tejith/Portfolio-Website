@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="theme-color" content="#03071e" />
 <title>AI Visibility League: the MBA colleges AI names most</title>
 <meta name="description" content="Which MBA colleges in India do ChatGPT, Gemini, Google AI Mode and Copilot name? 10 questions, 120 answers, 86 colleges ranked. Find yours." />

@@ -1,0 +1,4 @@
+-- The portfolio's own database (project "portfolio"). Only the "site" function reads or writes it: visitors have no access at all.
+-- Applied as the migration "portfolio_tables". Tables: messages, recommendations, lights, devices, push_key.
+-- Daily at 01:45 India time: messages and recommendations older than 12 months are deleted, and spam fingerprints after two days.
+-- Every two hours the board is opened once, because a free database goes to sleep after a quiet week.

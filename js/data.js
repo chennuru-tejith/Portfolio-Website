@@ -270,6 +270,7 @@ window.PORTFOLIO = {
       role: "Operations Intern",
       org: "Round Table India, Hyderabad Titans Round Table Charitable Trust",
       when: "Jun 2026 to Jul 2026 · Hyderabad",
+      result: "I found that the contractor's figures and the supervisor's records didn't agree on a ₹4 crore school, and it was settled before anything reached the sponsor. 23 site visits in seven weeks.",
       points: [
         "Monitored on-site execution of a ₹4 Cr CSR-funded government school construction project (MPPS & ZPHS Integrated School, Phase II) across 23 site visits over 7 weeks, tracking progress against sanctioned drawings.",
         "Tracked CSR fund utilisation against the sanctioned budget and co-drafted progress-and-spend updates for CSR sponsor VST Industries Ltd., including a live sponsor update call.",
@@ -280,6 +281,7 @@ window.PORTFOLIO = {
       role: "Project Management Intern",
       org: "Dr. Reddy's Laboratories Ltd.",
       when: "Jun 2025 to Jul 2025 · Hyderabad",
+      result: "I worked out how salaries, share-based pay and welfare had each moved from 2021 to 2025, and turned it into reports that managers could plan with.",
       points: [
         "Conducted employee cost analysis across FY2021 to FY2025, tracking trends in salaries, share-based payments, and welfare expenses to support cost-optimization discussions.",
         "Prepared structured management reports from multi-year workforce data, enabling leadership decisions on headcount budgeting and welfare spending.",
@@ -290,6 +292,7 @@ window.PORTFOLIO = {
       role: "Finance Intern",
       org: "Ion Exchange India Ltd.",
       when: "Dec 2024 to Jan 2025 · Hyderabad",
+      result: "Vendor records and finance files didn't line up. I matched them, ready for audit, and brought down the paperwork backlog.",
       points: [
         "Sped up the department's daily transaction processing and brought down the documentation backlog.",
         "Coordinated business partner communications and order confirmations, improving accuracy across stakeholder interactions.",

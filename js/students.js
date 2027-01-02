@@ -1,7 +1,7 @@
 // Student tools. Everything stays in this browser: nothing is sent anywhere.
 (function () {
   const $ = (id) => document.getElementById(id), KEY = "tejith-students-v1";
-  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "")); return n; };
+  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k === "style" ? (n.style.cssText = v) : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "")); return n; };
   let data = { msg: {}, apps: [] };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.apps)) data = { msg: s.msg || {}, apps: s.apps }; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };

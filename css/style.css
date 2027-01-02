@@ -714,7 +714,6 @@ body.has-cursor .cursor { opacity: 0.8; }
 .msg textarea { height: auto; padding: 16px 16px; resize: vertical; }
 .msg-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
 .msg-err { margin: 0; text-align: center; color: var(--clay); font-size: var(--t2); }
-.cta-actions .btn-primary { display: none; }
 
 /* hire tab */
 .hire { position: fixed; z-index: 61; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 24px; border-radius: 4px; background: var(--btn); color: var(--btn-ink); font: 500 var(--t1) "Times New Roman", Tinos, Times, serif; letter-spacing: 0.10em; text-transform: uppercase; box-shadow: var(--shadow); animation: hireIn 0.7s cubic-bezier(.16, 1, .3, 1); }
@@ -1945,3 +1944,31 @@ html.still .creed-q em { background-size: 100% 12px !important; }
 /* the dark palette further up is set on :root and was overriding these two */
 [data-theme="light"] { --line: rgba(3, 7, 30, 0.12); --line-2: rgba(3, 7, 30, 0.2); --line-3: rgba(3, 7, 30, 0.42); }
 html[data-contrast="high"] { --ink-2: #ece7de; --ink-3: #d6d0c6; --ink-4: #c4beb4; --line: rgba(234, 220, 197, 0.22); --line-2: rgba(234, 220, 197, 0.36); --line-3: rgba(234, 220, 197, 0.6); }
+
+/* ---------- forms: every box has its name above it ---------- */
+.cta-card p.mf, .mf { display: grid; gap: 6px; max-width: none; margin: 0; text-align: left; } .mf label { color: var(--ink-2); font-size: var(--t2); line-height: 1.3; } .mf-all { grid-column: 1 / -1; }
+.cta-card p.mf-trap, .mf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; margin: 0; }
+.msg [aria-invalid="true"], .refreq [aria-invalid="true"] { border-color: var(--clay); } .refreq-grid { align-items: end; }
+.cta-card p.msg-err { max-width: none; margin: 0; } .msg-err.good { color: var(--ink); }
+.cta-card p.msg-alt { max-width: none; margin: 8px 0 0; text-align: center; color: var(--ink-3); font-size: var(--t2); }
+.msg-alt button, .ways a, .ways button { padding: 10px 0; color: var(--ink-2); font-size: var(--t2); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 4px; } .msg-alt button { margin-left: 12px; }
+:is(.msg-alt button, .ways a, .ways button):hover { color: var(--ink); text-decoration-color: currentColor; }
+.cta-card p.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; max-width: 760px; margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.msg-done { max-width: 640px; margin: 0 auto 32px; padding: 40px var(--inset); border: 1px solid var(--rim-2); border-radius: 16px; background: var(--g2); box-shadow: var(--lift-2); outline: none; } .msg-done h3 { margin: 0 0 12px; font: 400 var(--t6)/1.1 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; } .cta-card .msg-done p { margin: 0 auto 24px; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .msg-alt button { display: block; margin: 0 auto; } .msg-actions .btn { width: 100%; justify-content: center; } .cta-card p.ways { gap: 0 24px; } }
+
+/* ---------- Work opens with the internships ---------- */
+.interns { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+.interns li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 56px; padding: 40px 0; border-bottom: 1px solid var(--line-2); }
+.interns h3 { margin: 0 0 12px; font: 400 var(--t6)/1.05 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; color: var(--ink); } .interns p { margin: 0; }
+.in-role { color: var(--ink); font-size: var(--t3); } .in-when { color: var(--ink-3); font-size: var(--t2); margin-top: 4px !important; }
+.in-did { color: var(--ink); font-size: var(--t4); line-height: 1.45; text-wrap: pretty; } .interns .go { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 12px; } .interns .go a, .jump a { display: inline-block; padding: 10px 0; color: var(--ink-2); font-size: var(--t3); text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 1px; text-underline-offset: 5px; } .interns .go a:hover, .jump a:hover { color: var(--ink); }
+.jump { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 24px; }
+@media (max-width: 760px) { .interns li { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 32px 0; } .jump { gap: 0 24px; } }
+
+/* the first phone screen says who he is and what he wants */
+.hero-one { display: none; }
+@media (max-width: 720px) { .hero .news { display: none; } .hero p.hero-one { display: block; margin: 16px 0 0; color: var(--ink); font-size: var(--t4); line-height: 1.4; } .hero-one .dot { display: inline-block; margin-right: 10px; vertical-align: 2px; } }
+@media (max-width: 760px) { #resume .r-item h3 a { display: inline-block; padding: 10px 0; } }
+
+.cta-card p.msg-note { max-width: none; margin: 0; text-align: center; color: var(--ink-3); font-size: var(--t2); }

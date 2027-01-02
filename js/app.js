@@ -3,7 +3,10 @@
 // ============================================================
 (function () {
   const D = window.PORTFOLIO, I = window.ICONS;
-  const G = D.gyms; // the five disciplines
+  const G = D.gyms; // the five skill areas
+  // the site allows no style="" in its HTML, so sizes that come from data are written as data-css and applied here, before they're drawn
+  const paint = (n) => { if (n.nodeType !== 1) return; [n, ...n.querySelectorAll("[data-css]")].forEach((e) => { if (e.dataset.css) { e.style.cssText += e.dataset.css; e.removeAttribute("data-css"); } }); };
+  new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach(paint))).observe(document.documentElement, { childList: true, subtree: true });
   const TAGS = D.skillTags || {}, OUT = D.outcomes || {};
   const SHORT = { ledger: "Finance", blueprint: "Operations", summit: "Leadership", signal: "Communication", circuit: "Tech" };
   const $ = (s, r = document) => r.querySelector(s);
@@ -62,7 +65,7 @@
     return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
         <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6fc"/><stop offset=".45" stop-color="#b9c2dc"/><stop offset=".7" stop-color="#eef1fa"/><stop offset="1" stop-color="#7f89a8"/></linearGradient>
-        <linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.color}"/><stop offset="1" style="stop-color:color-mix(in srgb, ${g.color} 50%, #03071e)"/></linearGradient>
+        <linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.color}"/><stop offset="1" data-css="stop-color:color-mix(in srgb, ${g.color} 50%, #03071e)"/></linearGradient>
         <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
       </defs>
       <polygon points="${hex(47)}" fill="url(#${id}m)"/>
@@ -82,9 +85,9 @@
   };
   function renderDisciplines() {
     $("#discTabs").innerHTML = G.map((g, i) => `
-      <button class="dt" role="tab" id="dt-${g.id}" aria-controls="discPanel" aria-selected="${i === 0}" data-i="${i}" style="--c:${g.color}">
+      <button class="dt" role="tab" id="dt-${g.id}" aria-controls="discPanel" aria-selected="${i === 0}" data-i="${i}" data-css="--c:${g.color}">
         ${emblem(g)}
-        <span><b>${esc(g.domain)}</b><small>${g.battles.length} record${g.battles.length > 1 ? "s" : ""} · ${esc(yearsOf(g))}</small></span>
+        <span><b>${esc(g.domain)}</b><small>${g.battles.length} role${g.battles.length > 1 ? "s" : ""}, ${esc(yearsOf(g))}</small></span>
         <span class="no">${pad(i + 1)}</span>
       </button>`).join("");
     $$("#discTabs .dt").forEach((b) => b.addEventListener("click", () => showDisc(+b.dataset.i)));
@@ -107,36 +110,37 @@
       <div class="cred">
         ${emblem(g)}
         <div>
-          <p class="mono">CREDENTIAL ${pad(i + 1)} OF ${pad(G.length)}</p>
-          <h3 aria-level="2">${esc(g.domain)}</h3>
+          <h3>${esc(g.domain)}</h3>
           <p>${esc(g.intro)}</p>
-          <div class="cred-meta"><span class="verified">Backed by real work</span><span>${g.battles.length} record${g.battles.length > 1 ? "s" : ""}</span><span>${esc(yearsOf(g))}</span></div>
         </div>
       </div>
       <div class="panel-body">
-        <div><h4>Evidence</h4>${g.battles.map((b) => `
+        <div><h4>Where I used it</h4>${g.battles.map((b) => `
           <div class="ev"><div class="ev-top"><div><h5>${esc(b.role)}</h5><span class="org">${esc(b.org)}</span></div><span class="when">${esc(b.when)}</span></div>
           ${b.points && b.points.length ? `<ul>${b.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
-        <div><h4>Skills</h4><div class="chips">${g.moves.map((m) => `<span class="chip">${esc(m)}</span>`).join("")}</div></div>
+        <div><h4>What it covers</h4><div class="chips">${g.moves.map((m) => `<span class="chip">${esc(m)}</span>`).join("")}</div></div>
         <div class="referee">${I("star", 16)}${g.referee ? `<span>Referee: <b>${esc(g.referee.name)}</b>, ${esc(g.referee.role)}${g.referee.link ? ` · <a href="${esc(g.referee.link)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</span>` : `<span>Referee details on request. <a href="#refreq" data-ref-arena="${esc(g.id)}">Ask for a reference →</a></span>`}</div>
-        ${g.next ? `<div class="next-badge">${emblem(g, "emb locked")}<div><span class="mono">Next badge</span><p>${esc(g.next)}</p></div><span class="nb-tag">In progress</span></div>` : ""}
+        ${g.next ? `<div class="next-badge">${emblem(g, "emb locked")}<div><span class="mono">Learning next</span><p>${esc(g.next)}</p></div><span class="nb-tag">In progress</span></div>` : ""}
       </div>`;
     if (anim && !still) { p.classList.remove("panel-anim"); void p.offsetWidth; p.classList.add("panel-anim"); }
   }
 
   // ---------- sections ----------
-  function contactButtons(dark = true) {
-    const p = D.profile;
-    return `<a class="btn btn-primary" href="mailto:${esc(p.email)}">Email me <span aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="btn btn-ghost" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn btn-ghost" href="${esc(p.cv)}" download>Download CV</a>`;
-  }
   const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   const startOf = (w) => { const m = w.match(/([A-Z][a-z]{2}) (\d{4})/); return m ? +m[2] * 12 + MON[m[1]] : 0; };
   const pointsFor = (role) => { for (const g of G) for (const b of g.battles) if (b.role === role && b.points) return b.points; return []; };
 
+  // Work opens with the internships: one result each, and where to see the proof
+  const PROOF = [[/round table/i, [["#story-4cr", "See the story step by step"], ["#letters", "See the letter"]]], [/reddy/i, [["#letters", "See the findings and the letter"]]], [/ion exchange/i, [["#letters", "See the letter"]]]];
+  function renderInterns() {
+    $("#internList").innerHTML = D.experience.map((e) => {
+      const [when, where] = e.when.split(" · "), proof = (PROOF.find(([r]) => r.test(e.org)) || [0, []])[1];
+      return `<li><div><h3 aria-level="2">${esc(firstOrg(e.org).replace(/ (Laboratories )?(India )?Ltd\.$/, ""))}</h3><p class="in-role">${esc(e.role)}</p><p class="in-when">${esc(when)}${where ? `, ${esc(where)}` : ""}</p></div>
+        <div><p class="in-did">${esc(e.result || e.points[0])}</p>${proof.length ? `<p class="go">${proof.map(([h, t]) => `<a href="${h}">${t}</a>`).join(" ")}</p>` : ""}</div></li>`;
+    }).join("");
+  }
   function renderSections() {
+    renderInterns();
     $("#cvHero").href = D.profile.cv;
     const SRC = { cv: ["CV (PDF)", D.profile.cv], linkedin: ["LinkedIn: Experience", D.profile.linkedin.replace(/\/$/, "") + "/details/experience/"] };
     $("#stats").innerHTML = D.profile.stats.map((s, i) => `<div class="metric" tabindex="0"><b data-v="${esc(s.value)}">${esc(s.value)}</b><span>${esc(s.label)}</span>
@@ -162,8 +166,8 @@
       if (i === 0) return `<article class="proj feature rv ft" ${tg}><div class="proj-main">${body}</div>
         <div class="mock" aria-hidden="true">
           <div class="mock-row"><span class="mock-av"></span><span>Find the right people<small>Alumni, recruiters, founders</small></span><span class="mock-tag">DISCOVER</span></div>
-          <div class="mock-row"><span class="mock-av" style="opacity:.75"></span><span>Write a note that sounds like you<small>Personal, not spammy</small></span><span class="mock-tag">DRAFT</span></div>
-          <div class="mock-row"><span class="mock-av" style="opacity:.5"></span><span>Turn replies into referrals<small>Follow-ups that land</small></span><span class="mock-tag">CONVERT</span></div>
+          <div class="mock-row"><span class="mock-av" data-css="opacity:.75"></span><span>Write a note that sounds like you<small>Personal, not spammy</small></span><span class="mock-tag">DRAFT</span></div>
+          <div class="mock-row"><span class="mock-av" data-css="opacity:.5"></span><span>Turn replies into referrals<small>Follow-ups that land</small></span><span class="mock-tag">CONVERT</span></div>
         </div></article>`;
       return `<article class="proj rv ft" ${tg}>${body}</article>`;
     }).join("");
@@ -177,8 +181,7 @@
     $("#galleryGrid").innerHTML = g.map((p, i) => `<li><button class="gal-item" data-photo="${i}"><img src="${esc(p.src)}" alt="${esc(p.alt || p.caption)}" loading="lazy" decoding="async" /><span>${esc(p.caption)}</span></button></li>`).join("");
     $("#school").innerHTML = `<h3>Education</h3>` + D.education.map((e) => `<div class="edu"><strong>${esc(e.degree)}</strong><span>${esc(e.school)}</span><em>${esc(e.when)} · ${esc(e.score)}</em></div>`).join("") +
       D.certifications.map((c) => `<div class="edu"><strong>${esc(c.name)}</strong><span>${esc(c.issuer)}</span><em>Certification</em>${c.verify ? `<a class="cert-verify" href="${esc(c.verify)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</div>`).join("");
-    $("#contactCta").innerHTML = contactButtons();
-    $("#copyEmail .copy-text").textContent = D.profile.email;
+    $("#wayIn").href = D.profile.linkedin; $("#wayGit").href = D.profile.github; $("#wayCv").href = D.profile.cv;
   }
   function renderWriting(filter = "All") {
     const items = D.writing, box = $("#writingList"), bar = $("#writingFilters");
@@ -231,8 +234,8 @@
       <section class="r-sec"><h2>Skills</h2><div class="r-skills">${D.skills.map((s) => `<div><b>${esc(s.group)}:</b> ${esc(s.items.join(", "))}</div>`).join("")}<div><b>Languages:</b> ${esc(p.languages.join(", "))}</div><div><b>Certification:</b> ${esc(D.certifications.map((c) => `${c.name} (${c.issuer})`).join(", "))}</div></div></section>
       <section class="r-sec"><h2>Projects</h2><div>${D.projects.map((x) => `<div class="r-item"><h3><a href="${esc(x.live || x.repo)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a></h3><div class="r-sub"><span>${esc(x.blurb)}</span></div></div>`).join("")}</div></section>
       ${D.writing.length ? `<section class="r-sec"><h2>Writing</h2><div>${D.writing.map((w) => `<div class="r-item"><h3>${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>` : esc(w.title)}</h3><div class="r-sub"><span>${esc(w.kind)} · ${esc(w.status || w.venue)}</span><span>${esc(w.date)}</span></div></div>`).join("")}</div></section>` : ""}
-      ${D.recommendations.length ? `<section class="r-sec"><h2>References</h2><div>${D.recommendations.map((r) => `<div class="r-item"><h3>${esc(r.name)}</h3><div class="r-sub"><span>${esc(r.role)}, ${esc(r.org)}</span>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</div><p style="margin-top:6px">“${esc(r.quote)}”</p></div>`).join("")}</div></section>` : ""}
-      <section class="r-sec"><h2>Honours</h2><div><ul style="margin:0;padding-left:18px">${D.achievements.map((a) => `<li>${esc(a.text)} (${esc(a.year)})</li>`).join("")}</ul></div></section>
+      ${D.recommendations.length ? `<section class="r-sec"><h2>References</h2><div>${D.recommendations.map((r) => `<div class="r-item"><h3>${esc(r.name)}</h3><div class="r-sub"><span>${esc(r.role)}, ${esc(r.org)}</span>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Verify ↗</a>` : ""}</div><p data-css="margin-top:6px">“${esc(r.quote)}”</p></div>`).join("")}</div></section>` : ""}
+      <section class="r-sec"><h2>Honours</h2><div><ul data-css="margin:0;padding-left:18px">${D.achievements.map((a) => `<li>${esc(a.text)} (${esc(a.year)})</li>`).join("")}</ul></div></section>
     </div><div class="r-foot"><span>Want the full picture? The main site has the details behind each role.</span><button class="btn btn-ghost btn-sm" data-go="story">View full site →</button></div></div>`;
   }
 
@@ -243,7 +246,7 @@
     const p = Math.min(1, Math.max(0, (now - s) / (e - s)));
     const total = Math.round((e - s) / YR), year = Math.min(total, Math.max(1, Math.floor((now - s) / YR) + 1));
     $("#prog").innerHTML = `<div class="prog-top"><span><b>Year ${year} of ${total}</b> · ${esc(pr.name)}</span><span>Graduating ${e.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</span></div>
-      <div class="prog-bar" role="progressbar" aria-label="Programme progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><i style="--p:${(p * 100).toFixed(1)}%"></i></div>
+      <div class="prog-bar" role="progressbar" aria-label="Programme progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}"><i data-css="--p:${(p * 100).toFixed(1)}%"></i></div>
       <div class="prog-ticks">${Array.from({ length: total }, (_, i) => `<span class="${i < year ? "on" : ""}">Y${i + 1} · ${s.getFullYear() + i}</span>`).join("")}</div>`;
   }
 
@@ -255,7 +258,7 @@
       <div class="av-cell"><span>Type</span><b>${esc(a.type)}</b></div>
       <div class="av-cell"><span>Roles</span><b>${a.roles.map(esc).join(", ")}</b></div>
       <div class="av-cell"><span>Location · Reply time</span><b>${esc(a.locations)}<br>${esc(a.response)}</b></div>
-      <div class="av-cta"><a class="btn btn-primary btn-sm" href="mailto:${esc(D.profile.email)}?subject=${encodeURIComponent("Internship opportunity")}">Contact <span aria-hidden="true">→</span></a></div>`;
+      <div class="av-cta"><a class="btn btn-primary btn-sm" href="#contact">Send a message</a></div>`;
   }
 
   // ---------- abilities vs tools ----------
@@ -273,7 +276,7 @@
     svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
     let s = `<defs>
       <pattern id="dotp" class="dotp" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.35"/></pattern>
-      <linearGradient id="routeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue)"/><stop offset="1" style="stop-color:var(--clay)"/></linearGradient>
+      <linearGradient id="routeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" data-css="stop-color:var(--blue)"/><stop offset="1" data-css="stop-color:var(--clay)"/></linearGradient>
     </defs>
     <path class="land" d="${M.d}"/><path class="land-dots" d="${M.d}"/><path class="land-edge" d="${M.d}"/>`;
     const pts = places.map((p) => ({ ...p, x: X(p.lon), y: Y(p.lat) }));
@@ -481,7 +484,7 @@
       $("#portrait").classList.add("has-photo");
     }
     const u = (D.updates || [])[0];
-    if (u) { const n = $("#news"); n.href = u.link || "#"; n.innerHTML = `<b>Now</b>${esc(u.text)}<i>· ${esc(u.date)}</i>`; n.hidden = false; }
+    if (u) { const n = $("#news"); n.href = u.link || "#"; n.innerHTML = `<b>Now</b>${esc(u.text)}`; n.hidden = false; }
     $("#greet").hidden = true; // only used for seasonal greetings
     if (still) return;
     const h1 = $(".hero h1"); let i = 0;
@@ -506,7 +509,7 @@
     const els = $$("#stats b[data-v]");
     if (still) return;
     // split-flap, like a timing screen: each character flips down in turn
-    els.forEach((el) => { el.innerHTML = [...el.dataset.v].map((ch, i) => `<span class="flap" style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join(""); el.classList.add("flaps"); });
+    els.forEach((el) => { el.innerHTML = [...el.dataset.v].map((ch, i) => `<span class="flap" data-css="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join(""); el.classList.add("flaps"); });
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); } }), { threshold: 0.6 });
     els.forEach((el) => io.observe(el));
   }
@@ -649,22 +652,50 @@
     $("#cite").hidden = false; $("#citeCopy").focus();
   }
 
-  // ---------- smart contact + booking ----------
+  // ---------- messages go to Tejith's own inbox on this site. Email stays as the other way ----------
+  const opened = Date.now();
+  async function deliver(b) {
+    let r;
+    try { r = await fetch("/api/messages", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send", seconds: Math.round((Date.now() - opened) / 1000), ...b }) }); }
+    catch (e) { throw new Error("You seem to be offline, so it wasn't sent. Your words are still here."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || "It couldn't be sent just now. Your words are still here, so please use one of the email options below."), { field: j.field });
+  }
+  const okMail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const gmail = (subject, body) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(D.profile.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailto = (subject, body) => `mailto:${D.profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const wrong = (box, text, field) => { box.textContent = text; box.hidden = !text; $$("[aria-invalid]", box.parentElement).forEach((f) => f.removeAttribute("aria-invalid")); if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); } };
   function renderContact() {
     let type = "internship";
-    $$(".msg-type button").forEach((b) => b.addEventListener("click", () => {
-      type = b.dataset.t; $$(".msg-type button").forEach((x) => x.setAttribute("aria-checked", x === b));
-    }));
-    const err = $("#msgErr");
-    [$("#msgName"), $("#msgBody")].forEach((f) => f.addEventListener("input", () => (err.hidden = true)));
-    $("#msgSend").addEventListener("click", () => {
-      const name = $("#msgName").value.trim(), org = $("#msgOrg").value.trim(), body = $("#msgBody").value.trim();
-      if (!name) { err.textContent = "Add your name first."; err.hidden = false; $("#msgName").focus(); return; }
-      if (type !== "hello" && !body) { err.textContent = "Add a line about the opportunity."; err.hidden = false; $("#msgBody").focus(); return; }
-      const subject = { internship: `Internship opportunity: ${org || name}`, project: `Project collaboration: ${org || name}`, hello: `Hello from ${name}` }[type];
-      const text = [`Hi Tejith,`, ``, body || `Just wanted to say hello. I came across your portfolio.`, ``, `Best,`, name + (org ? `, ${org}` : "")].join("\n");
-      waveFlag();
-      location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    const f = { name: $("#msgName"), email: $("#msgEmail"), org: $("#msgOrg"), body: $("#msgBody") }, err = $("#msgErr"), val = (k) => f[k].value.trim(), go = $("#msgSend");
+    $$(".msg-type button").forEach((b) => b.addEventListener("click", () => { type = b.dataset.t; $$(".msg-type button").forEach((x) => x.setAttribute("aria-checked", x === b)); }));
+    Object.values(f).forEach((x) => x.addEventListener("input", () => { if (!err.hidden) wrong(err, ""); }));
+    // the booking form below asks for the same two things, so typing them once is enough
+    [["#msgName", "#bookName"], ["#msgEmail", "#bookEmail"]].forEach(([a, b]) => { let last = ""; [[a, b], [b, a]].forEach(([x, y]) => $(x).addEventListener("change", () => { if (!$(y).value.trim() || $(y).value === last) $(y).value = last = $(x).value; })); });
+    const letter = () => {
+      const who = val("name") || "a visitor", org = val("org");
+      return [{ internship: `Internship opportunity: ${org || who}`, project: `Project: ${org || who}`, hello: `Hello from ${who}` }[type], ["Hi Tejith,", "", val("body"), "", "Best,", val("name") + (org ? `, ${org}` : "")].join("\n")];
+    };
+    $("#msg").addEventListener("submit", async (e) => {
+      e.preventDefault(); if (go.disabled) return;
+      if (!val("name")) return wrong(err, "Please add your name.", f.name);
+      if (!okMail(val("email"))) return wrong(err, "Please add your email address, so I can reply.", f.email);
+      if (val("body").length < 2) return wrong(err, "Please write a line or two.", f.body);
+      wrong(err, ""); go.disabled = true; go.textContent = "Sending…";
+      try {
+        await deliver({ kind: type, name: val("name"), email: val("email"), org: val("org"), body: val("body"), website: $("#msgSite").value });
+        waveFlag(); const done = $("#msgDone"); $("p", done).textContent = `Thank you, ${val("name").split(/\s+/)[0]}. I'll reply to ${val("email")}, usually within 48 hours.`;
+        $("#msg").hidden = true; done.hidden = false; done.focus({ preventScroll: true }); f.body.value = "";
+      } catch (x) { wrong(err, x.message, f[x.field]); }
+      go.disabled = false; go.textContent = "Send message";
+    });
+    $("#msgDone button").addEventListener("click", () => { $("#msgDone").hidden = true; $("#msg").hidden = false; f.body.focus(); });
+    $("#msgAlt").addEventListener("click", async (e) => {
+      const how = e.target.dataset.alt; if (!how) return;
+      const [subject, body] = letter();
+      if (how === "gmail") window.open(gmail(subject, body), "_blank", "noopener,noreferrer");
+      else if (how === "app") { location.href = mailto(subject, body); toast("If nothing opened, this device has no email app. Try Gmail or Copy."); }
+      else try { await navigator.clipboard.writeText(`To: ${D.profile.email}\nSubject: ${subject}\n\n${body}`); toast("Message copied ✓"); } catch (x) { toast("Select the text and copy it yourself"); }
     });
     $("#bookCall").addEventListener("click", () => {
       if (D.bookingUrl) { window.open(D.bookingUrl, "_blank", "noopener,noreferrer"); return; }
@@ -855,32 +886,39 @@
     const hm = (d) => ist(d, { hour: "numeric", minute: "2-digit", hour12: true }), long = (d) => ist(d, { weekday: "long", day: "numeric", month: "long" });
     const mine = (d) => d.toLocaleString("en-GB", { weekday: "short", hour: "numeric", minute: "2-digit", hour12: true });
     let di = 0, pick = null;
-    const name = $("#bookName"), org = $("#bookOrg"), out = $("#bookPick"), press = (box, i) => $$("button", box).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    const name = $("#bookName"), email = $("#bookEmail"), out = $("#bookPick"), ask = $("#bookSend"), press = (box, i) => $$("button", box).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     const say = (t, bad) => { out.textContent = t; out.classList.toggle("bad", !!bad); };
+    const when = () => `${long(pick)}, ${hm(pick)} India time`;
+    if (away) $("#bookZone").textContent = "Times are India time, with your own time underneath.";
     const links = () => {
       if (!pick) return;
-      const who = name.value.trim() + (org.value.trim() ? `, ${org.value.trim()}` : ""), when = `${long(pick)}, ${hm(pick)} India time`;
-      const subject = `Call request: ${ist(pick, { day: "numeric", month: "short" })}, ${hm(pick)} IST`, body = `Hi Tejith,\n\nCould we have a 15-minute call on ${when}${away ? ` (${mine(pick)} ${here})` : ""}?\n\nBest,\n${who}`;
       const e = encodeURIComponent, z = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-      $("#bookMail").href = `mailto:${D.profile.email}?subject=${e(subject)}&body=${e(body)}`;
-      $("#bookGmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${e(D.profile.email)}&su=${e(subject)}&body=${e(body)}`;
-      $("#bookCal").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${e(`Call: ${who} and Chennuru Tejith`)}&dates=${z(pick)}/${z(new Date(+pick + 9e5))}&details=${e("15-minute call, requested from Tejith's website.")}&add=${e(D.profile.email)}`;
-      say(`${when}${away ? `. That's ${mine(pick)} for you` : ""}.`);
+      $("#bookCal").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${e(`Call: ${name.value.trim()} and Chennuru Tejith`)}&dates=${z(pick)}/${z(new Date(+pick + 9e5))}&details=${e("15-minute call, requested from Tejith's website.")}&add=${e(D.profile.email)}`;
+      say(`${when()}${away ? `. That's ${mine(pick)} for you` : ""}.`);
     };
     const times = () => {
       pick = null; say("Now pick a time.");
-      $("#bookTimes").innerHTML = days[di].times.map((d) => `<button type="button" class="book-t" aria-pressed="false"><b>${esc(hm(d))}</b><span>${away ? `${esc(mine(d))} for you` : "India time"}</span></button>`).join("");
+      $("#bookTimes").innerHTML = days[di].times.map((d) => `<button type="button" class="book-t" aria-pressed="false"><b>${esc(hm(d))}</b>${away ? `<span>${esc(mine(d))} for you</span>` : ""}</button>`).join("");
       $$("#bookTimes button").forEach((b, i) => b.addEventListener("click", () => { pick = days[di].times[i]; press($("#bookTimes"), i); links(); }));
     };
     $("#bookDays").innerHTML = days.map((x) => { const d = x.times[0]; return `<button type="button" class="book-d" aria-pressed="false" aria-label="${esc(long(d))}"><span>${esc(ist(d, { weekday: "short" }))}</span><b>${esc(ist(d, { day: "numeric" }))}</b><span>${esc(ist(d, { month: "short" }))}</span></button>`; }).join("");
     $$("#bookDays button").forEach((b, i) => b.addEventListener("click", () => { di = i; press($("#bookDays"), i); times(); }));
     press($("#bookDays"), 0); times();
-    [name, org].forEach((f) => f.addEventListener("input", links));
-    ["#bookMail", "#bookGmail", "#bookCal"].forEach((id) => $(id).addEventListener("click", (ev) => {
-      if (pick && name.value.trim()) return;
-      ev.preventDefault();
-      if (!pick) { say("Pick a time first.", true); $("#bookTimes button").focus(); } else { say("Add your name first.", true); name.focus(); }
-    }));
+    name.addEventListener("input", links);
+    const ready = (mail) => {
+      if (!pick) { say("Pick a time first.", true); $("#bookTimes button").focus(); return false; }
+      if (!name.value.trim()) { say("Add your name first.", true); name.focus(); return false; }
+      if (mail && !okMail(email.value.trim())) { say("Add your email address, so I can confirm.", true); email.focus(); return false; }
+      return true;
+    };
+    $("#bookCal").addEventListener("click", (ev) => { if (!ready(false)) ev.preventDefault(); });
+    ask.addEventListener("click", async () => {
+      if (ask.disabled || !ready(true)) return;
+      ask.disabled = true; ask.textContent = "Sending…"; const slot = when() + (away ? ` (${mine(pick)} ${here})` : "");
+      try { await deliver({ kind: "call", name: name.value.trim(), email: email.value.trim(), slot }); times(); press($("#bookTimes"), -1); say(`Requested: ${slot}. I'll confirm at ${email.value.trim()} within 48 hours.`); }
+      catch (x) { say(x.message.replace("one of the email options below", "the Google Calendar invite"), true); }
+      ask.disabled = false; ask.textContent = "Request this time";
+    });
     $("#slots").hidden = false;
   }
 
@@ -919,17 +957,27 @@
 
   // ---------- ask for a reference (comes to Tejith first) ----------
   function renderRefReq() {
-    $("#rqArena").innerHTML = `<option value="">Area the reference should cover</option>` + G.map((g) => `<option value="${esc(g.id)}">${esc(g.domain)}</option>`).join("") + `<option value="general">General character reference</option>`;
-    const err = $("#rqErr");
-    $("#rqSend").addEventListener("click", () => {
-      const name = $("#rqName").value.trim(), org = $("#rqOrg").value.trim(), role = $("#rqRole").value.trim(), sel = $("#rqArena");
-      if (!name || !org) { err.textContent = "Add your name and company."; err.hidden = false; (name ? $("#rqOrg") : $("#rqName")).focus(); return; }
-      err.hidden = true;
-      const area = sel.value ? sel.options[sel.selectedIndex].text : "Any area";
-      const body = [`Hi Tejith,`, ``, `I'd like a reference for you.`, ``, `Name: ${name}`, `Company: ${org}`, `Role I'm hiring for: ${role || "(not given)"}`, `Area: ${area}`, ``, `Best,`, name].join("\n");
-      location.href = `mailto:${D.profile.email}?subject=${encodeURIComponent(`Reference request: ${org}`)}&body=${encodeURIComponent(body)}`;
+    $("#rqArena").innerHTML = `<option value="">Anything you can speak to</option>` + G.map((g) => `<option value="${esc(g.id)}">${esc(g.domain)}</option>`).join("") + `<option value="general">General character reference</option>`;
+    const err = $("#rqErr"), go = $("#rqSend"), val = (id) => $(id).value.trim();
+    go.addEventListener("click", async () => {
+      if (go.disabled) return; err.classList.remove("good");
+      const sel = $("#rqArena");
+      if (!val("#rqName")) return wrong(err, "Please add your name.", $("#rqName"));
+      if (!okMail(val("#rqEmail"))) return wrong(err, "Please add your work email, so I can reply.", $("#rqEmail"));
+      if (!val("#rqOrg")) return wrong(err, "Please add your company.", $("#rqOrg"));
+      wrong(err, ""); go.disabled = true; go.textContent = "Sending…";
+      try {
+        await deliver({ kind: "internship", name: val("#rqName"), email: val("#rqEmail"), org: val("#rqOrg"), body: `Reference request.\nRole they're hiring for: ${val("#rqRole") || "not given"}\nWhat it should cover: ${sel.value ? sel.options[sel.selectedIndex].text : "anything"}` });
+        err.classList.add("good"); wrong(err, `Sent. I'll write to ${val("#rqEmail")} with the right person to speak to.`);
+      } catch (x) { wrong(err, x.message.replace("please use one of the email options below", `please email ${D.profile.email}`)); }
+      go.disabled = false; go.textContent = "Request a reference";
     });
-    document.addEventListener("click", (e) => { const a = e.target.closest("[data-ref-arena]"); if (a) setTimeout(() => { $("#rqArena").value = a.dataset.refArena; $("#rqName").focus({ preventScroll: true }); }, 400); });
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-ref-arena]"); if (!a) return;
+      const g = G.find((x) => x.id === a.dataset.refArena), shown = !$("#references").hidden;
+      if (!shown) { e.preventDefault(); location.hash = "#contact"; if (!$("#msgBody").value.trim()) $("#msgBody").value = `I'd like to speak to someone who can vouch for your work in ${g ? g.domain : "your internships"}.`; }
+      setTimeout(() => { if (shown) $("#rqArena").value = a.dataset.refArena; $(shown ? "#rqName" : "#msgName").focus({ preventScroll: !shown }); }, 400);
+    });
   }
 
   // ---------- pit wall: a small strategy call ----------
@@ -958,7 +1006,7 @@
   // 1. rev-light strip: the scroll bar is drawn as segments; lighting them is a clip, not a resize
   function revLights() {
     const bar = $("#progress"); if (!bar) return;
-    bar.innerHTML = Array.from({ length: 15 }, (_, i) => `<i style="--n:${i}"></i>`).join("");
+    bar.innerHTML = Array.from({ length: 15 }, (_, i) => `<i data-css="--n:${i}"></i>`).join("");
     bar.classList.add("rev");
   }
   // 3. a small gauge beside the CGPA; the needle sweeps when it comes into view
@@ -967,7 +1015,7 @@
     const el = $$("#stats .metric")[stat]; if (!el) return;
     const v = parseFloat(D.profile.stats[stat].value), max = 8, deg = -120 + (v / max) * 240;
     const ticks = Array.from({ length: 9 }, (_, i) => { const a = (-120 + i * 30) * Math.PI / 180; return `<line x1="${(50 + Math.sin(a) * 36).toFixed(1)}" y1="${(50 - Math.cos(a) * 36).toFixed(1)}" x2="${(50 + Math.sin(a) * 42).toFixed(1)}" y2="${(50 - Math.cos(a) * 42).toFixed(1)}"/>`; }).join("");
-    el.insertAdjacentHTML("beforeend", `<svg class="gauge" viewBox="0 0 100 100" aria-hidden="true"><path class="g-arc" d="M18.8 68 A42 42 0 1 1 81.2 68" pathLength="1"/><g class="g-ticks">${ticks}</g><g class="g-needle" style="--deg:${deg.toFixed(1)}deg"><line x1="50" y1="50" x2="50" y2="16"/><circle cx="50" cy="50" r="4"/></g></svg>`);
+    el.insertAdjacentHTML("beforeend", `<svg class="gauge" viewBox="0 0 100 100" aria-hidden="true"><path class="g-arc" d="M18.8 68 A42 42 0 1 1 81.2 68" pathLength="1"/><g class="g-ticks">${ticks}</g><g class="g-needle" data-css="--deg:${deg.toFixed(1)}deg"><line x1="50" y1="50" x2="50" y2="16"/><circle cx="50" cy="50" r="4"/></g></svg>`);
     const g = $(".gauge", el);
     if (still) { g.classList.add("go"); return; }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { g.classList.add("go"); io.disconnect(); } }, { threshold: 0.6 });
@@ -1120,7 +1168,7 @@
   const TOUR = [
     ["top", "Chennuru Tejith: BBA + MBA at O.P. Jindal Global University, working across finance, operations and leadership."],
     ["stats", "Three internships, a ₹4 Cr CSR build, a 200+ member club, and a CGPA of 7.9 out of 8."],
-    ["disciplines", "Five arenas: finance, operations, leadership, communication and tech. Each one is backed by real work."],
+    ["disciplines", "Five skill areas: finance, operations, leadership, communication and tech. Each one shows the roles behind it."],
     ["story-4cr", "The ₹4 Cr school build: 23 site visits in 7 weeks, every rupee tracked, one discrepancy caught before the sponsor saw it."],
     ["projects", "Alongside the degree: an outreach platform, AI-chat tools and market analytics, built from scratch."],
     ["writing", "Research as sole author: There Is No Page One, on what businesses should measure as search moves from SEO to GEO."],
@@ -1190,9 +1238,9 @@
     const lo = Math.min(...ev.map((e) => e.from)), hi = Math.max(...ev.map((e) => e.to));
     const r = $("#scrubRange"); r.min = lo; r.max = hi; r.step = 1; r.value = Math.min(nowI, hi);
     const pct = (i) => ((i - lo) / (hi - lo)) * 100;
-    let years = ""; for (let y = Math.ceil(lo / 12); y * 12 <= hi; y++) years += `<span style="left:${pct(y * 12)}%">${y}</span>`;
-    years += `<i class="scrub-today" style="left:${pct(nowI)}%" title="Today"></i>`;
-    years += ev.filter((e) => e.kind === "Internship").map((e) => `<i class="scrub-mark" style="left:${pct(e.from)}%"></i>`).join("");
+    let years = ""; for (let y = Math.ceil(lo / 12); y * 12 <= hi; y++) years += `<span data-css="left:${pct(y * 12)}%">${y}</span>`;
+    years += `<i class="scrub-today" data-css="left:${pct(nowI)}%" title="Today"></i>`;
+    years += ev.filter((e) => e.kind === "Internship").map((e) => `<i class="scrub-mark" data-css="left:${pct(e.from)}%"></i>`).join("");
     $("#scrubYears").innerHTML = years;
     const show = () => {
       const i = +r.value, label = `${MONTHS[i % 12]} ${Math.floor(i / 12)}`;

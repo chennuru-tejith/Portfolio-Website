@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer" />
 <title>Site admin</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
-<link rel="stylesheet" href="css/admin.css?v=71b1d1ea96" />
+<link rel="stylesheet" href="css/admin.css?v=3ec56bfd45" />
 </head>
 <body>
 <header class="bar"><a class="logo" href="./">Tejith</a><div class="who"><span id="who"></span><button class="btn quiet" id="out" hidden>Sign out</button></div></header>
@@ -18,17 +18,16 @@
     <form id="keyForm">
       <label for="key">GitHub key</label>
       <div class="ask"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="keyMsg" /><button class="btn">Sign in</button></div>
-      <label class="tick"><input type="checkbox" id="stay" /> Stay signed in on this device</label>
       <p class="msg" id="keyMsg" role="status"></p>
     </form>
     <h2>First time? Make a key</h2>
     <ol>
-      <li><a id="make" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Portfolio+admin&amp;description=Edits+my+portfolio+website&amp;expires_in=365&amp;contents=write">Open GitHub's key page</a>. The name and permission are filled in for you.</li>
+      <li><a id="make" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Portfolio+admin&amp;description=Edits+my+portfolio+website&amp;expires_in=90&amp;contents=write">Open GitHub's key page</a>. The name and permission are filled in for you.</li>
       <li>Under <b>Repository access</b>, choose <b>Only select repositories</b>, then pick <b>Portfolio-Website</b>.</li>
       <li>Under <b>Permissions</b>, check that <b>Contents</b> says <b>Read and write</b>.</li>
       <li>Press <b>Generate token</b>, copy the key and paste it above.</li>
     </ol>
-    <p class="hint">Treat the key like a password. It's sent only to GitHub and to your own recommendations inbox, which checks it with GitHub and doesn't keep it. It stays in this browser until you sign out or close the tab. Don't tick the box on a shared computer. If it ever leaks, delete it in GitHub's settings and it stops working.</p>
+    <p class="hint">Treat the key like a password. It's sent only to GitHub and to your own inbox, which checks it with GitHub and doesn't keep it. It's forgotten when you sign out or close this tab, and it expires after 90 days. Save it in your browser's password manager if you don't want to paste it each time. If it ever leaks, delete it in GitHub's settings and it stops working.</p>
   </section>
   <div id="desk" class="desk" hidden>
     <nav id="menu" aria-label="Sections"></nav>
@@ -36,8 +35,8 @@
   </div>
 </main>
 <div class="dock" id="dock" hidden><p id="dockMsg" role="status"></p><div><button class="btn quiet" id="undo">Discard changes</button><button class="btn" id="publish">Publish</button></div></div>
-<script src="js/data.js?v=ef6fefa562"></script>
+<script src="js/data.js?v=6929a17fc9"></script>
 <script src="js/post.js?v=ba9762002d"></script>
-<script src="js/admin.js?v=f285c0a662"></script>
+<script src="js/admin.js?v=c6ce30e597"></script>
 </body>
 </html>

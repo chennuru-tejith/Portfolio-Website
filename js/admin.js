@@ -14,13 +14,14 @@
     { group: "Home", id: "gallery", name: "Gallery", one: "photo", sub: "Photos on your home page. The section hides itself when it's empty.", title: (x) => x.caption, pic: "src", fields: [t("src", "Photo", { type: "image", need: 1 }), t("caption", "Caption", { need: 1, hint: "Shown under the photo." }), t("stop", "Place on the timeline", { type: "pick", of: ["", "School in Hyderabad", "I joined O.P. Jindal Global University", "Two letters in the first year", "Finance intern, Ion Exchange", "Election Commission", "Project management intern, Dr. Reddy’s", "University Day", "Student representative, COGSASH", "Two clubs at once", "Operations intern, Round Table India", "Student Grievance Redressal Committee", "Third in my batch", "Writing There Is No Page One"], hint: "Optional. The photo then shows at that stop too." }), t("alt", "What the photo shows", { hint: "Read aloud to people who can't see it. If empty, the caption is used." })] },
     { group: "Home", id: "updates", name: "What's new", one: "update", sub: "The line at the top of your home page. Only the first one shows.", title: (x) => x.text, fields: [t("text", "Update", { need: 1 }), t("date", "Date", { need: 1, hint: DATE }), t("link", "Link", { type: "link", hint: "A web address, or #research, #work, #about or #contact." })] },
     { group: "Home", id: "_photo", name: "Portrait and CV", sub: "Your main photo and the CV visitors download.", fields: [t("photo", "Portrait", { type: "image", need: 1 }), t("profile.cv", "CV", { type: "file", need: 1 }), t("currently.working", "Working on now"), t("currently.reading", "Reading now"), t("currently.learning", "Learning now")] },
-    { group: "People", id: "_inbox", name: "New recommendations", custom: 1, fields: [] },
+    { group: "Inbox", id: "_post", name: "Messages", custom: 1, fields: [] },
+    { group: "Inbox", id: "_inbox", name: "New recommendations", custom: 1, fields: [] },
     { group: "People", id: "_lights", name: "Lights out board", custom: 1, fields: [] },
     { group: "People", id: "recommendations", name: "Recommendations", one: "recommendation", sub: "Shown on your About page. Use their exact words, and only add one if they agreed in writing.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role", { need: 1 }), t("org", "Organisation"), t("relation", "How they know you", { hint: "Such as Supervised Tejith at Round Table India, 2026." }), t("link", "Their LinkedIn profile", { type: "link", hint: "Lets recruiters verify it." }), t("permission", "They agreed in writing to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "endorsements", name: "LinkedIn endorsements", one: "endorsement", sub: "Endorsements or comments you have permission to quote. Shown on your About page.", title: (x) => x.name, fields: [t("quote", "What they wrote", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("role", "Role and organisation"), t("kind", "Kind", { type: "pick", of: ["Endorsement", "Comment"] }), t("link", "Link", { type: "link" }), t("permission", "They agreed to this being published", { type: "tick", need: 1 })] },
     { group: "People", id: "guestbook", name: "Guestbook", one: "note", sub: "Notes visitors emailed you. The guestbook shows on your Contact page once it has a note.", title: (x) => x.name, fields: [t("note", "Note", { type: "area", need: 1 }), t("name", "Name", { need: 1 }), t("org", "Organisation"), t("date", "Date", { hint: DATE })] },
     { group: "People", id: "linkedinPosts", name: "LinkedIn posts", one: "post", sub: "Your latest posts. The first three show.", title: (x) => x.text, fields: [t("text", "First line or two", { type: "area", need: 1 }), t("date", "Date", { need: 1, hint: DATE }), t("url", "Link to the post", { type: "link", need: 1 })] },
-    { group: "Work", id: "experience", name: "Internships", one: "internship", sub: "Newest first. These also feed your résumé page and the text AI tools read.", title: (x) => x.role + ", " + x.org, min: 1, fields: [t("role", "Role", { need: 1, hint: "Case studies are matched by this title, so changing an existing one hides its case study." }), t("org", "Organisation", { need: 1 }), t("when", "When and where", { need: 1, hint: "Such as Jun 2026 to Jul 2026 · Hyderabad." }), t("points", "What you did", { type: "lines", need: 1 })] },
+    { group: "Work", id: "experience", name: "Internships", one: "internship", sub: "Newest first. These also feed your résumé page and the text AI tools read.", title: (x) => x.role + ", " + x.org, min: 1, fields: [t("role", "Role", { need: 1, hint: "Case studies are matched by this title, so changing an existing one hides its case study." }), t("org", "Organisation", { need: 1 }), t("when", "When and where", { need: 1, hint: "Such as Jun 2026 to Jul 2026 · Hyderabad." }), t("result", "What came of it", { type: "area", hint: "One or two sentences, shown at the top of your Work page." }), t("points", "What you did", { type: "lines", need: 1 })] },
     { group: "Work", id: "leadership", name: "Leadership", one: "role", title: (x) => x.role + ", " + x.org, fields: [t("role", "Role", { need: 1 }), t("org", "Organisation", { need: 1 }), t("when", "When", { need: 1, hint: "Such as Feb 2026 to Nov 2026, or Aug 2026 to Present." })] },
     { group: "Work", id: "projects", name: "Projects", one: "project", sub: "The first project is the large featured one.", title: (x) => x.name, min: 1, make: () => ({ id: "p" + Date.now().toString(36), types: ["Tech"], moves: [] }), fields: [t("name", "Name", { need: 1 }), t("blurb", "What it does", { type: "area", need: 1 }), t("types", "Type", { type: "lines", need: 1, hint: "One per line, such as Finance or Tech." }), t("moves", "Main features", { type: "lines" }), t("live", "Live link", { type: "link" }), t("repo", "Source code link", { type: "link" })] },
     { group: "Work", id: "achievements", name: "Honours", one: "honour", sub: "Add a scan and it gets a View certificate button.", title: (x) => x.year + ": " + x.text, make: () => ({ icon: "medal", tags: [] }), fields: [t("text", "Honour", { type: "area", need: 1 }), t("year", "Year", { need: 1 }), t("image", "Certificate scan", { type: "image", hint: "Cover any ID or roll number first." })] },
@@ -42,7 +43,7 @@
 
   // ---------- state ----------
   const BASE = window.PORTFOLIO;
-  let key = "", saved = {}, was = null, now = null, cur = SECTIONS[0], openItem = -1, busy = false;
+  let key = "", saved = {}, was = null, now = null, cur = SECTIONS.find((s) => s.id === "_post"), openItem = -1, busy = false;
   const files = new Map(); // path -> { data (base64), view }
   const get = (o, path) => path.split(".").reduce((x, k) => (x == null ? x : x[k]), o);
   const put = (o, path, v) => { const ks = path.split("."), last = ks.pop(); ks.reduce((x, k) => (x[k] = x[k] || {}), o)[last] = v; };
@@ -89,33 +90,35 @@
   }
 
   // ---------- signing in ----------
-  const store = { read() { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ""; } catch { return ""; } }, write(v, stay) { try { (stay ? localStorage : sessionStorage).setItem(KEY, v); } catch {} }, clear() { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch {} } };
+  // the key lives in this tab only. Older versions could keep it in the browser for good, so that copy is wiped
+  try { localStorage.removeItem(KEY); } catch {}
+  const store = { read() { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } }, write(v) { try { sessionStorage.setItem(KEY, v); } catch {} }, clear() { try { sessionStorage.removeItem(KEY); } catch {} } };
   const say = (node, text, cls = "") => { node.textContent = text; node.className = (node.id === "keyMsg" ? "msg " : "") + cls; };
-  async function signIn(k, stay, fresh) {
+  async function signIn(k, fresh) {
     key = k; say($("#keyMsg"), "Signing in…");
     try {
       const r = await repo("");
       if (!r.permissions || !r.permissions.push) throw new Fault(403, "This key can read the site but not change it. Set Contents to Read and write.");
       const h0 = await head(); saved = h0.edits; known = h0.paths;
-      if (fresh) store.write(k, stay);
+      if (fresh) store.write(k);
       const me = await gh("user").catch(() => null);
       $("#who").textContent = me ? me.login : "Signed in";
       was = merged(saved); now = copy(was); recover();
       $("#key").value = ""; $("#signin").hidden = true; $("#desk").hidden = false; $("#out").hidden = false;
-      menu(); panel(); loadMail();
+      menu(); panel(); loadMail(); loadPost();
     } catch (e) { key = ""; if (e.status === 401) store.clear(); say($("#keyMsg"), e.message, "err"); }
   }
-  $("#keyForm").addEventListener("submit", (e) => { e.preventDefault(); const k = $("#key").value.trim(); if (!k) return say($("#keyMsg"), "Paste your key first.", "err"); signIn(k, $("#stay").checked, true); });
+  $("#keyForm").addEventListener("submit", (e) => { e.preventDefault(); const k = $("#key").value.trim(); if (!k) return say($("#keyMsg"), "Paste your key first.", "err"); signIn(k, true); });
   $("#out").addEventListener("click", () => { if (changedSections().length && !confirm("Sign out and lose your unpublished changes?")) return; store.clear(); leaving = true; location.reload(); });
 
   // ---------- menu ----------
   const phone = matchMedia("(max-width: 760px)");
   function menu() {
     const box = $("#menu"); box.replaceChildren(); let g = "";
-    const count = (s) => s.custom ? (s.id === "_inbox" && mail && mail.length ? String(mail.length) : "") : (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
+    const count = (s) => s.custom ? (s.id === "_inbox" && mail && mail.length ? String(mail.length) : s.id === "_post" && post && post.some((m) => !m.done) ? String(post.filter((m) => !m.done).length) : "") : (s.one ? String(now[s.id] ? now[s.id].length : 0) : "");
     if (phone.matches) {
       const sel = el("select", { ariaLabel: "Section" }); let og;
-      SECTIONS.forEach((s, i) => { if (s.group !== g) { g = s.group; og = el("optgroup", { label: g }); sel.append(og); } og.append(el("option", { value: i, selected: s === cur, textContent: s.name + (s.one ? ` (${count(s)})` : "") })); });
+      SECTIONS.forEach((s, i) => { if (s.group !== g) { g = s.group; og = el("optgroup", { label: g }); sel.append(og); } og.append(el("option", { value: i, selected: s === cur, textContent: s.name + (count(s) ? ` (${count(s)})` : "") })); });
       sel.addEventListener("change", () => go(SECTIONS[sel.value])); box.append(sel); return;
     }
     SECTIONS.forEach((s) => {
@@ -236,6 +239,55 @@
     dock();
   }
 
+  // ---------- messages people sent from the Contact page ----------
+  const KIND = { internship: "Internship", project: "Project", hello: "Hello", call: "Call request" };
+  let post = null;
+  async function mailbox(body) {
+    let r; try { r = await fetch("api/messages", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", "X-GitHub-Key": key }, body: JSON.stringify(body) }); } catch { throw new Error("The inbox couldn't be reached. Check your connection."); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The inbox couldn't be opened just now."); return j;
+  }
+  async function loadPost() { try { post = (await mailbox({ action: "list" })).items || []; menu(); if (cur.id === "_post") letters(); } catch (e) { if (cur.id === "_post") letters(e.message); } }
+  const bytes = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const canKnock = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  async function bell(box) { // alerts on this device: a knock that says someone wrote, never what they wrote
+    const note = el("p", { className: "hint", role: "status" }), b = el("button", { type: "button", className: "btn quiet", textContent: "Turn on alerts on this device" }); let on = null;
+    box.append(el("div", { className: "bell" }, b, note));
+    if (!canKnock()) { b.disabled = true; note.textContent = "This browser can't receive alerts. On an iPhone, add this page to your Home Screen first. Until then, check here every day or two."; return; }
+    const show = (text, bad) => { b.textContent = on ? "Turn off alerts on this device" : "Turn on alerts on this device"; note.className = "hint" + (bad ? " err" : ""); note.textContent = text || (on ? "This device tells you when someone writes." : "Nothing tells you about a new message until you turn this on."); };
+    try { const w = await navigator.serviceWorker.getRegistration("/admin.html"); on = w && await w.pushManager.getSubscription(); } catch {}
+    show();
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        if (on) { await mailbox({ action: "alert_off", endpoint: on.endpoint }); await on.unsubscribe(); on = null; show(); }
+        else {
+          if (await Notification.requestPermission() !== "granted") throw new Error("Notifications are blocked for this site. Allow them in your browser's site settings, then try again.");
+          const w = await navigator.serviceWorker.register("/knock.js", { scope: "/admin.html" }); if (!w.active) await new Promise((ok) => { const s = w.installing || w.waiting; s.addEventListener("statechange", () => s.state === "activated" && ok()); });
+          const sub = await w.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes((await mailbox({ action: "alert_key" })).key) });
+          try { await mailbox({ action: "alert_on", endpoint: sub.endpoint }); } catch (e) { await sub.unsubscribe(); throw e; }
+          on = sub; const t = await mailbox({ action: "alert_test" }); show(t.sent ? "Alerts are on. A test should appear in a moment." : "Alerts are on, but the test couldn't be sent. Try turning them off and on again.", !t.sent);
+        }
+      } catch (e) { show(e.message, true); }
+      b.disabled = false;
+    });
+  }
+  function letters(problem) {
+    const box = $("#panel"); box.replaceChildren(el("h2", { textContent: "Messages" }), el("p", { className: "sub", textContent: "What people sent from your Contact page, newest first. Your site tells them you reply within 48 hours. Messages are deleted after 12 months." })); bell(box);
+    if (problem) { const b = el("button", { type: "button", className: "btn", textContent: "Try again" }); b.addEventListener("click", () => { letters(); loadPost(); }); box.append(el("p", { className: "none", textContent: problem }), b); return dock(); }
+    if (!post) { box.append(el("p", { className: "none", textContent: "Opening your inbox…" })); return dock(); }
+    if (!post.length) box.append(el("p", { className: "none", textContent: "No messages yet." }));
+    [...post].sort((a, b) => a.done - b.done).forEach((x) => {
+      const day = new Date(x.created_at).toLocaleString("en-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }), subject = x.kind === "call" ? `Our call: ${x.slot}` : `Re: your message on my website`, hello = `Hi ${x.name.split(" ")[0]},\n\n`;
+      const card = el("article", { className: "letter" + (x.done ? " done" : "") }, el("p", {}, el("b", { textContent: x.name }), x.org ? `, ${x.org}` : "", el("br"), `${KIND[x.kind]}, ${day}`), x.slot ? el("p", { textContent: `Wants to talk on ${x.slot}` }) : null, x.body ? el("blockquote", { textContent: x.body }) : null, el("p", { className: "hint", textContent: x.email }));
+      const reply = el("a", { className: "btn", target: "_blank", rel: "noopener noreferrer", textContent: "Reply in Gmail", href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(x.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(hello)}` });
+      const done = el("button", { type: "button", className: "btn quiet", textContent: x.done ? "Mark as not done" : "Mark as done" }), no = el("button", { type: "button", className: "btn quiet rm", textContent: "Delete" });
+      done.addEventListener("click", async () => { done.disabled = true; try { await mailbox({ action: "done", id: x.id, done: !x.done }); x.done = !x.done; menu(); letters(); } catch (e) { done.disabled = false; alert(e.message); } });
+      no.addEventListener("click", async () => { if (!confirm(`Delete the message from ${x.name}? This can't be undone.`)) return; no.disabled = true; try { await mailbox({ action: "delete", id: x.id }); post = post.filter((m) => m !== x); menu(); letters(); } catch (e) { no.disabled = false; alert(e.message); } });
+      card.append(el("div", { className: "tools" }, reply, done, no)); box.append(card);
+    });
+    dock();
+  }
+
   // ---------- section panel ----------
   // ---------- names on the Lights out board: the owner can take any of them off ----------
   async function lights(body) {
@@ -252,6 +304,7 @@
   }
   function panel() {
     if (cur.id === "_lights") return board();
+    if (cur.id === "_post") return letters();
     if (cur.custom) return inbox();
     const box = $("#panel"), s = cur; box.replaceChildren(el("h2", { textContent: s.name })); box.append(el("p", { className: "sub", textContent: s.sub || "" }));
     if (!s.one) { const d = el("div", { className: "fields" }); s.fields.forEach((f) => d.append(field(f, now, f.k, panel))); box.append(d); dock(); return; }

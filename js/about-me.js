@@ -2,7 +2,7 @@
 (function () {
   const $ = (id) => document.getElementById(id), KEY = "tejith-about-me-v1", TOOLS = ["ChatGPT", "Gemini", "Copilot", "Perplexity"], FACTS = { name: "Name", role: "Role", org: "College or company", city: "City" };
   const MARKS = { "": "Not asked", right: "Right", partly: "Partly right", wrong: "Wrong", missing: "Didn't know me" };
-  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "")); return n; };
+  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) k === "style" ? (n.style.cssText = v) : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : v === true ? n.setAttribute(k, "") : v !== false && v != null && n.setAttribute(k, v); n.append(...kids.flat().filter((x) => x != null && x !== "")); return n; };
   const blank = () => ({ facts: {}, links: ["", ""], own: false, pages: [], marks: {} });
   let d = blank(), busy = false;
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.facts && Array.isArray(s.links) && Array.isArray(s.pages) && s.marks) d = { ...d, ...s }; } catch {}

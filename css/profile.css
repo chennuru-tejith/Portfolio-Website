@@ -1,0 +1,11 @@
+/* The text profile and the press kit */
+article { max-width: 760px; padding: 64px 0 96px; }
+h2 { margin: 48px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 30px; line-height: 1.15; }
+h3 { margin: 20px 0 4px; font-size: 19px; }
+article p, article li { color: var(--ink-2); } .meta { margin-top: 0; color: var(--ink-3); }
+.kit { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 160px) 1fr; gap: 24px; align-items: center; }
+.kit img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line-3); }
+blockquote, article pre { margin: 0; padding: 18px var(--inset); background: var(--bg-1); border: 1px solid var(--line); border-radius: 4px; white-space: pre-wrap; font: inherit; }
+@media (max-width: 640px) { .kit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .kit > :last-child { grid-column: 1 / -1; } }
+.kit-photo { background: #07133b; }
+@media (max-width: 760px) { article p a, article li a { padding: 10px 0; } }

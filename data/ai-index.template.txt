@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <meta name="theme-color" content="#03071e" />
 <title>India AI-Readiness Index: NIFTY 50 and top universities</title>
 <meta name="description" content="Can AI search read India's biggest companies and top-ranked universities? The home pages of the NIFTY 50 and NIRF's top 50 universities, checked and ranked." />
@@ -38,6 +38,7 @@
 <table class="index" id="index"><thead><tr><th scope="col">Rank</th><th scope="col">Organisation</th><th scope="col">AI search crawlers</th><th scope="col">Readable without scripts</th><th scope="col">Readiness</th><th scope="col">SEO basics</th><th scope="col"><span class="hint">Live</span></th></tr></thead><tbody>
 {{ROWS}}
 </tbody></table>
+<p class="lg-more" id="more" hidden><button type="button" class="btn quiet">Show all {{SCORED}}</button></p>
 <section class="method">
 <h2>What stands out?</h2>
 <ul>

@@ -20,7 +20,7 @@ const light = { ...edits }; delete light.posts;
 const safeJson = JSON.stringify(light).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " ");
 fs.writeFileSync("js/content.js", `// Written by build.js from content/site.json. Don't edit this file.\n(function (D, E) { Object.keys(E).forEach(function (k) { D[k] = k === "profile" ? Object.assign({}, D.profile, E.profile) : E[k]; }); })(window.PORTFOLIO, ${safeJson});\n`);
 const stamp = (f) => require("crypto").createHash("sha1").update(fs.readFileSync(f)).digest("hex").slice(0, 10);
-const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|league|about-me|driver|play|guard|post|app|awards|geo-check|geo-track|boot)\.js|css\/(?:site|admin|tools|driver|blog|geo-check|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
+const restamp = (html) => html.replace(/\b(js\/(?:data|content|admin|students|recommend|ai-index|league|about-me|driver|play|guard|post|app|awards|geo-check|geo-track|boot)\.js|css\/(?:site|admin|tools|driver|blog|geo-check|profile|stub|style\.min)\.css)(\?v=\w*)?/g, (_, f) => `${f}?v=${stamp(f)}`);
 const P = D.profile;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -32,22 +32,24 @@ const hasBlog = (D.posts || []).some((p) => p && !p.draft && p.title && p.body);
 const siteHead = (cur, up = "./") => {
   const r = up === "/" ? "/" : "";
   const item = (href, label, on) => `<a href="${href}"${on ? ` aria-current="${on}"` : ""}>${label}</a>`;
-  return `<header class="sb"><div class="sb-in"><a class="sb-logo" href="${up}" aria-label="${esc(P.name)}, home"><span class="sb-crest" aria-hidden="true"><b>CT</b></span><span class="sb-name">${esc(P.name)}</span></a>
+  return `<a class="skip" href="#main">Skip to content</a>
+<header class="sb"><div class="sb-in"><a class="sb-logo" href="${up}" aria-label="${esc(P.name)}, home"><span class="sb-crest" aria-hidden="true"><b>CT</b></span><span class="sb-name">${esc(P.name)}</span></a>
 <nav class="sb-nav" aria-label="Site">${item(up, "Home")}${item(up + "#about", "About")}${item(up + "#work", "Work")}${item(up + "#research", "Research")}${item(r + "tools.html", `<span class="wide-only">Free </span>tools`, cur === "tools" ? "page" : cur === "tool" ? "true" : "")}${hasBlog ? item(r + "blog.html", "Blog", cur === "blog" ? "page" : cur === "post" ? "true" : "") : ""}${item(up + "#contact", "Contact")}</nav>
-<div class="sb-right"><button type="button" class="sb-theme" aria-label="Switch between dark and light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button><a class="sb-cv" href="${up}?view=resume">Résumé</a></div></div></header>`;
+<div class="sb-right"><button type="button" class="sb-theme sb-read" aria-expanded="false" aria-controls="sbRead" aria-label="Reading options">Aa</button><div class="sb-pop" id="sbRead" role="group" aria-label="Reading options" hidden><p>Text size</p><div class="sb-seg"><button type="button" data-zoom="1" aria-label="Normal text">A</button><button type="button" data-zoom="1.12" aria-label="Larger text">A+</button><button type="button" data-zoom="1.25" aria-label="Largest text">A++</button></div><p>Contrast</p><div class="sb-seg"><button type="button" data-contrast="std">Standard</button><button type="button" data-contrast="high">High</button></div></div><button type="button" class="sb-theme" aria-label="Switch between dark and light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg></button><a class="sb-cv" href="${up}?view=resume">Résumé</a></div></div></header>`;
 };
 const footLinks = (up = "./") => {
   const r = up === "/" ? "/" : "";
   const group = (title, links) => `<nav aria-label="${title}"><p class="sf-h">${title}</p>${links.map(([h, t]) => `<a href="${h}"${/^https?:/.test(h) ? ' rel="me noopener" target="_blank"' : ""}>${t}</a>`).join("")}</nav>`;
   return `<div class="sf-who"><p class="sf-name">${esc(P.name)}</p><p>I study business at O.P. Jindal Global University and check every fact on this site myself. Found a mistake? <a href="mailto:${esc(P.email)}?subject=${encodeURIComponent("A mistake on your website")}">Tell me</a>.</p></div>
 ${group("Free tools", [["geo-check.html", "Check a website"], ["about-me.html", "What AI says about you"], ["ai-index.html", "India AI index"], ["league.html", "MBA college league"], ["students.html", "For students"]].map(([h, t]) => [r + h, t]))}
-${group("About me", [["profile.html", "Profile as text"], ["press.html", "Press kit"], ["blog.html", "Blog"], ["recommend.html", "Write a recommendation"]].map(([h, t]) => [r + h, t]))}
+${group("About me", [["profile.html", "Profile as text"], ["press.html", "Press kit"], ...(hasBlog ? [["blog.html", "Blog"]] : []), ["recommend.html", "Write a recommendation"]].map(([h, t]) => [r + h, t]))}
 ${group("Elsewhere", [[esc(P.linkedin), "LinkedIn"], [esc(P.github), "GitHub"], [`mailto:${esc(P.email)}`, "Email"]])}`;
 };
 const siteFoot = (up) => `<footer class="sf"><div class="sf-in">${footLinks(up)}
 <div class="sf-end"><p>© ${new Date().getFullYear()} ${esc(P.name)}</p></div></div></footer>`;
 const dress = (html, cur) => html
-  .replace(/<header class="(?:bar|sb)">[\s\S]*?<\/header>/, () => siteHead(cur))
+  .replace(/(?:<a class="skip"[^>]*>[^<]*<\/a>\s*)?<header class="(?:bar|sb)">[\s\S]*?<\/header>/, () => siteHead(cur))
+  .replace(/<main(?![^>]*\bid=)/, '<main id="main"')
   .replace(/<\/main>\s*(?:<footer class="sf">[\s\S]*?<\/footer>)?/, () => `</main>\n${siteFoot()}\n`);
 const today = new Date();
 const iso = today.toISOString().slice(0, 10);
@@ -111,13 +113,12 @@ const og = (t, d, path) => `<meta property="og:title" content="${esc(t)}" />
 <meta property="og:url" content="${esc(abs(path))}" />
 <meta property="og:image" content="${esc(abs("assets/og.png"))}" />
 <meta name="twitter:card" content="summary_large_image" />`;
-const pageStyle = (html) => html.match(/<style>[\s\S]*?<\/style>/)[0];
 const profile = `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Profile</title>
 <meta name="description" content="Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page." />
 ${og(`${P.name} | Profile`, "Chennuru Tejith is a BBA + MBA student at O.P. Jindal Global University, from Hyderabad. His internships, projects, research, awards and contact details on one page.", "profile.html")}
@@ -129,20 +130,11 @@ ${base ? `<link rel="canonical" href="${esc(abs("profile.html"))}" />` : ""}
 <link rel="stylesheet" href="css/geo-check.css" />
 ${jsonld}
 ${crumbs("Text profile", "profile.html")}
-<style>
-article { max-width: 760px; padding: 64px 0 96px; }
-h2 { margin: 48px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 30px; line-height: 1.15; }
-h3 { margin: 20px 0 4px; font-size: 19px; }
-article p, article li { color: var(--ink-2); } .meta { margin-top: 0; color: var(--ink-3); }
-.kit { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 160px) 1fr; gap: 24px; align-items: center; }
-.kit img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--line-3); }
-blockquote, article pre { margin: 0; padding: 18px var(--inset); background: var(--bg-1); border: 1px solid var(--line); border-radius: 4px; white-space: pre-wrap; font: inherit; }
-@media (max-width: 640px) { .kit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .kit > :last-child { grid-column: 1 / -1; } }
-</style>
+<link rel="stylesheet" href="css/profile.css" />
 </head>
 <body>
 ${siteHead()}
-<main>
+<main id="main">
 <article>
 <h1>Chennuru Tejith</h1>
 <p>${esc(entity)}</p>
@@ -245,7 +237,7 @@ const press = `<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>Chennuru Tejith | Press kit</title>
 <meta name="description" content="Short and long bios, photo, crest and citation for anyone introducing or writing about Chennuru Tejith." />
 ${og(`${P.name} | Press kit`, "Bios, photo, crest and citation.", "press.html")}
@@ -255,11 +247,11 @@ ${base ? `<link rel="canonical" href="${esc(abs("press.html"))}" />` : ""}
 <script src="js/boot.js"></script>
 <link rel="stylesheet" href="css/geo-check.css" />
 ${crumbs("Press kit", "press.html")}
-${pageStyle(profile)}
+<link rel="stylesheet" href="css/profile.css" />
 </head>
 <body>
 ${siteHead()}
-<main>
+<main id="main">
 <article>
 <h1>Press kit</h1>
 <p>Everything you need to introduce or write about ${esc(P.name)}. Free to use with credit.</p>
@@ -269,7 +261,7 @@ ${q("Short bio (about 25 words)", `<blockquote>${esc(bios.short || "")}</blockqu
 
 ${q("Long bio (about 100 words)", `<blockquote>${esc(bios.long || "")}</blockquote>`)}
 
-${q("Crest and photo", `<div class="kit">${(D.photoReal || D.photo) ? `<img src="${esc(D.photoReal || D.photo)}" alt="Portrait of ${esc(P.name)}" width="160" height="188" style="object-fit:cover;background:#07133b" />` : ""}<img src="assets/crest-512.png" alt="CT crest" width="160" height="160" /><div><p><a href="assets/crest-512.png" download>Download the CT crest (PNG, 512 px)</a></p>${D.photo ? `<p><a href="${esc(D.photo)}" download>Download the portrait (WebP, transparent background)</a></p>` : "<p>Portrait photo: coming soon.</p>"}</div></div>`)}
+${q("Crest and photo", `<div class="kit">${(D.photoReal || D.photo) ? `<img src="${esc(D.photoReal || D.photo)}" alt="Portrait of ${esc(P.name)}" width="160" height="188" class="kit-photo" />` : ""}<img src="assets/crest-512.png" alt="CT crest" width="160" height="160" /><div><p><a href="assets/crest-512.png" download>Download the CT crest (PNG, 512 px)</a></p>${D.photo ? `<p><a href="${esc(D.photo)}" download>Download the portrait (WebP, transparent background)</a></p>` : "<p>Portrait photo: coming soon.</p>"}</div></div>`)}
 
 ${q("Quick facts", `<ul><li>Integrated BBA (Hons.) + MBA, O.P. Jindal Global University, 2024 to 2029, CGPA 7.9 / 8</li>${D.experience.map((e) => `<li>${esc(e.role)}, ${esc(firstOrg(e.org))} (${esc(e.when.split(" · ")[0])})</li>`).join("")}<li>Based in Hyderabad and Sonipat · ${esc(P.languages.map((l) => l.split(" (")[0]).join(", "))}</li></ul>`)}
 
@@ -292,7 +284,6 @@ const SHARE = {
   about: ["About", "Where the work happened, a slider through the years, honours and documents."],
   contact: ["Contact", "Internships, projects, or a conversation. Replies within 48 hours."],
 };
-const stubCss = `body{margin:0;min-height:100svh;display:grid;place-items:center;background:#03071e;color:#eadcc5;font:17px/1.6 Georgia,"Times New Roman",serif}a{color:#b58a57}`;
 for (const [slug, [name, desc]] of Object.entries(SHARE)) {
   const title = `${name} | ${P.name}`;
   fs.writeFileSync(`${slug}.html`, `<!doctype html>
@@ -300,7 +291,7 @@ for (const [slug, [name, desc]] of Object.entries(SHARE)) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'" />
 <meta http-equiv="refresh" content="0; url=./#${slug}" />
 <meta name="robots" content="noindex, follow" />
 <title>${esc(title)}</title>
@@ -314,51 +305,40 @@ for (const [slug, [name, desc]] of Object.entries(SHARE)) {
 ${base ? `<meta property="og:url" content="${esc(abs(`${slug}.html`))}" />\n` : ""}<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="${esc(abs(`assets/og-${slug}.png`))}" />
 <link rel="icon" type="image/png" href="assets/favicon-64.png" />
-<style>${stubCss}</style>
+<link rel="stylesheet" href="css/stub.css" />
 </head>
 <body><p><a href="./#${slug}">Continue to ${esc(name)} →</a></p></body>
 </html>
 `);
 }
 
-// ---------- 404.html ----------
-fs.writeFileSync("404.html", `<!doctype html>
-<html lang="en">
+// ---------- 404.html: the same header, footer and theme as every other page ----------
+fs.writeFileSync("404.html", restamp(`<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'" />
 <meta name="robots" content="noindex" />
 <title>Page not found | ${esc(P.name)}</title>
 <link rel="icon" type="image/png" href="/assets/favicon-64.png" />
 <link rel="stylesheet" href="/css/site.css" />
-<style>
-:root { --bg: #03071e; --ink: #eadcc5; --ink2: #c9bea9; --ink4: #8f877a; --acc: #b58a57; --clay: #d8c3a0; --line: rgba(234, 220, 197,.17); color-scheme: dark; }
-@media (prefers-color-scheme: light) { :root { --bg: #f4ede1; --ink: #03071e; --ink2: #1f2a4d; --ink4: #545c7c; --acc: #7a5530; --clay: #8a5a2b; --line: rgba(3, 7, 30,.18); color-scheme: light; } }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 40px 20px; background: var(--bg); color: var(--ink); font: 17px/1.65 "Times New Roman", Tinos, Times, serif; }
-main { width: min(760px, 100%); }
-.crest { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink4); border-radius: 10px; font: 24px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; text-decoration: none; color: var(--ink); }
-.k { margin: 40px 0 14px; font: 17px "Times New Roman", Tinos, Times, serif; color: var(--ink2); }
-h1 { margin: 0 0 18px; font: 400 clamp(56px, 10vw, 120px)/.95 "Bell MT", "Libre Caslon Display", "Times New Roman", serif; letter-spacing: -.02em; }
-p { color: var(--ink2); margin: 0 0 34px; }
-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 1px solid var(--line); }
-nav a { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 400 22px "Bell MT", "Libre Caslon Display", "Times New Roman", serif; }
-nav a:hover { color: var(--acc); }
-:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
-</style>
+<script src="/js/boot.js"></script>
+<link rel="stylesheet" href="/css/geo-check.css" />
+<link rel="stylesheet" href="/css/tools.css" />
 </head>
 <body>
-<main>
-<a class="crest" href="/" aria-label="Home">CT</a>
-<p class="k">Error 404</p>
-<h1>This page took a wrong turn.</h1>
+${siteHead("", "/")}
+<main id="main">
+<section class="lost"><h1>This page took a wrong turn.</h1>
 <p>The link may be old, or the address mistyped. Everything is still here:</p>
-<nav aria-label="Pages">${["Home", ...Object.values(SHARE).map((x) => x[0])].map((n) => `<a href="/${n === "Home" ? "" : "#" + n.toLowerCase()}">${n}</a>`).join("")}</nav>
+<p class="lost-go"><a href="/">Home</a><a href="/#work">Work</a><a href="/#research">Research</a><a href="/tools.html">Free tools</a><a href="/#contact">Contact</a></p></section>
 </main>
+${siteFoot("/")}
+<script src="/js/guard.js"></script>
 </body>
 </html>
-`);
+`));
 
 // ---------- css/style.min.css: the stylesheet without comments and spare whitespace ----------
 const css = fs.readFileSync("css/style.css", "utf8")
@@ -409,7 +389,7 @@ fs.writeFileSync("admin.html", restamp(fs.readFileSync("admin.html", "utf8")));
   const day = (d, o) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...o }), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
   // other names people may search for
   const AKA = { "XLRI Jamshedpur": "Xavier School of Management", "SPJIMR Mumbai": "SP Jain Institute of Management and Research", "FMS Delhi": "Faculty of Management Studies, Delhi University", "MDI Gurgaon": "Management Development Institute Gurugram", "ISB Hyderabad and Mohali": "Indian School of Business", "NMIMS Mumbai": "Narsee Monjee Institute of Management Studies", "SIBM Pune": "Symbiosis Institute of Business Management", "SCMHRD Pune": "Symbiosis Centre for Management and Human Resource Development", "IIM Mumbai": "formerly NITIE", "IMT Ghaziabad": "Institute of Management Technology", "Great Lakes": "Institute of Management, Chennai and Gurgaon", "JBIMS Mumbai": "Jamnalal Bajaj Institute of Management Studies", "MICA Ahmedabad": "formerly Mudra Institute of Communications", "TISS Mumbai": "Tata Institute of Social Sciences", "TAPMI Manipal": "T. A. Pai Management Institute", "XIM University, Bhubaneswar": "formerly XIMB", "IMI New Delhi": "International Management Institute", "IIFT Delhi": "Indian Institute of Foreign Trade", "Goa Institute of Management": "GIM", "DFS, Delhi University": "Department of Financial Studies", "DBE, Delhi University": "Department of Business Economics", "SIMSREE Mumbai": "Sydenham Institute of Management Studies", "UBS, Panjab University": "University Business School, Chandigarh", "EDII Ahmedabad": "Entrepreneurship Development Institute of India", "PUMBA Pune": "Savitribai Phule Pune University", "IRMA Anand": "Institute of Rural Management", "Delhi Technological University": "DTU", "O.P. Jindal Global University": "JGU, Sonipat", "BHU, Varanasi": "Banaras Hindu University", "XISS Ranchi": "Xavier Institute of Social Service" };
-  const pc = (n) => Math.round(n) + "%", bar = (c) => `<span class="lg-bar" aria-hidden="true"><i style="left:${c.low}%;width:${Math.max(c.high - c.low, 1)}%"></i><b style="left:${c.share}%"></b></span>`;
+  const pc = (n) => Math.round(n) + "%", bar = (c) => `<svg class="lg-bar" aria-hidden="true"><rect x="${c.low}%" y="8" width="${Math.max(c.high - c.low, 1)}%" height="3"/><circle cx="${c.share}%" cy="9.5" r="4.5"/></svg>`;
   const row = (c) => `<tr id="${slug(c.name)}"><td class="r">${c.rank}</td><th scope="row">${esc(c.name)}${AKA[c.name] ? `<span>${esc(AKA[c.name])}</span>` : ""}</th><td class="n" data-l="Named in">${c.answers} of ${N}</td><td class="lg-r" data-l="Likely range">${bar(c)}${Math.round(c.low)} to ${pc(c.high)}</td>${[["chatgpt", "ChatGPT"], ["gemini", "Gemini"], ["aimode", "AI Mode"], ["copilot", "Copilot"]].map(([t, n]) => `<td class="n" data-l="${n}">${pc(c.tools[t])}</td>`).join("")}</tr>`;
   const top = (q) => { const s = [...C].sort((a, b) => b.questions[q] - a.questions[q]), cut = s[4].questions[q]; return s.filter((c) => c.questions[q] >= cut); };
   const priv = X.questions.findIndex((q) => /private/.test(q)), rest = [...C].map((c) => [c.name, c.answers - c.questions[priv]]).sort((a, b) => b[1] - a[1]);
@@ -435,7 +415,7 @@ const posts = (D.posts || []).filter((p) => p && !p.draft && p.title && p.body).
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="theme-color" content="#03071e" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
@@ -455,7 +435,7 @@ const posts = (D.posts || []).filter((p) => p && !p.draft && p.title && p.body).
 ${extra}</head>
 <body>
 ${siteHead(cur, "/")}
-<main>
+<main id="main">
 `, end = `</main>
 ${siteFoot("/")}
 <script src="/js/guard.js"></script>

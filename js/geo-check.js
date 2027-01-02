@@ -5,7 +5,7 @@
   const form = $("form"), report = $("report"), msg = $("msg"), button = form.querySelector("button"), fields = [$("url"), $("r1"), $("r2")];
   const el = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs || {})) k === "class" ? (n.className = v) : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+    for (const [k, v] of Object.entries(attrs || {})) k === "style" ? (n.style.cssText = v) : k === "class" ? (n.className = v) : k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
     n.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== ""));
     return n;
   };
