@@ -4,11 +4,11 @@ import { createRequire } from "module"; import fs from "fs"; import test from "n
 const { PGlite } = createRequire(process.cwd() + "/")("@electric-sql/pglite");
 const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role supabase_auth_admin; create role service_role; create schema auth; grant usage on schema auth, public to anon, authenticated, supabase_auth_admin, service_role;
-create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, created_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('amr', jsonb_build_array(jsonb_build_object('method', coalesce(nullif(current_setting('test.amr', true), ''), 'otp')))) $$;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
-for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql", "cv.sql", "talks.sql", "drop.sql", "care.sql", "law.sql", "india.sql", "look.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
+for (const f of ["schema.sql", "storage-stub.sql", "social.sql", "paths.sql", "proof.sql", "circles.sql", "company.sql", "sprints.sql", "cv.sql", "talks.sql", "drop.sql", "care.sql", "law.sql", "india.sql", "look.sql", "audit.sql"]) await db.exec(fs.readFileSync(new URL("./" + f, import.meta.url), "utf8"));
 await db.exec("delete from app.open_to"); // the older tests use people from three countries
 await db.exec("insert into universities values ('jgu.edu.in','O.P. Jindal Global University','India'), ('manchester.ac.uk','University of Manchester','United Kingdom'), ('ox.ac.uk','University of Oxford','United Kingdom')");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -403,8 +403,8 @@ test("the security log shows people their own sign-ins only", async () => {
 });
 test("anyone can complain, each kind has its deadline, and only the right people see it", async () => {
   await headers("192.0.2.1", "Browser"); const send = (n, kind, mail = "ana@example.com", trap = "") => as(n, "select complain($1,'Ana Rao',$2,'a link','Someone is using my picture',$3) c", [kind, mail, trap], n ? "authenticated" : "anon").then((r) => r[0].c), hours = (c) => Math.round((new Date(c.due) - Date.now()) / 36e5);
-  const a = await send(0, "private"); assert.match(a.ticket, /^CZ-\d+$/); assert.equal(hours(a), 2); assert.equal(hours(await send(0, "content")), 36); assert.equal(hours(await send(711, "data")), 168); await no(send(0, "nonsense")); await no(send(0, "other", "not-an-email")); const n0 = (await db.query("select count(*)::int n from complaints")).rows[0].n; await send(0, "other", "bot@example.com", "I am a bot"); assert.equal((await db.query("select count(*)::int n from complaints")).rows[0].n, n0);
-  await send(0, "other"); await send(0, "other"); await no(send(0, "other"), /five today/); const st = (t, m) => as(0, "select complaint_state($1,$2) s", [t, m], "anon").then((r) => r[0].s); assert.equal((await st(a.ticket, "ANA@example.com")).decided, null); assert.equal(await st(a.ticket, "other@example.com"), null);
+  const a = await send(0, "private"); assert.match(a.ticket, /^CZ-\d+-[0-9A-F]{8}$/); assert.equal(hours(a), 2); assert.equal(hours(await send(0, "content")), 36); assert.equal(hours(await send(711, "data")), 168); await no(send(0, "nonsense")); await no(send(0, "other", "not-an-email")); const n0 = (await db.query("select count(*)::int n from complaints")).rows[0].n; await send(0, "other", "bot@example.com", "I am a bot"); assert.equal((await db.query("select count(*)::int n from complaints")).rows[0].n, n0);
+  await send(0, "other"); await send(0, "other"); await no(send(0, "other"), /five today/); const st = (t, m) => as(0, "select complaint_state($1,$2) s", [t, m], "anon").then((r) => r[0].s); assert.equal((await st(a.ticket, "ANA@example.com")).decided, null); assert.equal(await st(a.ticket, "other@example.com"), null); assert.equal(await st(a.ticket.slice(0, 7), "ana@example.com"), null, "the running number alone says nothing"); assert.equal(await st(a.ticket.slice(0, 8) + "00000000", "ana@example.com"), null);
   await no(as(0, "select * from complaints", [], "anon"), /permission/); assert.equal((await as(711, "select * from complaints_list()")).length, 0); const l = await as(9, "select * from complaints_list()"); assert.equal(l.length, 5); assert.equal(l[0].kind, "private", "the nearest deadline first"); await no(as(711, "select decide_complaint($1,'We took it down.')", [l[0].id]), /Not allowed/); await no(as(9, "select decide_complaint($1,'ok')", [l[0].id]), /what you decided/); await as(9, "select decide_complaint($1,'We took the picture down.')", [l[0].id]); await no(as(9, "select decide_complaint($1,'Changed my mind now')", [l[0].id]), /Not allowed/); assert.equal((await st(a.ticket, "ana@example.com")).decision, "We took the picture down.");
 });
 test("alerts ring only the phones that asked, once each, and only the push function can collect them", async () => {
@@ -426,3 +426,19 @@ test("someone who skipped their profile sees no names and can't do anything unti
   await as(901, "insert into profiles (id,name,audience,school,year,adult) values ($1,'Now Done','world','Law','2nd year',true)", [id(901)]); assert.ok((await as(901, "select 1 from profiles")).length > 1); await as(901, "insert into posts (kind,title,body) values ('question','Can I post now?','My profile is done')");
 });
 test("someone who skipped can leave, and nothing of them stays", async () => { await db.query("insert into auth.users values ($1,$2,now())", [id(905), "p905@jgu.edu.in"]); await as(905, "select delete_me()"); assert.equal((await db.query("select 1 from auth.users where id=$1", [id(905)])).rows.length, 0); assert.equal((await db.query("select 1 from app.left_us where id=$1", [id(905)])).rows.length, 0); });
+// ---------- the audit of 2 January 2027 ----------
+test("writing and deleting over and over doesn't get past the daily limit", async () => {
+  await joined(920); await joined(921); const [{ id: p }] = await as(920, "insert into posts (kind,title,body) values ('question','A calm question','Please be kind here') returning id"); let sent = 0;
+  for (let i = 0; i < 400; i++) { try { const [c] = await as(921, "insert into comments (post,body) values ($1,'hey') returning id", [p]); sent++; await as(921, "delete from comments where id=$1", [c.id]); } catch (e) { assert.match(e.message, /Daily limit/); break; } }
+  assert.ok(sent > 5 && sent < 200, String(sent)); await no(as(921, "select * from app.tally"), /permission/); await as(920, "insert into comments (post,body) values ($1,'mine still works')", [p]);
+});
+test("a name can't hide letters, carry a link, pose as staff or keep changing", async () => {
+  await db.query("insert into auth.users values ($1,$2,now())", [id(925), "p925@jgu.edu.in"]); const make = (n) => as(925, "insert into profiles (id,name,audience,school,year,adult) values ($1,$2,'world','Law','2nd year',true)", [id(925), n]);
+  for (const n of ["Asha\u202E Rao", "Asha\u200BRao", "Asha\nRao", "asha.com", "www.asha", "a@b.co", "12345"]) await no(make(n), /your own name/); for (const n of ["Campazz Team", "The Moderator", "Admin"]) await no(make(n), /staff/);
+  await make("ఆశ రావు"); for (const n of ["आशा राव", "Zoë O'Neil-Rao", "Adminath Rao"]) await as(925, "update profiles set name=$1", [n]); await no(as(925, "update profiles set name='One More'"), /three times/); await as(925, "update profiles set about='Still fine'");
+  await no(did(925, "Acme\u202EknaB", "Intern", "work"), /hidden letters/);
+});
+test("an address nobody confirmed is forgotten after two days", async () => {
+  await db.query("insert into auth.users (id,email,email_confirmed_at,created_at) values ($1,'typo@jgu.edu.in',null,now()-interval '3 days'),($2,'fresh@jgu.edu.in',null,now())", [id(930), id(931)]);
+  await db.query("select app.tidy()"); assert.deepEqual((await db.query("select id from auth.users where id in ($1,$2)", [id(930), id(931)])).rows.map((x) => x.id), [id(931)]); assert.ok((await db.query("select 1 from auth.users where id=$1", [id(925)])).rows.length);
+});

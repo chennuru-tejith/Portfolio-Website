@@ -47,7 +47,7 @@
   const ASKED = STORE + "-asked";
   let me = null; // { id, mail, access, refresh, until }
   const keep = () => { try { me ? localStorage.setItem(STORE, JSON.stringify(me)) : localStorage.removeItem(STORE); } catch {} };
-  const signed = (d) => { me = { id: d.user.id, mail: d.user.email, access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000 }; keep(); };
+  const signed = (d) => { me = { id: d.user.id, mail: d.user.email, access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000 }; keep(); try { localStorage.removeItem(ASKED); } catch {} };
   const ended = (text) => { me = null; urls.clear(); keep(); const e = new Error(text || "You've been signed out. Sign in again."); e.out = true; return e; };
   let renewing;
   async function token() {
@@ -75,6 +75,7 @@
     COMPANY, human, recheck, me: () => me && me.id, mail: () => me && me.mail, links, upload, erase,
     university,
     async send(mail) { if (HUMAN && !proof) throw new Error("Finish the human check first."); await call("/auth/v1/otp", "POST", { email: mail, create_user: true, ...(proof ? { gotrue_meta_security: { captcha_token: proof } } : {}) }); try { localStorage.setItem(ASKED, JSON.stringify({ mail: mail.toLowerCase(), at: Date.now() })); } catch {} },
+    asked() { try { const a = JSON.parse(localStorage.getItem(ASKED)); return a && Date.now() - a.at < 1800000 ? a : null; } catch { return null; } }, forget() { try { localStorage.removeItem(ASKED); } catch {} }, // a phone often reloads the page while you read the email
     // The email may hold a link instead of a code. It comes back here with the sign-in after the #, which is taken out of the address bar at once.
     async fromLink() {
       const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), access = h.get("access_token"), bad = h.get("error_code") || h.get("error") || q.get("error_code") || q.get("error");
