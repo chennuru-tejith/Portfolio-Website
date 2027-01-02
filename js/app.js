@@ -172,6 +172,9 @@
       return `<article class="proj rv ft" ${tg}>${body}</article>`;
     }).join("");
 
+    // on a phone the first four projects show, and a button opens the rest
+    const all = $("#allProj"); all.hidden = D.projects.length < 5; all.textContent = `Show all ${D.projects.length} projects`;
+    all.addEventListener("click", () => { $("#workList").classList.add("all"); all.hidden = true; const h = $("#workList .proj:nth-child(5) h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
     renderWriting(); renderRefs();
     $("#honourList").innerHTML = D.achievements.map((a, i) => a.folder ? "" : `<li class="honour proof rv ft" data-tags="${esc((a.tags || (D.achievementTags || [])[i] || []).join(" "))}">
       <span class="proof-top"><b>${esc(a.year)}</b><span class="proof-ic" aria-hidden="true">${I(a.icon || "medal", 18)}</span></span><p>${esc(a.text)}</p>
