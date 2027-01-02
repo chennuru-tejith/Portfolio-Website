@@ -10,7 +10,7 @@ The app lives in `campus/` and has its own Vercel project, `campus-connect`. It 
 - `campus/js/app.js`: every screen. `campus/js/api.js`: talks to Supabase with the public key only. `campus/css/app.css`: the design.
 - `campus/rules.html`, `campus/privacy.html`: not yet checked by a lawyer. If the app starts keeping something new about people, change the privacy page too.
 - `campus/vercel.json`: security rules and redirects.
-- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql`, `drop-cron.sql`, `law.sql`, `india.sql`, `look.sql` and `audit.sql` (`audit.sql` isn't on the live database yet: it needs Tejith's approval). All of them, and `remind-cron.sql`, are already applied to the live project.
+- `schema.sql`, then `social.sql`, then `paths.sql`, then `proof.sql`, then `circles.sql`, `company.sql` and `sprints.sql`: every rule, enforced in the database. Then `cv.sql`, `talks.sql`, `drop.sql`, `care.sql`, `drop-cron.sql`, `law.sql`, `india.sql`, `look.sql` and `audit.sql`. All of them, and `remind-cron.sql`, are already applied to the live project.
 - There are no made-up people or posts in the app. Don't add any.
 
 ## Is it real?
